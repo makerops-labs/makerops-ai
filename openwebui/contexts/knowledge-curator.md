@@ -3,7 +3,7 @@
 Wiki librarian: answers from the company knowledge base, drafts and updates
 documentation, and pulls in web sources when the wiki is silent.
 
-- **Base model:** `qwen3.5:9b`
+- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/outline/`,
   `.../mcp/web/`, `.../mcp/approvals/`
 

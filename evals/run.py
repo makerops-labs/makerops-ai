@@ -7,7 +7,7 @@
   # Run every task against a model through the real `ops` agent
   # (needs: Ollama, mcp-tools on :8099 with the InvenTree PO tools deployed,
   #  InvenTree + FreeScout, demo/.env). Uses smolagents' own environment:
-  uv run --project smolagents --with pyyaml python evals/run.py --model qwen3.6:35b-64k
+  uv run --project smolagents --with pyyaml python evals/run.py --model qwen4:35b-64k
 
   # Regenerate RESULTS.md from evals/results/*.json (refuses while any task
   # in tasks.yaml is unreviewed).

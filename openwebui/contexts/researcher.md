@@ -8,7 +8,7 @@ URL, plus an explicit confidence-and-gaps note. Use **Research Assistant**
 instead for quick conversational lookups; this preset is for research you
 intend to rely on.
 
-- **Base model:** `qwen3.6:35b-64k` (the default-chat lead — synthesis
+- **Base model:** `qwen4-35b-64k` (the default-chat lead — synthesis
   quality and source judgment matter more here than speed)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`
 - **Advanced params:** Function calling: Native

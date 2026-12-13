@@ -24,6 +24,13 @@ phase is independently useful, so you can stop at any point and come back.
   # num_ctx 32000 instead.
   printf 'FROM qwen3.6:35b\nPARAMETER num_ctx 64000\n' | \
     docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.6:35b-64k -f /tmp/Modelfile'
+  # General / agents / default-chat lead (2026-12-12): Qwen4-35B-A3B on the
+  # llama.cpp router (makerops-core ai/llamacpp, :8110), not Ollama. GGUF
+  # (ggml-org Q4_K_M, 32.9 GB) goes in ~/models/gguf/qwen4-35b; router preset
+  # id `qwen4-35b-64k`, n-cpu-moe 20. Set SMOLAGENTS_LLAMACPP_MODELS=
+  # qwen4:35b-64k,qwen3.6:35b-64k in smolagents/.env, and add an Open WebUI
+  # OpenAI connection to http://host.docker.internal:8110/v1 (key `no-key`).
+  # The qwen3.6:35b-64k derivative above stays as fallback until 2026-12-26.
   # Hardware specialist / coding reviewer (dense, structure-precise)
   docker exec ollama ollama pull qwen3.6:27b          # ~17 GB
   # Cross-lineage reviewer / debate critic (multi-model audit)
@@ -119,7 +126,7 @@ domain should appear in `domains`).
       prompt and tool scope baked in. (Debate Moderator is set up
       separately in §5h, once the agent job queue and debate system are
       running.)
-- [ ] Make the default chat agent-aware: set `qwen3.6:35b-64k` as your
+- [ ] Make the default chat agent-aware: set `qwen4-35b-64k` (llama.cpp connection) as your
       default model and paste the baseline block
       ([openwebui/contexts/_baseline.md](../openwebui/contexts/_baseline.md))
       into **Settings → General → System Prompt** — then any chat knows the
@@ -366,8 +373,8 @@ several rounds, one turn at a time in series — see the root
 agent job queue's mechanism (§5d), so complete that section first.
 
 - [ ] Pull the debate-only models if you haven't already for the reviewer
-      pool/task dispatch: `docker exec ollama ollama pull qwen3.6:35b-64k`
-      (create the derivative per §1 if not already done) and
+      pool/task dispatch: the general lead `qwen4:35b-64k` is served by
+      the llama.cpp router (see §1; nothing to pull in Ollama) and
       `docker exec ollama ollama pull gpt-oss:20b` (~13 GB).
 - [ ] Create the critic's context-bumped derivative — the base model
       serves at Ollama's 4k default, which truncates a debate turn
@@ -384,9 +391,9 @@ agent job queue's mechanism (§5d), so complete that section first.
 - [ ] Create the **Debate Moderator** preset from
       [openwebui/contexts/debate-moderator.md](../openwebui/contexts/debate-moderator.md)
       (recipe in [openwebui/contexts/README.md](../openwebui/contexts/README.md))
-      — base model `qwen3.6:35b-64k`, tool connections `debate` and `web`.
+      — base model `qwen4-35b-64k`, tool connections `debate` and `web`.
 - [ ] Stop `trellis` if it's running — the entrepreneur/monitor personas
-      default to `qwen3.6:35b-64k`, which hits the same RAM-starvation
+      default to `qwen4:35b-64k`, which hits the same RAM-starvation
       conflict documented for Task Dispatcher (§4) and this stack's System
       Requirements.
 - [ ] **Dry-run**: in the Debate Moderator preset, propose a small, concrete
@@ -472,7 +479,7 @@ point is being pinged when the team needs you.
 - [ ] Create the **App Builder** context model per
       [openwebui/contexts/app-builder.md](../openwebui/contexts/app-builder.md)
       (§4 walkthrough): tool connections `/mcp/devteam/` and
-      `/mcp/project/`, base model `qwen3.6:35b-64k`, native function
+      `/mcp/project/`, base model `qwen4-35b-64k`, native function
       calling, native capabilities off.
 - [ ] **Dry-run**: create and register a scratch project
       (`mkdir ~/workspace/devteam-demo`, then `project_register` from the
@@ -535,8 +542,8 @@ which has no chat deadline. Both use the same disabled-tool set. See
       checks it). Then create the **n8n Architect** context model per
       [openwebui/contexts/n8n-architect.md](../openwebui/contexts/n8n-architect.md):
       connections `mcp/web/` + `mcp/agents/` (for dispatching to `n8n_builder`)
-      + the n8n-mcp connection, base `qwen3.8:27b-64k`, native function
-      calling, **`think: false`** and **`keep_alive: 30m`** in params, native
+      + the n8n-mcp connection, base `qwen4-35b-64k`, native function
+      calling, **`reasoning_effort: off`** in params, native
       capabilities off. Do **not** also attach the mcp-tools `n8n` domain.
       On the n8n-mcp connection, set the **function filter** to
       `!n8n_create_workflow,!n8n_update_full_workflow,!n8n_update_partial_workflow,!n8n_deploy_template,!validate_workflow,!validate_node,!n8n_autofix_workflow`
@@ -561,7 +568,7 @@ which has no chat deadline. Both use the same disabled-tool set. See
       `agent_list` from Task Dispatcher.
 - [ ] Pin `SMOLAGENTS_N8N_BUILDER_MODEL_ID=qwen3.8:27b-64k` in
       `smolagents/.env` (not optional — the empty-default general lead,
-      `qwen3.6:35b-64k`, is even heavier; this agent needs a `docker compose -p
+      `qwen4:35b-64k`, is even heavier; this agent needs a `docker compose -p
       smolagents up -d` to pick up a `.env` change, a plain `restart` won't).
 - [ ] **Dry-run A** (design → dispatch): in n8n Architect, ask for a workflow
       — *"Create an inactive workflow 'ping-test': a Webhook trigger on path

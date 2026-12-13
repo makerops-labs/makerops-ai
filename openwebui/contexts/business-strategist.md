@@ -7,7 +7,7 @@ sacrifice each path demands. Back-ported 2026-07-16 from the
 UI-created workspace model into git (this file is now the source of
 truth, like every other preset).
 
-- **Base model:** `qwen3.6:35b-64k`
+- **Base model:** `qwen4-35b-64k`
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`,
   `http://host.docker.internal:8099/mcp/outline/`,
   `http://host.docker.internal:8099/mcp/agents/`

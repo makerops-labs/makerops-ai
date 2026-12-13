@@ -3,7 +3,7 @@
 General business operator across the stack: wiki, inventory, projects,
 automation, helpdesk, and background jobs.
 
-- **Base model:** `qwen3.5:9b`
+- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection)
 - **Tool connections:**
   `http://host.docker.internal:8099/mcp/outline/`,
   `.../mcp/inventree/`, `.../mcp/plane/`, `.../mcp/n8n/`,

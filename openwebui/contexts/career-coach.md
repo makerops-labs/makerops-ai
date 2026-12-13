@@ -10,7 +10,7 @@ Everything is kept in the registered `career-profile` project (`master/`,
 `applications/`), where you, this chat, and the background agent can all
 pick the work up later.
 
-- **Base model:** `qwen3.6:35b-64k` (the general lead — judgment and
+- **Base model:** `qwen4-35b-64k` (the general lead — judgment and
   synthesis quality dominate here)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`,
   `http://host.docker.internal:8099/mcp/project/`

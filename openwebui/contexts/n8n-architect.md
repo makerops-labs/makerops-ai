@@ -9,12 +9,10 @@ the connection); the background agent has them and no chat time limit. Use
 that aren't authoring; use this preset to design automation and hand off
 builds.
 
-- **Base model:** `qwen3.8:27b-64k` with **thinking disabled** (`think: false`
-  in params). On this hardware only ~36/66 layers fit on the GPU; with
-  thinking on, a single turn was a 5000-token reasoning trace at ~3 tok/s and
-  blew the 30-minute Ollama client timeout before any tool ran (chat
-  `e5b8feae`, 2026-09-06). Thinking off + read/dispatch-only tools keeps turns
-  to ~1 minute. The reasoning-heavy build work happens in `n8n_builder`, off
+- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection; moved
+  2026-12-12 from `qwen3.8:27b-64k`, where only ~36/66 layers fit on the GPU
+  and a thinking-on turn blew the 30-minute client timeout, chat `e5b8feae`,
+  2026-09-06; thinking stays off, now via `reasoning_effort`). Read/dispatch-only tools keep turns short. The reasoning-heavy build work happens in `n8n_builder`, off
   the chat path.
 - **Tool connections:**
   - `http://host.docker.internal:8099/mcp/web/` — mcp-tools `web` domain
@@ -32,8 +30,9 @@ builds.
     n8n_health_check, tools_documentation). No other preset uses this
     connection, and the `n8n_builder` persona reaches n8n-mcp by a different
     path (the mcp-tools `n8nmcp` proxy), so the filter scopes to this preset.
-- **Advanced params:** Function calling: Native; **`think: false`**;
-  **`keep_alive: 30m`** (the 5m default evicts the model between turns).
+- **Advanced params:** Function calling: Native; **`reasoning_effort: off`**
+  (Qwen4's thinking switch; Open WebUI drops the Ollama-only `think` and
+  `keep_alive` on the llama.cpp connection, so don't use those here).
 - **Capabilities:** turn OFF Web Search, Builtin Tools, Code Interpreter, Image
   Generation, Terminal (OpenWebUI's own native tools — they collide with the MCP
   tools above; see this directory's README).

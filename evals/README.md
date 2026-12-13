@@ -49,7 +49,10 @@ uv run --no-project --with pyyaml python evals/run.py --dry-run
 #    the InvenTree BOM/PO tools deployed, InvenTree + FreeScout, demo/.env.
 #    Stop trellis first (RAM). Uses smolagents' own locked environment.
 uv run --frozen --project smolagents --with pyyaml \
-    python evals/run.py --model qwen3.6:35b-64k            # --only id1,id2 to subset
+    python evals/run.py --model qwen4:35b-64k              # --only id1,id2 to subset
+
+#    llama.cpp-served models (e.g. qwen4:35b-64k) need SMOLAGENTS_LLAMACPP_MODELS
+#    set (smolagents/.env) or the run falls back to Ollama and fails.
 
 # 3. Regenerate the tables in RESULTS.md (current vs results/before/)
 uv run --no-project --with pyyaml python evals/run.py --report

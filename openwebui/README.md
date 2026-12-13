@@ -1,6 +1,6 @@
 # openwebui — LLM Chat Interface
 
-Open WebUI is a self-hosted, ChatGPT-style interface for interacting with local language models served by Ollama. It provides conversation history, user accounts, multi-model switching, RAG (retrieval-augmented generation) over uploaded documents, and a built-in prompt library — all running entirely on-premise.
+Open WebUI is a self-hosted, ChatGPT-style interface for interacting with local language models served by Ollama and the llama.cpp router (OpenAI-compatible connection `http://host.docker.internal:8110/v1`, key `no-key`). It provides conversation history, user accounts, multi-model switching, RAG (retrieval-augmented generation) over uploaded documents, and a built-in prompt library — all running entirely on-premise.
 
 - **Home page / docs:** <https://openwebui.com>
 - **GitHub:** <https://github.com/open-webui/open-webui>

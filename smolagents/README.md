@@ -2,22 +2,22 @@
 
 smolagents is Hugging Face's minimal agent framework. This service is both a **Python workspace** for authoring your own agents and a **Docker service** that runs them behind a Gradio chat UI — all backed by the local Ollama server, so nothing leaves the host.
 
-It ships with ten starter agents (models follow the lead-per-domain hierarchy in [README.md](../README.md); the general lead is the `qwen3.6:35b-64k` derivative — stop `trellis` before agent runs, its resident host RAM starves 35b loads, see the hardware envelope in [CLAUDE.md](../CLAUDE.md)):
+It ships with ten starter agents (models follow the lead-per-domain hierarchy in [README.md](../README.md); the general lead is `qwen4:35b-64k`, served by the llama.cpp router (`SMOLAGENTS_LLAMACPP_MODELS`) — stop `trellis` before agent runs, its resident host RAM starves 35b loads, see the hardware envelope in [CLAUDE.md](../CLAUDE.md)):
 
 | Agent | Model | Role |
 | --- | --- | --- |
-| `manager` | `qwen3.6:35b-64k` | Orchestrator served by the UI and the job worker — validates briefs, plans, delegates, audits by risk, reports (see "Orchestration") |
-| `web_researcher` | `qwen3.6:35b-64k` | Web search + page reading (mcp-tools web domain, SearXNG-backed) — quick one-off sourced lookups |
-| `researcher` | `qwen3.6:35b-64k` | Structured research briefs — numbered findings each attributed to a source URL, plus a confidence-and-gaps note. Delegated to by the manager and by debate turns; the Researcher Open WebUI preset is the direct-chat equivalent |
+| `manager` | `qwen4:35b-64k` | Orchestrator served by the UI and the job worker — validates briefs, plans, delegates, audits by risk, reports (see "Orchestration") |
+| `web_researcher` | `qwen4:35b-64k` | Web search + page reading (mcp-tools web domain, SearXNG-backed) — quick one-off sourced lookups |
+| `researcher` | `qwen4:35b-64k` | Structured research briefs — numbered findings each attributed to a source URL, plus a confidence-and-gaps note. Delegated to by the manager and by debate turns; the Researcher Open WebUI preset is the direct-chat equivalent |
 | `coder` | `qwen3.6:35b` | Writes and executes Python for data work and programming tasks |
-| `ops` | `qwen3.6:35b-64k` | Operates the business stack via mcp-tools (wiki, inventory, projects, automation, helpdesk) |
-| `writer` | `qwen3.6:35b-64k` | Written deliverables: docs, reports, summaries, marketing copy; publishes durable docs to Outline |
-| `studio` | `qwen3.6:35b-64k` | Media assets: images (ComfyUI/FLUX), diagrams (draw.io), speech audio (Kokoro TTS), image→3D models (TRELLIS). No video |
+| `ops` | `qwen4:35b-64k` | Operates the business stack via mcp-tools (wiki, inventory, projects, automation, helpdesk) |
+| `writer` | `qwen4:35b-64k` | Written deliverables: docs, reports, summaries, marketing copy; publishes durable docs to Outline |
+| `studio` | `qwen4:35b-64k` | Media assets: images (ComfyUI/FLUX), diagrams (draw.io), speech audio (Kokoro TTS), image→3D models (TRELLIS). No video |
 | `auditor` | reviewer pool | Independent multi-model review of finished work (see below) |
-| `maintainer` | `qwen3.6:35b-64k` | Self-improvement loop: reviews job/audit history, researches fixes, files Outline reports + Plane issues (see "Self-improvement loop") |
-| `investment_strategist` | `qwen3.6:35b-64k` | Sourced, risk-weighted investment assessments (thesis, risks, base rates, falsifiers, verdict); carries `researcher` as its own sub-agent and keeps warm memos in the registered `investments` project. The Investment Strategist Open WebUI preset is the direct-chat equivalent |
-| `career_coach` | `qwen3.6:35b-64k` | Multi-session career-profile building (history, identity/boundaries, T-shaped positioning lanes) plus ATS-optimized, tailored resume/cover-letter drafting per target role, backed by live company/posting/salary research; also writes internal-use application strategy notes. Keeps everything in the registered `career-profile` project. The Career Coach Open WebUI preset is the direct-chat equivalent |
-| `n8n_builder` | `qwen3.6:35b-64k` | Designs, validates, and deploys n8n automation workflows from a concrete brief via the n8n-mcp tools (node catalog, templates, multi-level validation), reached through the mcp-tools `n8nmcp` passthrough domain. Create + diff-based update only — cannot delete workflows or manage credentials/data-tables/folders. The n8n Architect Open WebUI preset is the direct-chat equivalent |
+| `maintainer` | `qwen4:35b-64k` | Self-improvement loop: reviews job/audit history, researches fixes, files Outline reports + Plane issues (see "Self-improvement loop") |
+| `investment_strategist` | `qwen4:35b-64k` | Sourced, risk-weighted investment assessments (thesis, risks, base rates, falsifiers, verdict); carries `researcher` as its own sub-agent and keeps warm memos in the registered `investments` project. The Investment Strategist Open WebUI preset is the direct-chat equivalent |
+| `career_coach` | `qwen4:35b-64k` | Multi-session career-profile building (history, identity/boundaries, T-shaped positioning lanes) plus ATS-optimized, tailored resume/cover-letter drafting per target role, backed by live company/posting/salary research; also writes internal-use application strategy notes. Keeps everything in the registered `career-profile` project. The Career Coach Open WebUI preset is the direct-chat equivalent |
+| `n8n_builder` | `qwen3.8:27b-64k` (pinned) | Designs, validates, and deploys n8n automation workflows from a concrete brief via the n8n-mcp tools (node catalog, templates, multi-level validation), reached through the mcp-tools `n8nmcp` passthrough domain. Create + diff-based update only — cannot delete workflows or manage credentials/data-tables/folders. The n8n Architect Open WebUI preset is the direct-chat equivalent |
 
 A second, separate team lives in `agents/devteam/`: a **lead architect**
 (manager-shaped orchestrator, general lead) managing `product_analyst`, five
@@ -70,9 +70,9 @@ reviewer pool) pulled before agents can run:
 
 ```bash
 cd ../../makerops-core/ai/ollama && ./start.sh
-docker exec ollama ollama pull qwen3.6:35b       # coding + general lead base (~23 GB, MoE 3B active)
-# 64K-context variant the agents use as the general lead (Ollama's default
-# context is too small):
+docker exec ollama ollama pull qwen3.6:35b       # coding lead + fallback general base (~23 GB, MoE 3B active)
+# 64K-context derivative: fallback general lead until 2026-12-26 (the lead is
+# qwen4:35b-64k on llama.cpp, see docs/ai-setup-checklist.md §1):
 printf 'FROM qwen3.6:35b\nPARAMETER num_ctx 64000\n' | docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.6:35b-64k -f /tmp/Modelfile'
 docker exec ollama ollama pull qwen3.5:9b        # vision lead / light presets (~6.6 GB)
 # Hardware specialist + coding reviewer (dense) and cross-lineage reviewer:
@@ -418,18 +418,18 @@ Browser                              Open WebUI / any MCP client
           ▼                                   ▼
         smolagents  (built from ./Dockerfile)
                 ├─► job worker thread  (polls /data/jobs every 2s, one job at a time)
-                ├─► manager agent  (qwen3.6:35b-64k — orchestrator + agent scaffolding tools)
-                │     ├─► web_researcher  (qwen3.6:35b-64k — web search + page reading)
-                │     ├─► researcher  (qwen3.6:35b-64k — structured, sourced research briefs)
+                ├─► manager agent  (qwen4:35b-64k — orchestrator + agent scaffolding tools)
+                │     ├─► web_researcher  (qwen4:35b-64k — web search + page reading)
+                │     ├─► researcher  (qwen4:35b-64k — structured, sourced research briefs)
                 │     ├─► coder  (qwen3.6:35b — sandboxed Python execution)
-                │     ├─► ops  (qwen3.6:35b-64k — wiki/inventory/projects/automation/helpdesk)
-                │     ├─► writer  (qwen3.6:35b-64k — docs/summaries/copy → Outline)
-                │     ├─► studio  (qwen3.6:35b-64k — images/diagrams/TTS audio/3D models)
+                │     ├─► ops  (qwen4:35b-64k — wiki/inventory/projects/automation/helpdesk)
+                │     ├─► writer  (qwen4:35b-64k — docs/summaries/copy → Outline)
+                │     ├─► studio  (qwen4:35b-64k — images/diagrams/TTS audio/3D models)
                 │     ├─► auditor  (reviewer pool — multi-model second opinions)
-                │     ├─► maintainer  (qwen3.6:35b-64k — self-improvement: job/audit review → Outline + Plane)
-                │     ├─► investment_strategist  (qwen3.6:35b-64k — sourced investment assessments; owns a researcher sub-agent)
-                │     ├─► career_coach  (qwen3.6:35b-64k — multi-session career profile + tailored resume/cover-letter drafting)
-                │     ├─► n8n_builder  (qwen3.6:35b-64k — designs/validates/deploys n8n workflows via n8n-mcp, through the mcp-tools n8nmcp proxy domain)
+                │     ├─► maintainer  (qwen4:35b-64k — self-improvement: job/audit review → Outline + Plane)
+                │     ├─► investment_strategist  (qwen4:35b-64k — sourced investment assessments; owns a researcher sub-agent)
+                │     ├─► career_coach  (qwen4:35b-64k — multi-session career profile + tailored resume/cover-letter drafting)
+                │     ├─► n8n_builder  (qwen3.8:27b-64k, pinned — designs/validates/deploys n8n workflows via n8n-mcp, through the mcp-tools n8nmcp proxy domain)
                 │     └─► agents/custom/*  (auto-discovered custom agents)
                 ├─► host.docker.internal:11434/v1  → Ollama OpenAI-compatible API
                 ├─► host.docker.internal:8099/mcp/<domain>/  → mcp-tools (tool server)

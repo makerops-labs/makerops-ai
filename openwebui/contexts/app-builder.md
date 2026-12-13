@@ -10,8 +10,8 @@ the user's sign-offs — a dedicated preset (not Task Dispatcher) because
 engagement semantics differ from plain jobs: a paused engagement resumes
 with `devteam_answer`, never a re-dispatched job with `parent_job_id`.
 
-- **Base model:** `qwen3.6:35b-64k` (the default-chat lead; create the 64k
-  variant per `docs/ai-setup-checklist.md` §1)
+- **Base model:** `qwen4-35b-64k` (the default-chat lead, Qwen4-35B-A3B served by
+  the llama.cpp router via Open WebUI's OpenAI-compatible connection)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/devteam/`,
   `.../mcp/project/`
 - **Advanced params:** Function calling: Native
