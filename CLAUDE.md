@@ -33,10 +33,11 @@ sensitivity**: interactive/chat-facing roles keep the fastest good-enough
 model, unattended background queues (devteam engineer phases, hardware
 specialist, reviewers) can prefer a slower higher-benchmark model instead —
 see `docs/model-stack.md`'s 2026-08-26 pass. Currently: `qwen3.6:35b`
-coding lead (interactive — chat coder, Coding Assistant preset),
-`qwen3.6:35b-64k` general/agents AND default chat/dispatch (one resident
-model; the trellis stop-first RAM gotcha now applies to agent jobs too),
-`qwen3.8:27b-64k` hardware/KiCad specialist + coding reviewer + devteam
+coding lead (smolagents chat coder; the Coding Assistant preset moved to Qwen4 2026-12-12),
+`qwen4:35b-64k` (Qwen4-35B-A3B, llama.cpp, text-only; 2026-12-12) general/agents
+AND default chat/dispatch (one resident model; `qwen3.6:35b-64k` kept as
+fallback until 2026-12-26; the trellis stop-first RAM gotcha now applies to agent jobs too),
+`qwen3.8:27b-64k` hardware/KiCad specialist persona (the KiCad Specialist preset is on Qwen4) + coding reviewer + devteam
 engineer phases (dense; successor to qwen3.6:27b, out-benchmarks the 35b
 coding lead — SWE-bench Pro 61.7 vs — Terminal-Bench 2.1 73.0 vs 63.4 —
 but measured ~14 tok/s generation on the 3.6 generation (same
@@ -54,7 +55,8 @@ applies the same reviewer-decorrelation reasoning to its critic persona
 pools' model; the base serves at Ollama's 4k default, which truncates a
 debate turn mid-answer) — see the "Debate system" bullet below.
 
-**Engine per model** (2026-11-27): `qwen3.6:35b-64k` runs on the llama.cpp
+**Engine per model** (2026-11-27): `qwen4:35b-64k` (and fallback
+`qwen3.6:35b-64k`) run on the llama.cpp
 router (core `ai/llamacpp`, :8110, via `SMOLAGENTS_LLAMACPP_MODELS`);
 everything else runs on Ollama. Evidence and gotchas are in
 docs/model-stack.md.
@@ -222,7 +224,7 @@ docs/model-stack.md.
   `queued→cancelled` carve-out: mcp-tools may flip a debate `stuck→active`
   (`debate_resume`) or any non-terminal status `→cancelled`
   (`debate_cancel`). Entrepreneur/monitor personas default to the
-  `qwen3.6:35b-64k` lead (same as Task Dispatcher) — stop `trellis` first,
+  `qwen4:35b-64k` lead (same as Task Dispatcher) — stop `trellis` first,
   same RAM-starvation gotcha as opening that chat, since an unattended
   debate hits it just as hard. Round files are prose by a doubly-enforced
   contract (`agents/debate/format.py`: prompt block + `final_answer_checks`
@@ -301,7 +303,7 @@ docs/model-stack.md.
 ## Hardware envelope
 
 RTX 4070 Ti SUPER 16 GB VRAM; WSL2 capped at 24 GB RAM (`.wslconfig`).
-Models >16 GB (`qwen3.6:35b*` and `qwen3.8:27b-64k`) partially offload to RAM — if a load is
+Models >16 GB (`qwen4:35b-64k`, `qwen3.6:35b*` and `qwen3.8:27b-64k`) partially offload to RAM — if a load is
 OOM-killed (`signal: killed` during tensor load), free RAM or raise the cap.
 Speech stays CPU-only to protect VRAM. Flash attention is on in Ollama.
 TRELLIS wants most of the 16 GB during a generation — run it while the LLMs

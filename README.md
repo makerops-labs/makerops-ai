@@ -52,7 +52,7 @@ drives the evaluation below.
   human approves each one; the change is deployed, health-checked and
   automatically reverted if it fails
   ([Self-improvement loop](#self-improvement-loop)).
-- **Fully local inference.** Every model runs on Ollama on one 16 GB GPU;
+- **Fully local inference.** Every model runs on Ollama or llama.cpp on one 16 GB GPU;
   the larger ones spill partly into system RAM.
 
 ## Evaluation

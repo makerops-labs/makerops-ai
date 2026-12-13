@@ -8,7 +8,7 @@ an ambiguous ask into a concrete debate brief with you, live, then starts
 the debate and hands you off to track it, the same way Task Dispatcher
 refines a brief before calling `agent_dispatch`.
 
-- **Base model:** `qwen3.6:35b-64k` (the default-chat lead — best available
+- **Base model:** `qwen4-35b-64k` (the default-chat lead — best available
   for judging when a goal/brief is actually ready, same reasoning as Task
   Dispatcher)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/debate/`,
@@ -23,7 +23,7 @@ refines a brief before calling `agent_dispatch`.
 > `trellis` container is almost certainly the cause — see the same note in
 > `task-dispatcher.md`. Run `trellis/stop.sh` and retry. The debate itself
 > hits this too: the entrepreneur and monitor personas also use
-> `qwen3.6:35b-64k` (see the model hierarchy table in docs/model-stack.md) — stop
+> `qwen4:35b-64k` (see the model hierarchy table in docs/model-stack.md) — stop
 > `trellis` before a debate runs unattended, not just before opening this
 > chat.
 

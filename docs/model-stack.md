@@ -11,9 +11,9 @@ benchmark evidence, not local A/B tests; the old lead becomes a reviewer.
 Hardware envelope: RTX 4070 Ti SUPER (16 GB VRAM), WSL2 capped at 24 GB
 RAM. Models >16 GB partially offload to CPU — cheap for MoE models (few
 active parameters), expensive for dense ones. Stop `trellis` before loading
-any `qwen3.6:35b*` model (host-RAM starvation; see CLAUDE.md).
+any `qwen4-35b` / `qwen3.6:35b*` model (host-RAM starvation; see CLAUDE.md).
 
-Last updated: 2026-08-28.
+Last updated: 2026-12-12.
 
 ## Model hierarchy
 
@@ -38,8 +38,8 @@ exhausts Ollama's 4k default context before producing output (observed
 | Coding (interactive — chat coder, Coding Assistant preset) | `qwen3.6:35b` (73.4% SWE-bench Verified) | `qwen3.8:27b-64k`, `gpt-oss:20b` |
 | Coding (background — devteam engineer phases) | `qwen3.8:27b-64k` (dense; successor to qwen3.6:27b — SWE-bench Pro 61.7% vs 53.5%, Terminal-Bench 2.1 73.0% vs 63.4%; same footprint, ~14 tok/s here, fine for unattended phases; **-64k required** — this model's reasoning exhausts Ollama's 4k default before producing output, observed 2026-08-28) | — |
 | KiCad build-plans (hardware specialist) | `qwen3.8:27b-64k` (dense, structure-precise; same as above — reviewer/specialist-class speed, not the interactive lead) | — |
-| Default chat / task dispatch | `qwen3.6:35b-64k` (derivative, checklist §1) | — |
-| General / agents / planning | `qwen3.6:35b-64k` (same derivative — one resident general model for chat and agents) | `qwen3.5:9b`, `gpt-oss:20b` |
+| Default chat / task dispatch | `qwen4:35b-64k` (Qwen4-35B-A3B on llama.cpp; Open WebUI id `qwen4-35b-64k`; 2026-12-12) | `qwen3.6:35b-64k` (fallback until 2026-12-26) |
+| General / agents / planning | `qwen4:35b-64k` (same model — one resident general model for chat and agents; text-only here) | `qwen3.5:9b`, `gpt-oss:20b` |
 | Vision understanding | `qwen3.5:9b` / `qwen3.6:35b` (both natively multimodal) | — |
 | Image generation | FLUX.1 (ComfyUI, in makerops-core) | — |
 | Image-to-3D | `TRELLIS-image-large` 1.2B (trellis service, GPU on-demand) | — |
@@ -56,7 +56,7 @@ context presets, and this table.
 
 The **debate** system (below) applies the same reviewer-decorrelation
 reasoning to a different kind of task: its entrepreneur and monitor personas
-default to the default-chat lead `qwen3.6:35b-64k` (both make judgment calls
+default to the default-chat lead `qwen4:35b-64k` (both make judgment calls
 where quality matters more than the multi-minute VRAM-swap cost, which is
 fine for an unattended background tool), while its critic persona defaults to
 `gpt-oss:20b-32k` — a context-bumped derivative (checklist §5h) of the same
@@ -76,12 +76,13 @@ bench plus at least two ops-eval runs.
   two engines share the GPU.
 
 smolagents sends a model to llama.cpp only when its id is listed in
-`SMOLAGENTS_LLAMACPP_MODELS` (see `smolagents/.env.example`). Open WebUI still talks to
-Ollama only.
+`SMOLAGENTS_LLAMACPP_MODELS` (see `smolagents/.env.example`). Open WebUI has both: Ollama
+and an OpenAI-compatible connection to the router (`http://host.docker.internal:8110/v1`, key `no-key`).
 
 | Model | Engine | Evidence |
 |---|---|---|
-| `qwen3.6:35b-64k` | **llama.cpp** | Decode 66 vs 50 tok/s; prefill 2445 vs 1364 tok/s at 18k tokens; ~2.6 vs ~14.5 GiB locked host RAM; ops eval 22 & 24 vs 22 & 22/29. Text-only there: vision for this model stays on Ollama (adding the projector would overflow the tuned VRAM split). |
+| `qwen4-35b-64k` (smolagents `qwen4:35b-64k`) | **llama.cpp** | Only runs there (no Ollama build). `--n-cpu-moe 20` (16 spills VRAM, 16.7 GB > 15.1 GB free; 24/28 slower). Decode ~50 vs qwen3.6 ~70 tok/s; prefill 2200–3350 vs ~3525 at 25k tokens. Ops eval same day on llama.cpp b13024: Qwen4 26 & 26/29 vs qwen3.6 21 & 23/29; run time ~18 vs 16–18 min. Both fail ask-ambiguous-qty, ask-unknown-part, decline-zero-stock (they act instead of asking). Text-only (no mmproj; VRAM split leaves no room). |
+| `qwen3.6:35b-64k` | **llama.cpp** (fallback until 2026-12-26, then remove its GGUF) | Decode 66 vs 50 tok/s; prefill 2445 vs 1364 tok/s at 18k tokens; ~2.6 vs ~14.5 GiB locked host RAM; ops eval 22 & 24 vs 22 & 22/29. Text-only there: vision for this model stays on Ollama (adding the projector would overflow the tuned VRAM split). |
 | `qwen3.6:35b` (coding tag) | Ollama | Not yet moved; same weights, so expected to behave like the -64k entry. |
 | `qwen3.5:9b-64k` | Ollama | Tie: decode 87.5 vs 85.5 tok/s, equal prefill. |
 | `gpt-oss:20b-32k` | Ollama | llama.cpp decodes +27% (149 vs 117 tok/s), but its gpt-oss (harmony) parser returns HTTP 500 on ~22% of tool-calling turns ("does not match the expected peg-native format"): ops eval 5 & 7 vs 15 & 18/29. Plain completions are at parity. Re-test when the parser changes. |
@@ -101,7 +102,8 @@ Ollama only.
 | Model | Params / arch | Quant | Disk | Max ctx | Capabilities | Strengths | Weaknesses | Best for | Avoid for |
 |---|---|---|---|---|---|---|---|---|---|
 | `qwen3.6:35b` | 36B MoE, 3B active | Q4_K_M | 24 GB | 256K | text, vision, tools, thinking | Fast on this hardware despite CPU offload (MoE); 73.4% SWE-bench Verified; multimodal | Below 27b on every agentic coding benchmark; needs ~10 GB host RAM (trellis gotcha) | **Coding lead** — devteam coder, Coding Assistant preset; anywhere quality + speed both matter | Structure-precise document work where 27b's dense quality wins and latency doesn't matter |
-| `qwen3.6:35b-64k` | same weights, num_ctx 64000 | Q4_K_M | shares 35b blobs | 64K pinned | text, vision, tools, thinking | Same model with a context floor Ollama's 4k default would otherwise break | Same as 35b; KV cache at 64k pushes the RAM cap | **General/agents/planning lead AND default chat/dispatch** — manager, web_researcher, debate entrepreneur/monitor, most presets | Quick light queries a 9b answers in a fraction of the time |
+| `qwen4-35b` (router `qwen4-35b-64k`) | 35B MoE, 3B active + 20B n-gram PLE table lazy-loaded from disk | Q4_K_M (ggml-org) | 32.9 GB (`~/models/gguf/qwen4-35b`) | 1M native, run at 64k | text (image+text upstream; text-only here), tools, thinking | Beats qwen3.6:35b-64k on the ops eval (26 & 26 vs 21 & 23 /29); Apache-2.0 | Slower: decode ~50 vs ~70 tok/s; llama.cpp only | **General/agents/planning lead AND default chat/dispatch** (2026-12-12) — manager, web_researcher, debate entrepreneur/monitor, most presets | Vision (no mmproj here); asking clarifying questions (acts instead) |
+| `qwen3.6:35b-64k` | same weights, num_ctx 64000 | Q4_K_M | shares 35b blobs | 64K pinned | text, vision, tools, thinking | Same model with a context floor Ollama's 4k default would otherwise break | Same as 35b; KV cache at 64k pushes the RAM cap | **Fallback general lead until 2026-12-26** (superseded by `qwen4-35b`) | Quick light queries a 9b answers in a fraction of the time |
 | `qwen3.6:27b` | 27B dense | Q4_K_M | 17 GB | 256K | text, vision, tools, thinking | Best coding quality in the stack as of 2026-08-08 | Superseded by `qwen3.8:27b-64k` below (2026-08-26) — nothing references this tag anymore | — | Still on disk, unreferenced; candidate for removal |
 | `qwen3.8:27b-64k` | 27B dense, num_ctx 64000 | Q4_K_M | 20 GB | 64K pinned | text, vision, tools, thinking | Successor to `qwen3.6:27b` (2026-08-26): SWE-bench Pro 61.7% (vs 53.5%), Terminal-Bench 2.1 73.0% (vs 63.4%); dense structure-precision; native multi-token prediction | Dense + CPU offload = ~7-8 tok/s generation at 64k context (measured 2026-08-28, real research-brief prompt: 1215 tokens/165s) — slower than the 3.6 generation's ~14 tok/s, likely the larger KV cache; **the bare `qwen3.8:27b` tag is unusable for any real prompt** — its reasoning burns Ollama's 4k default context before ever producing content (`done_reason` never resolves to a real answer) | **Hardware/KiCad specialist** (pinned), **coding reviewer**, **devteam engineer phases**, KiCad Specialist + Researcher-adjacent presets — unattended quality-over-latency work | Interactive chat where a human is waiting seconds, not minutes, for an answer — confirm the tradeoff is acceptable before pointing a live chat preset at it |
 | `qwen3.5:9b` | 9.7B dense | Q4_K_M | 6.6 GB | 256K | text, vision, tools, thinking | Fast, cheap, still at/near top of the <15B multimodal class; former general lead | Small-model report discipline needed (narrates instead of calling final_answer — scaffolds in place) | **Vision lead** + light presets (Research Assistant, Ops Assistant, Knowledge Curator, Inventory Manager, Studio); general reviewer | Multi-file coding, long-horizon planning, anything the 35b leads exist for |

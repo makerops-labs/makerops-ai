@@ -3,7 +3,7 @@
 Web research over the private SearXNG instance: current events, product and
 supplier research, documentation lookup.
 
-- **Base model:** `qwen3.5:9b`
+- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`
 
 ## System prompt

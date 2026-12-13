@@ -14,8 +14,8 @@ re-dispatched job with `parent_job_id`. **No real KiCad tooling exists yet**
 and the fab-review phase's manufacturing-output section is explicitly
 intent-only.
 
-- **Base model:** `qwen3.6:35b-64k` (the default-chat lead; create the 64k
-  variant per `docs/ai-setup-checklist.md` §1)
+- **Base model:** `qwen4-35b-64k` (the default-chat lead, Qwen4-35B-A3B served by
+  the llama.cpp router via Open WebUI's OpenAI-compatible connection)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/hardware/`,
   `.../mcp/project/`
 - **Advanced params:** Function calling: Native

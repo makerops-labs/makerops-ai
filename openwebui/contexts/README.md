@@ -69,25 +69,25 @@ domain endpoint also carries a `current_datetime` tool (alongside
 
 | Context | Base model | Tool domains |
 | --- | --- | --- |
-| [Task Dispatcher](task-dispatcher.md) | qwen3.6:35b-64k | agents, approvals, web, outline |
-| [App Builder](app-builder.md) | qwen3.6:35b-64k | devteam, project, web |
-| [Debate Moderator](debate-moderator.md) | qwen3.6:35b-64k | debate, web |
-| [Researcher](researcher.md) | qwen3.6:35b-64k | web |
-| [Investment Strategist](investment-strategist.md) | qwen3.6:35b-64k | web, project |
-| [Career Coach](career-coach.md) | qwen3.6:35b-64k | web, project |
-| [Research Assistant](research-assistant.md) | qwen3.5:9b | web |
-| [Ops Assistant](ops-assistant.md) | qwen3.5:9b | outline, inventree, plane, n8n, freescout, triggerdev, approvals, web |
-| [n8n Architect](n8n-architect.md) | qwen3.8:27b-64k | web, agents + n8n-mcp (direct, port 8104) |
-| [Knowledge Curator](knowledge-curator.md) | qwen3.5:9b | outline, web, approvals |
-| [Inventory Manager](inventory-manager.md) | qwen3.5:9b | inventree, approvals, web |
-| [Coding Assistant](coding-assistant.md) | qwen3.6:35b | web |
+| [Task Dispatcher](task-dispatcher.md) | qwen4-35b-64k | agents, approvals, web, outline |
+| [App Builder](app-builder.md) | qwen4-35b-64k | devteam, project, web |
+| [Debate Moderator](debate-moderator.md) | qwen4-35b-64k | debate, web |
+| [Researcher](researcher.md) | qwen4-35b-64k | web |
+| [Investment Strategist](investment-strategist.md) | qwen4-35b-64k | web, project |
+| [Career Coach](career-coach.md) | qwen4-35b-64k | web, project |
+| [Research Assistant](research-assistant.md) | qwen4-35b-64k | web |
+| [Ops Assistant](ops-assistant.md) | qwen4-35b-64k | outline, inventree, plane, n8n, freescout, triggerdev, approvals, web |
+| [n8n Architect](n8n-architect.md) | qwen4-35b-64k | web, agents + n8n-mcp (direct, port 8104) |
+| [Knowledge Curator](knowledge-curator.md) | qwen4-35b-64k | outline, web, approvals |
+| [Inventory Manager](inventory-manager.md) | qwen4-35b-64k | inventree, approvals, web |
+| [Coding Assistant](coding-assistant.md) | qwen4-35b-64k | web |
 | [Studio](studio.md) | qwen3.5:9b | comfyui, drawio, web |
 | [Code Auditor](code-auditor.md) | gpt-oss:20b | web |
 | [General Auditor](general-auditor.md) | gpt-oss:20b | web |
-| [Hardware Builder](hardware-builder.md) | qwen3.6:35b-64k | hardware, project, web |
-| [KiCad Specialist](kicad-specialist.md) | qwen3.8:27b-64k | project, web |
-| [Marketing Guru](marketing-guru.md) | qwen3.6:35b-64k | web, outline, agents |
-| [Business Strategist](business-strategist.md) | qwen3.6:35b-64k | web, outline, agents |
+| [Hardware Builder](hardware-builder.md) | qwen4-35b-64k | hardware, project, web |
+| [KiCad Specialist](kicad-specialist.md) | qwen4-35b-64k | project, web |
+| [Marketing Guru](marketing-guru.md) | qwen4-35b-64k | web, outline, agents |
+| [Business Strategist](business-strategist.md) | qwen4-35b-64k | web, outline, agents |
 
 **n8n Architect** is the one preset that also carries a **non-mcp-tools**
 external tool connection: the standalone **n8n-mcp** server at

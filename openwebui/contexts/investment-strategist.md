@@ -14,7 +14,7 @@ deep-dives (multi-asset comparisons, portfolio reviews), use **Task
 Dispatcher** to send the same work to the `investment_strategist`
 background agent instead.
 
-- **Base model:** `qwen3.6:35b-64k` (the general lead — judgment and
+- **Base model:** `qwen4-35b-64k` (the general lead — judgment and
   synthesis quality dominate here)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`,
   `http://host.docker.internal:8099/mcp/project/`

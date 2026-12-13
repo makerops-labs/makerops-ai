@@ -19,7 +19,7 @@ LLAMACPP_MODELS = frozenset(
     m.strip() for m in os.environ.get("SMOLAGENTS_LLAMACPP_MODELS", "").split(",") if m.strip())
 
 CODING_MODEL_ID = os.environ.get("SMOLAGENTS_CODING_MODEL_ID", "qwen3.6:35b")
-GENERAL_MODEL_ID = os.environ.get("SMOLAGENTS_GENERAL_MODEL_ID", "qwen3.6:35b-64k")
+GENERAL_MODEL_ID = os.environ.get("SMOLAGENTS_GENERAL_MODEL_ID", "qwen4:35b-64k")
 
 # Per-request ceiling on one model call. Generous on purpose: a 35b step at
 # ~30k tokens of context legitimately takes 15+ minutes on this hardware
@@ -120,7 +120,7 @@ MCP_TOOLS_URL = os.environ.get("SMOLAGENTS_MCP_URL",
 # other two's blind spots, same reasoning as the audit reviewer pools. Empty
 # = fall back to get_model("general")'s role default.
 DEBATE_ENTREPRENEUR_MODEL_ID = os.environ.get("SMOLAGENTS_DEBATE_ENTREPRENEUR_MODEL_ID",
-                                              "qwen3.6:35b-64k")
+                                              "qwen4:35b-64k")
 # -32k derivative (Modelfile num_ctx bump, checklist §5h): the base model
 # serves at Ollama's 4k default, and a debate turn's prompt+argument
 # overflows that — the answer truncates mid-generation before the final
@@ -140,7 +140,7 @@ DEBATE_CRITIC_MODEL_ID = os.environ.get("SMOLAGENTS_DEBATE_CRITIC_MODEL_ID",
 DEBATE_RAW_PERSONAS = {p.strip() for p in os.environ.get(
     "SMOLAGENTS_DEBATE_RAW_PERSONAS", "critic").split(",") if p.strip()}
 DEBATE_MONITOR_MODEL_ID = os.environ.get("SMOLAGENTS_DEBATE_MONITOR_MODEL_ID",
-                                         "qwen3.6:35b-64k")
+                                         "qwen4:35b-64k")
 
 # Dedicated researcher agent (agents/researcher_agent.py) — structured,
 # multi-source research briefs, delegatable by the general manager and

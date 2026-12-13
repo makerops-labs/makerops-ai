@@ -6,8 +6,8 @@ you don't have to fetch context manually — and hands off to the smolagents
 team in the background for anything long-running or multi-specialist
 (research + writing, business-ops sequences, media creation, coding).
 
-- **Base model:** `qwen3.6:35b-64k` (the default-chat lead; create the 64k
-  variant per `docs/ai-setup-checklist.md` §1)
+- **Base model:** `qwen4-35b-64k` (the default-chat lead, Qwen4-35B-A3B served by
+  the llama.cpp router via Open WebUI's OpenAI-compatible connection)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/agents/`,
   `.../mcp/approvals/`, `.../mcp/web/`, `.../mcp/outline/`
 - **Advanced params:** Function calling: Native
