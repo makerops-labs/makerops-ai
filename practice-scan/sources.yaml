@@ -1,0 +1,108 @@
+# Practice-scan watchlist. The scan reads this weekly; see README.md.
+#
+# components: the stack's AI components. `images` ties a component to the
+# compose files' `image:` lines, so the brief can flag any image that has no
+# component here (the watchlist must follow the stack). `pin` says where the
+# running version is recorded: file (relative to the workspace root that holds
+# makerops-ai/ and makerops-core/) + a regex whose first group is the version.
+# `release_notes: true` sends each new release's notes through screening.
+# `latest_pattern` limits "latest" (and the release notes read) to tags matching it:
+# the stack follows each project's stable channel, not its nightlies.
+# `latest_base_regex` reads, from the stable release's notes, the nightly build it
+# was cut from, so a pin on a newer nightly is not reported as behind.
+
+components:
+  - name: llama.cpp
+    repo: ggml-org/llama.cpp
+    images: [ghcr.io/ggml-org/llama.cpp]
+    pin: {file: makerops-core/ai/llamacpp/docker-compose.yml, regex: 'tag server-cuda-(v[\d.]+|b\d+)'}
+    latest_pattern: '^v\d'
+    latest_base_regex: 'Nightly build:\**\s*\[(b\d+)\]'
+    release_notes: true
+  - name: Ollama
+    repo: ollama/ollama
+    images: [ollama/ollama]
+    pin: {file: makerops-core/ai/ollama/docker-compose.yml, regex: 'ollama/ollama:(\S+)'}
+    release_notes: true
+  - name: Open WebUI
+    repo: open-webui/open-webui
+    images: [ghcr.io/open-webui/open-webui]
+    pin: {file: makerops-ai/openwebui/docker-compose.yml, regex: 'open-webui:(v[\w.]+)'}
+    release_notes: true
+  - name: smolagents
+    repo: huggingface/smolagents
+    pin: {file: makerops-ai/smolagents/uv.lock, regex: 'name = "smolagents"\nversion = "([\w.]+)"'}
+    release_notes: true
+  - name: FastMCP
+    repo: jlowin/fastmcp
+    pin: {file: makerops-ai/mcp-tools/uv.lock, regex: 'name = "fastmcp"\nversion = "([\w.]+)"'}
+    release_notes: true
+  - name: MCP specification
+    repo: modelcontextprotocol/modelcontextprotocol
+    release_notes: true
+  - name: n8n-mcp
+    repo: czlonkowski/n8n-mcp
+    images: [ghcr.io/czlonkowski/n8n-mcp]
+    release_notes: true
+  - name: Speaches (speech-to-text)
+    repo: speaches-ai/speaches
+    images: [ghcr.io/speaches-ai/speaches]
+    release_notes: true
+  - name: Kokoro-FastAPI (text-to-speech)
+    repo: remsky/Kokoro-FastAPI
+    images: [ghcr.io/remsky/kokoro-fastapi-cpu]
+    release_notes: true
+  - name: SearXNG
+    images: [searxng/searxng]
+
+# Images built locally from this workspace are not upstream components.
+local_image_prefixes: [makerops-]
+
+# Model families in use or likely successors: new uploads are screened.
+hf_authors: [Qwen, ggml-org, openai, google, mistralai, deepseek-ai]
+
+# arXiv search queries (export API syntax), newest first, 8 results each.
+arxiv:
+  - 'cat:cs.CL AND abs:agent AND abs:"tool use"'
+  - 'abs:"LLM agent" AND abs:memory'
+  - 'abs:"multi-agent" AND abs:coordination AND abs:LLM'
+  - 'abs:quantization AND abs:"large language model"'
+  - 'abs:"speculative decoding"'
+  - 'abs:"KV cache" AND abs:inference'
+  - 'abs:"small language model" AND abs:agent'
+  - 'cat:cs.CL AND abs:"prompt optimization"'
+
+# Hacker News (Algolia) queries; stories above min_points only.
+hn:
+  min_points: 100
+  queries: [llama.cpp, local LLM, quantization, AI agents, MCP server, Qwen, fine-tuning, LLM inference]
+
+# Hugging Face Daily Papers: arXiv papers the community picked and upvoted
+# (~300 a week; 30+ upvotes keeps roughly the top 50). Higher signal than the
+# keyword queries above, which stay for the narrow topics it can miss.
+hf_daily_papers:
+  min_upvotes: 30
+
+# Practitioner and project feeds (RSS or Atom), checked 2026-12-13. Chosen for
+# measured, reproducible content close to primary sources: project discussion
+# boards where people post benchmark numbers, model-lab blogs, and a few
+# practitioners who test things themselves and link their evidence.
+feeds:
+  - {name: llama.cpp-discussions, url: 'https://github.com/ggml-org/llama.cpp/discussions.atom'}
+  - {name: huggingface-blog, url: 'https://huggingface.co/blog/feed.xml'}
+  - {name: qwen-blog, url: 'https://qwenlm.github.io/blog/index.xml'}
+  - {name: ollama-blog, url: 'https://ollama.com/blog/rss.xml'}
+  - {name: simonwillison, url: 'https://simonwillison.net/atom/entries/'}
+  - {name: raschka, url: 'https://magazine.sebastianraschka.com/feed'}
+  - {name: interconnects, url: 'https://www.interconnects.ai/feed'}
+
+# Not used, by decision (see docs/upgrade-policy.md, "Sources"):
+# - Reddit: refuses unauthenticated scripts since late 2026 (403 on .json,
+#   429/404 on RSS, checked 2026-12-13); its best posts now resurface on HN and
+#   in project discussion boards. The fetcher stays, for an API app token.
+# - X: paid per post read (no free tier), and the AI posts worth reading there
+#   mostly point at a paper, repo or release this scan already reads directly.
+#   The maintainer agent's x_search tool remains for targeted, budgeted lookups.
+reddit:
+  min_score: 300
+  subs: []

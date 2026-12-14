@@ -1,0 +1,18 @@
+[Unit]
+Description=makerops practice scan (weekly AI practice findings, local model)
+StartLimitIntervalSec=12h
+StartLimitBurst=20
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/makerops/makerops-ai/practice-scan
+EnvironmentFile=-%h/workspace/makerops/makerops-ai/practice-scan/.env
+ExecStart=/usr/bin/python3 -m scan run
+# A hung run is a failure, not a forever-running job.
+TimeoutStartSec=4h
+Nice=10
+# Exit 75 = deferred (trellis up, or the llama.cpp router unavailable): retry
+# every 30 minutes. Any other failure is final and emailed.
+Restart=on-failure
+RestartSec=30min
+RestartPreventExitStatus=1 2

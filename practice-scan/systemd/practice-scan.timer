@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly practice scan, Sunday early morning
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=practice-scan.service
+
+[Install]
+WantedBy=timers.target

@@ -111,10 +111,13 @@ and those causes were fixed in separate, tested PRs.
 | [redeploy](redeploy/) | [8101](http://localhost:8101/healthz) | Docker-socket-scoped restart proxy — deploys approved self-improvement code changes |
 | [sandbox](sandbox/) | [8102](http://localhost:8102/healthz) | Docker-socket-scoped command runner — sandboxed shell execution (tests/lint/build/git) confined to one project directory, no host/Docker access from inside |
 
-There is also one host-level (non-Docker) component:
+There are also two host-level (non-Docker) components:
 [Hermes Agent](https://hermes-agent.nousresearch.com), a terminal agent with
 persistent per-project memory that runs against Ollama — see
-[docs/hermes-setup.md](docs/hermes-setup.md).
+[docs/hermes-setup.md](docs/hermes-setup.md); and the weekly
+[practice scan](practice-scan/) (systemd user timer), whose brief feeds the
+phased upgrades and trims described in
+[docs/upgrade-policy.md](docs/upgrade-policy.md).
 
 ### Using the stack day to day
 
