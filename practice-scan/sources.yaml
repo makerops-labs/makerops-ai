@@ -43,14 +43,12 @@ components:
   - name: n8n-mcp
     repo: czlonkowski/n8n-mcp
     images: [ghcr.io/czlonkowski/n8n-mcp]
-    release_notes: true
-  - name: Speaches (speech-to-text)
-    repo: speaches-ai/speaches
-    images: [ghcr.io/speaches-ai/speaches]
+    pin: {file: makerops-ai/n8n-mcp/docker-compose.yml, regex: 'n8n-mcp:([\d.]+)'}
     release_notes: true
   - name: Kokoro-FastAPI (text-to-speech)
     repo: remsky/Kokoro-FastAPI
     images: [ghcr.io/remsky/kokoro-fastapi-cpu]
+    pin: {file: makerops-ai/speech/docker-compose.yml, regex: 'kokoro-fastapi-cpu:(v[\d.]+)'}
     release_notes: true
   - name: SearXNG
     images: [searxng/searxng]

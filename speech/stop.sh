@@ -1,6 +1,6 @@
 #!/bin/bash
-# Stops the speech containers. The model cache is preserved.
-# Pass --volumes to also remove the data volume (destructive).
+# Stops the text-to-speech container. Speech keeps no data on the host.
+# --volumes is accepted for symmetry with other services (speech has none).
 set -e
 
 PROJECT=speech

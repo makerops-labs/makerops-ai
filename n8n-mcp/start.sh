@@ -36,7 +36,7 @@ if ! grep -q "^N8N_API_KEY=.\+" .env; then
 fi
 
 # ── Pull and start ───────────────────────────────────────────────────────────
-echo "Pulling latest image..."
+echo "Pulling pinned image..."
 docker compose -p "$PROJECT" pull
 
 echo "Starting services..."

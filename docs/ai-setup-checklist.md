@@ -160,11 +160,11 @@ domain should appear in `domains`).
 
 ## 5b. Speech (voice in Open WebUI)
 
-- [ ] Start the speech services: `speech/start.sh` (CPU-only — safe to
-      leave running; first start downloads the Whisper model).
+- [ ] Start text-to-speech: `speech/start.sh` (Kokoro, CPU-only — safe to
+      leave running).
 - [ ] Wire into Open WebUI (**Admin Settings → Audio**): Speech-to-Text
-      engine `OpenAI`, URL `http://host.docker.internal:8091/v1`, key
-      `no-key`, model `Systran/faster-whisper-small`; Text-to-Speech engine
+      engine `Whisper (Local)`, model `base` (built in, downloads on first
+      use); Text-to-Speech engine
       `OpenAI`, URL `http://host.docker.internal:8093/v1`, key `no-key`,
       voice `af_heart`.
 - [ ] Test: use the microphone button in a chat and confirm transcription;

@@ -106,7 +106,7 @@ and those causes were fixed in separate, tested PRs.
 | [SearXNG](https://github.com/searxng/searxng) | [8098](http://localhost:8098) | Private metasearch — web-search backend for Open WebUI and mcp-tools |
 | MCP Tools | [8099](http://localhost:8099/healthz) | Shared MCP tool server — read/write tools for the business stack with human write-approvals |
 | [n8n-mcp](n8n-mcp/) | [8104](http://localhost:8104/health) | MCP server for agentic n8n workflow management (czlonkowski/n8n-mcp) — wraps the makerops-core n8n public API with node schemas, templates, and validation. Feeds the "n8n Architect" preset (direct) and the `n8n_builder` persona (via an mcp-tools `n8nmcp` proxy domain). Destructive tools disabled in-process; no approval gate on this path |
-| [Speech](speech/) | [8091](http://localhost:8091) STT / [8093](http://localhost:8093) TTS | speaches (faster-whisper) speech-to-text + Kokoro text-to-speech, CPU-only |
+| [Speech](speech/) | [8093](http://localhost:8093) TTS | Kokoro text-to-speech, CPU-only (speech-to-text is Open WebUI's built-in local Whisper) |
 | [TRELLIS](trellis/) | [8094](http://localhost:8094/healthz) | Image-to-3D generation (GLB) — GPU-heavy, start-on-demand only |
 | [redeploy](redeploy/) | [8101](http://localhost:8101/healthz) | Docker-socket-scoped restart proxy — deploys approved self-improvement code changes |
 | [sandbox](sandbox/) | [8102](http://localhost:8102/healthz) | Docker-socket-scoped command runner — sandboxed shell execution (tests/lint/build/git) confined to one project directory, no host/Docker access from inside |
@@ -494,7 +494,7 @@ MakerOps AI is **source-available**, not open source. You may use it under eithe
 **Permitted:** Personal, hobby, research and educational use; use by charitable, educational, public-research, public-safety or public-health, environmental-protection and government organizations; and use for your own company's internal business operations, including changes for that use.
 **Not permitted under these licenses:** Selling the software, building it into products or services sold to others, running it as a paid hosted service, or distributing it as part of a commercial offering. For those uses, contact the copyright holder through the makerops-labs GitHub organization to discuss a separate license.
 
-Third-party software integrated by this stack (Open WebUI, smolagents, SearXNG, FastMCP, speaches, Kokoro-FastAPI, Hermes Agent, TRELLIS) is governed by its own license. See [NOTICE](NOTICE) for the full list of upstream projects and their licenses.
+Third-party software integrated by this stack (Open WebUI, smolagents, SearXNG, FastMCP, Kokoro-FastAPI, Hermes Agent, TRELLIS) is governed by its own license. See [NOTICE](NOTICE) for the full list of upstream projects and their licenses.
 
 ## System Requirements
 

@@ -46,13 +46,6 @@ server {
     location / { proxy_pass http://host.docker.internal:8104; }
 }
 
-# ── Speech STT — speaches (faster-whisper) ───────────────────────────────────
-server {
-    listen      80;
-    server_name stt.localhost ~^stt\..+;
-    location / { proxy_pass http://host.docker.internal:8091; }
-}
-
 # ── Speech TTS — Kokoro ──────────────────────────────────────────────────────
 server {
     listen      80;

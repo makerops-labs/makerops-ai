@@ -17,7 +17,7 @@ makerops-core**, and keep any core-side reference local-only (core's
 | searxng | 8098 | Private metasearch; JSON API backs web tools. |
 | mcp-tools | 8099 | FastMCP tool server; per-domain endpoints `/mcp/<domain>/`; human write-approvals at `/approvals`; doc tree at `/context` (see below). |
 | n8n-mcp | 8104 | czlonkowski/n8n-mcp (HTTP mode) wrapping the makerops-core n8n public API with node schemas + templates + validation, so an LLM can *author* workflows. Feeds the "n8n Architect" preset (direct) and the `n8n_builder` persona (via the mcp-tools `n8nmcp` proxy domain). Destructive tools disabled in-process (`DISABLED_TOOLS`); **no** approval gate on this path — unlike the mcp-tools `n8n` domain (read + gated trigger), which is separate and unchanged. |
-| speech | 8091 STT / 8093 TTS | speaches (whisper) + Kokoro, CPU-only on purpose. |
+| speech | 8093 TTS | Kokoro, CPU-only on purpose. Speech-to-text is Open WebUI's built-in local Whisper (speaches retired 2026-12-14). |
 | trellis | 8094 | Image-to-3D (TRELLIS-image-large → GLB). GPU-heavy, start-on-demand only; serve.py is bind-mounted (restart to reload). Backs the `trellis` tool domain. |
 
 Hermes Agent is host-level (not Docker): per-project memory profiles under
@@ -103,7 +103,7 @@ docs/model-stack.md.
   `PENDING APPROVAL #id` — surface it, never retry (policy in
   `mcp-tools/tools/policy.py`, tiers per user trust model).
 - Open WebUI stores everything UI-side in its DB: presets, RAG embedding
-  model (`qwen3-embedding:0.6b`), Audio (STT 8091 / TTS 8093), tool
+  model (`qwen3-embedding:0.6b`), Audio (local Whisper STT / TTS 8093), tool
   connections — the repo docs are recreate-from-git instructions
   (`docs/ai-setup-checklist.md` is the walkthrough).
 - **Open WebUI runtime patches** live in `openwebui/patches/` — in-place

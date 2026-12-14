@@ -29,7 +29,7 @@ generate_if_needed() {
 generate_if_needed SEARXNG_SECRET 32
 
 # ── Pull and start ─────────────────────────────────────────────────────────────
-echo "Pulling latest image..."
+echo "Pulling pinned image..."
 docker compose -p "$PROJECT" pull
 
 echo "Starting services..."
