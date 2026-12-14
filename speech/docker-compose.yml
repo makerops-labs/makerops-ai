@@ -13,7 +13,7 @@
 
 services:
   stt:
-    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
     container_name: speech-stt
     # WSL2 quirk: the host resolver (10.255.255.254) is unreachable from
     # bridge networks — explicit resolvers so model downloads resolve.
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   tts:
-    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
     container_name: speech-tts
     dns:
       - 8.8.8.8

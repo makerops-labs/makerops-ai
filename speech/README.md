@@ -123,5 +123,5 @@ docker compose -p speech logs -f
 ### Upgrade
 
 ```bash
-./stop.sh && ./start.sh   # start.sh always pulls latest images
+./stop.sh && ./start.sh   # pulls the tags pinned in docker-compose.yml; bump them there
 ```

@@ -24,7 +24,7 @@
 
 services:
   n8n-mcp:
-    image: ghcr.io/czlonkowski/n8n-mcp:latest
+    image: ghcr.io/czlonkowski/n8n-mcp:2.102.0
     container_name: n8n-mcp
     # WSL2 quirk: the host resolver (10.255.255.254) is unreachable from bridge
     # networks — explicit resolvers so the image's own outbound calls resolve.

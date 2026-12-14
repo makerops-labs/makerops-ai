@@ -21,7 +21,7 @@ DATA_PATH=$(grep "^SPEECH_DATA_PATH=" .env | cut -d= -f2-)
 mkdir -p "${DATA_PATH:-./data/speech}/stt/hub"
 
 # ── Pull and start ─────────────────────────────────────────────────────────────
-echo "Pulling latest images..."
+echo "Pulling pinned images..."
 docker compose -p "$PROJECT" pull
 
 echo "Starting services..."

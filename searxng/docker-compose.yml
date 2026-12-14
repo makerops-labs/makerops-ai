@@ -11,7 +11,7 @@
 
 services:
   searxng:
-    image: searxng/searxng:latest
+    image: searxng/searxng:2026.11.13-219b63b20
     container_name: searxng
     # WSL2 quirk: the host resolver (10.255.255.254) is unreachable from
     # bridge networks — explicit resolvers so outbound engine queries resolve.
