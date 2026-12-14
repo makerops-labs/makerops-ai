@@ -31,8 +31,13 @@ phase is independently useful, so you can stop at any point and come back.
   # qwen4:35b-64k,qwen3.6:35b-64k in smolagents/.env, and add an Open WebUI
   # OpenAI connection to http://host.docker.internal:8110/v1 (key `no-key`).
   # The qwen3.6:35b-64k derivative above stays as fallback until 2026-12-26.
-  # Hardware specialist / coding reviewer (dense, structure-precise)
-  docker exec ollama ollama pull qwen3.6:27b          # ~17 GB
+  # Hardware specialist / coding reviewer / n8n builder (dense, structure-precise).
+  # Only the 64K derivative is used: its reasoning overruns Ollama's 4k default.
+  # FROM inherits the base Modelfile, including its MTP draft (draft_num_predict 4).
+  docker exec ollama ollama pull qwen3.8:27b          # ~17 GB
+  printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 64000\n' | \
+    docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.8:27b-64k -f /tmp/Modelfile'
+  docker exec ollama ollama rm qwen3.8:27b            # base tag; the derivative keeps the weights
   # Cross-lineage reviewer / debate critic (multi-model audit)
   docker exec ollama ollama pull gpt-oss:20b          # ~13 GB
   # Embeddings for Open WebUI RAG
@@ -153,7 +158,7 @@ domain should appear in `domains`).
       `docker compose -p smolagents restart` to activate it.
 - [ ] Test the auditor: "Ask auditor to review this code" with a small
       snippet — it should consult the coding reviewer pool
-      (`qwen3.6:27b`, `gpt-oss:20b`; models swap in VRAM, so this takes
+      (`qwen3.8:27b-64k`, `gpt-oss:20b`; models swap in VRAM, so this takes
       a few minutes) and return one merged findings report.
 
 ## 5b. Speech (voice in Open WebUI)
