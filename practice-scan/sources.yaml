@@ -5,15 +5,20 @@
 # component here (the watchlist must follow the stack). `pin` says where the
 # running version is recorded: file (relative to the workspace root that holds
 # makerops-ai/ and makerops-core/) + a regex whose first group is the version.
-# `release_notes: true` sends each new release's notes through screening;
-# false (llama.cpp ships several builds a day) reports only pinned-vs-latest.
+# `release_notes: true` sends each new release's notes through screening.
+# `latest_pattern` limits "latest" (and the release notes read) to tags matching it:
+# the stack follows each project's stable channel, not its nightlies.
+# `latest_base_regex` reads, from the stable release's notes, the nightly build it
+# was cut from, so a pin on a newer nightly is not reported as behind.
 
 components:
   - name: llama.cpp
     repo: ggml-org/llama.cpp
     images: [ghcr.io/ggml-org/llama.cpp]
-    pin: {file: makerops-core/ai/llamacpp/docker-compose.yml, regex: 'build (b\d+)'}
-    release_notes: false
+    pin: {file: makerops-core/ai/llamacpp/docker-compose.yml, regex: 'tag server-cuda-(v[\d.]+|b\d+)'}
+    latest_pattern: '^v\d'
+    latest_base_regex: 'Nightly build:\**\s*\[(b\d+)\]'
+    release_notes: true
   - name: Ollama
     repo: ollama/ollama
     images: [ollama/ollama]
@@ -76,10 +81,32 @@ hn:
   min_points: 100
   queries: [llama.cpp, local LLM, quantization, AI agents, MCP server, Qwen, fine-tuning, LLM inference]
 
-# Reddit communities where hobbyists post measured results. Off: since late 2026
-# Reddit refuses unauthenticated scripts (403 on .json, 429 on .rss, checked
-# 2026-12-12). Re-enable (subs: [LocalLLaMA]) once the fetcher uses a Reddit
-# API app token.
+# Hugging Face Daily Papers: arXiv papers the community picked and upvoted
+# (~300 a week; 30+ upvotes keeps roughly the top 50). Higher signal than the
+# keyword queries above, which stay for the narrow topics it can miss.
+hf_daily_papers:
+  min_upvotes: 30
+
+# Practitioner and project feeds (RSS or Atom), checked 2026-12-13. Chosen for
+# measured, reproducible content close to primary sources: project discussion
+# boards where people post benchmark numbers, model-lab blogs, and a few
+# practitioners who test things themselves and link their evidence.
+feeds:
+  - {name: llama.cpp-discussions, url: 'https://github.com/ggml-org/llama.cpp/discussions.atom'}
+  - {name: huggingface-blog, url: 'https://huggingface.co/blog/feed.xml'}
+  - {name: qwen-blog, url: 'https://qwenlm.github.io/blog/index.xml'}
+  - {name: ollama-blog, url: 'https://ollama.com/blog/rss.xml'}
+  - {name: simonwillison, url: 'https://simonwillison.net/atom/entries/'}
+  - {name: raschka, url: 'https://magazine.sebastianraschka.com/feed'}
+  - {name: interconnects, url: 'https://www.interconnects.ai/feed'}
+
+# Not used, by decision (see docs/upgrade-policy.md, "Sources"):
+# - Reddit: refuses unauthenticated scripts since late 2026 (403 on .json,
+#   429/404 on RSS, checked 2026-12-13); its best posts now resurface on HN and
+#   in project discussion boards. The fetcher stays, for an API app token.
+# - X: paid per post read (no free tier), and the AI posts worth reading there
+#   mostly point at a paper, repo or release this scan already reads directly.
+#   The maintainer agent's x_search tool remains for targeted, budgeted lookups.
 reddit:
   min_score: 300
   subs: []

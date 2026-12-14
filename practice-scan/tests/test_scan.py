@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from unittest import mock
 
 from scan import collect as C
 from scan import report as R
+from scan import trim as T
 from scan.fetch import html_to_text
 from scan.grade import apply_rules
 
@@ -197,6 +199,103 @@ class Ordering(unittest.TestCase):
                                   "breaking": ["Proxies stop forwarding Authorization."]}])
         self.assertIn("**FastMCP** (v4.2.9): upgrade soon.", text)
         self.assertIn("Breaking: Proxies stop forwarding Authorization.", text)
+
+
+class Channels(unittest.TestCase):
+    def test_stable_release_older_than_running_nightly_is_not_behind(self):
+        self.assertFalse(R.is_behind({"pinned": "b13024", "latest": "v1.1.1", "latest_base": "b12977"}))
+        self.assertTrue(R.is_behind({"pinned": "b13024", "latest": "v1.2.0", "latest_base": "b13100"}))
+
+    def test_plain_version_compare_ignores_leading_v(self):
+        self.assertFalse(R.is_behind({"pinned": "0.40.22", "latest": "v0.40.22"}))
+        self.assertTrue(R.is_behind({"pinned": "0.40.21", "latest": "v0.40.22"}))
+        self.assertTrue(R.is_behind({"pinned": "v1.1.1", "latest": "v1.2.0", "latest_base": "b13100"}))
+
+    def test_arxiv_urls_have_one_spelling(self):
+        self.assertEqual(C.canonical_url("http://arxiv.org/abs/2612.14636v1"), "https://arxiv.org/abs/2612.14636")
+        self.assertEqual(C.canonical_url("https://arxiv.org/abs/2612.14636"), "https://arxiv.org/abs/2612.14636")
+        self.assertEqual(C.canonical_url("https://example.com/a"), "https://example.com/a")
+
+
+ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<entry><title>New</title><link rel="alternate" href="https://ex.org/new"/><published>2026-12-10T08:00:00Z</published>
+<summary>&lt;p&gt;Decode 71 tok/s&lt;/p&gt;</summary></entry>
+<entry><title>Old</title><link href="https://ex.org/old"/><updated>2026-11-01T08:00:00Z</updated></entry></feed>"""
+RSS = b"""<rss><channel><item><title>Post</title><link>https://ex.org/p</link>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate><description>x</description></item></channel></rss>"""
+
+
+class Feeds(unittest.TestCase):
+    def test_atom_and_rss_keep_items_in_window(self):
+        with mock.patch.object(C, "_get", return_value=ATOM):
+            items = C.feed("ex", "u", date(2026, 12, 5))
+        self.assertEqual([i["url"] for i in items], ["https://ex.org/new"])
+        self.assertEqual(items[0]["source"], "feed:ex")
+        self.assertEqual(items[0]["excerpt"], "Decode 71 tok/s")
+        with mock.patch.object(C, "_get", return_value=RSS):
+            self.assertEqual(C.feed("ex", "u", date(2026, 12, 5))[0]["date"], "2026-12-10")
+
+
+class Trim(unittest.TestCase):
+    def test_model_reference_needs_exact_tag(self):
+        text = "SMOLAGENTS_MODEL=qwen3.6:35b-64k\nreviewers: qwen3.5:9b,gpt-oss:20b"
+        self.assertFalse(T.referenced("qwen3.6:35b", text))
+        self.assertTrue(T.referenced("qwen3.6:35b-64k", text))
+        self.assertTrue(T.referenced("qwen3.5:9b", text))
+        self.assertTrue(T.referenced("gpt-oss:20b", text))
+
+    def test_commented_lines_are_not_use(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / ".env"
+            f.write_text("#MODEL=qwen3.6:27b\nMODEL=qwen3.8:27b-64k\n")
+            text = T.live_text([f])
+        self.assertFalse(T.referenced("qwen3.6:27b", text))
+        self.assertTrue(T.referenced("qwen3.8:27b-64k", text))
+
+    def test_superseded_images(self):
+        images = [("ollama/ollama:0.40.21", 8.6, "id1"), ("ollama/ollama:0.40.22", 8.6, "id2"),
+                  ("ghcr.io/x/llama:server-cuda-b13024", 7.1, "id3"), ("mystery/tool:latest", 1.0, "id4")]
+        refs = {"ollama/ollama:0.40.22", "ghcr.io/x/llama:server-cuda"}
+        out = T.superseded_images(images, in_use={"id2", "id3"}, refs=refs)
+        self.assertEqual(out, [("ollama/ollama:0.40.21", 8.6)])
+
+    def test_compose_refs_resolve_env_defaults_and_bare_tags(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "docker-compose.yml").write_text(
+                "services:\n a:\n  image: inventree/inventree:${INVENTREE_TAG:-stable}\n"
+                " b:\n  image: busybox\n c:\n  image: ghcr.io/x/llama:server-cuda@sha256:abc\n")
+            (Path(d) / ".env").write_text("INVENTREE_TAG=1.7.2\n")
+            refs = T.compose_image_refs([Path(d) / "docker-compose.yml"])
+        self.assertEqual(refs, {"inventree/inventree:1.7.2", "busybox:latest", "ghcr.io/x/llama:server-cuda"})
+
+    def test_brief_section_empty_when_nothing_found(self):
+        self.assertEqual(T.brief_section({"models": [], "images": [], "worktrees": []}, []), [])
+        lines = T.brief_section({"models": [("qwen3.6:27b", 17.0)]}, [])
+        self.assertTrue(any("qwen3.6:27b" in ln for ln in lines))
+
+
+class CollectWiring(unittest.TestCase):
+    def test_collect_calls_every_configured_source_kind(self):
+        cfg = {"components": [{"name": "X", "repo": "o/x", "release_notes": True, "latest_pattern": "^v",
+                                "latest_base_regex": r"Nightly build:\**\s*\[(b\d+)\]"}],
+               "hf_authors": ["Qwen"], "arxiv": ["q"], "hn": {"queries": ["q"]},
+               "reddit": {"subs": ["s"]}, "hf_daily_papers": {"min_upvotes": 30},
+               "feeds": [{"name": "f", "url": "u"}]}
+        item = lambda src, url: [{"source": src, "title": "t", "date": "2026-12-10", "url": url, "excerpt": ""}]
+        fetchers = {"github_releases": item("github:o/x", "g"), "hf_new_models": item("hf:Qwen", "h"),
+                    "arxiv": item("arxiv", "http://arxiv.org/abs/2612.00001v2"), "hn": item("hn", "n"),
+                    "reddit_top": item("reddit:s", "r"),
+                    "hf_daily_papers": item("hf-papers", "https://arxiv.org/abs/2612.00001"),
+                    "feed": item("feed:f", "f")}
+        latest = {"tag": "v1.1.1", "body": "**Nightly build:** [b12977](x)"}
+        with contextlib.ExitStack() as st:  # patch.object fails loudly if a fetcher is missing
+            for name, ret in fetchers.items():
+                st.enter_context(mock.patch.object(C, name, return_value=ret))
+            st.enter_context(mock.patch.object(C, "github_latest_release", return_value=latest))
+            items, status, errors = C.collect(cfg, date(2026, 12, 5), date(2026, 12, 12))
+        self.assertEqual(errors, [])
+        self.assertEqual(len(items), 6)  # the two spellings of one arXiv paper collapse
+        self.assertEqual(status[0]["latest_base"], "b12977")
 
 
 if __name__ == "__main__":

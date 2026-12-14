@@ -145,10 +145,23 @@ def open_cards() -> list[tuple[str, str]]:
 
 # ── The weekly brief ────────────────────────────────────────────────────────
 
+def is_behind(s: dict) -> bool:
+    """Running version differs from upstream's latest. A component that follows a stable
+    channel while running a newer nightly (llama.cpp: pinned b13024, stable v1.1.1 built
+    from b12977) is not behind: `latest_base` is the nightly the stable release came from."""
+    pinned, latest = s.get("pinned"), s.get("latest")
+    if not pinned or not latest or pinned.lstrip("v") == latest.lstrip("v"):
+        return False
+    base = s.get("latest_base")
+    if base and re.fullmatch(r"b\d+", pinned) and re.fullmatch(r"b\d+", base):
+        return int(base[1:]) > int(pinned[1:])
+    return True
+
+
 def brief(today: date, *, collected: int, new: int, screened: list[dict], findings: list[dict],
           cards: list[str], watch_added: list[dict], status: list[dict],
           unwatched: list[tuple[str, str]], errors: list[str], since: date,
-          releases: list[dict] | None = None) -> str:
+          releases: list[dict] | None = None, trim: list[str] | None = None) -> str:
     by = {g: [f for f in findings if f["grade"] == g] for g in ("A", "B", "C", "drop")}
     out = [f"# Practice scan, {today.isoformat()}", "",
            f"Window {since.isoformat()} to {today.isoformat()}: {collected} items collected, {new} new, "
@@ -156,8 +169,7 @@ def brief(today: date, *, collected: int, new: int, screened: list[dict], findin
            f"(A {len(by['A'])}, B {len(by['B'])}, C {len(by['C'])}, dropped {len(by['drop'])}). "
            f"{len(cards)} new experiment card(s).", ""]
 
-    behind = [s for s in status if s.get("pinned") and s.get("latest")
-              and s["pinned"].lstrip("v") != s["latest"].lstrip("v")]
+    behind = [s for s in status if is_behind(s)]
     if behind:
         out += ["## Updates available", ""] + [
             f"- {s['name']}: running {s['pinned']}, latest {s['latest']} (github.com/{s['repo']}/releases)"
@@ -190,6 +202,7 @@ def brief(today: date, *, collected: int, new: int, screened: list[dict], findin
         out += ["## Stack images with no watchlist entry", "",
                 "Add a component to practice-scan/sources.yaml for each:", ""] + [
             f"- {name} ({f})" for name, f in unwatched] + [""]
+    out += trim or []
     if errors:
         out += ["## Sources that failed this run", ""] + [f"- {e}" for e in errors] + [""]
     return "\n".join(out)

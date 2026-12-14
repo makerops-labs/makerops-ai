@@ -39,11 +39,12 @@ def load_sources(path: Path = SOURCES) -> dict:
     return yaml.safe_load(path.read_text())
 
 
-def github_releases(repo: str, since: date, max_items: int = 30) -> list[dict]:
-    out = subprocess.run(["gh", "api", f"repos/{repo}/releases?per_page={max_items}"],
+def github_releases(repo: str, since: date, max_items: int = 30, pattern: str | None = None) -> list[dict]:
+    out = subprocess.run(["gh", "api", f"repos/{repo}/releases?per_page={100 if pattern else max_items}"],
                          capture_output=True, text=True, timeout=120, check=True)
     rel = [r for r in json.loads(out.stdout)
            if r.get("published_at") and not r.get("draft")
+           and (not pattern or re.search(pattern, r["tag_name"]))
            and date.fromisoformat(r["published_at"][:10]) >= since]
     return [{"source": f"github:{repo}",
              "title": f"{repo} {r['tag_name']}" + (" (pre-release)" if r.get("prerelease") else ""),
@@ -51,11 +52,25 @@ def github_releases(repo: str, since: date, max_items: int = 30) -> list[dict]:
              "excerpt": _clip(r.get("body") or ""), "text": r.get("body") or ""} for r in rel]
 
 
-def github_latest_tag(repo: str) -> str | None:
-    out = subprocess.run(["gh", "api", f"repos/{repo}/releases?per_page=1"],
+def github_latest_release(repo: str, pattern: str | None = None) -> dict | None:
+    """Newest published, non-pre-release release whose tag matches `pattern` (all tags when
+    None). llama.cpp tags every nightly `b<build>` and its stable releases `v<X.Y.Z>`;
+    the stack follows the stable channel, so its component sets `latest_pattern: '^v'`."""
+    # The repo's designated "latest" release first: nightlies can crowd a stable
+    # release out of the first pages of the list.
+    out = subprocess.run(["gh", "api", f"repos/{repo}/releases/latest"],
                          capture_output=True, text=True, timeout=60)
-    rows = json.loads(out.stdout or "[]") if out.returncode == 0 else []
-    return rows[0]["tag_name"] if rows else None
+    rows = [json.loads(out.stdout)] if out.returncode == 0 and out.stdout.strip() else []
+    out = subprocess.run(["gh", "api", f"repos/{repo}/releases?per_page=100"],
+                         capture_output=True, text=True, timeout=60)
+    rows += json.loads(out.stdout or "[]") if out.returncode == 0 else []
+    for r in rows:
+        if r.get("draft") or r.get("prerelease"):
+            continue
+        if pattern and not re.search(pattern, r["tag_name"]):
+            continue
+        return {"tag": r["tag_name"], "body": r.get("body") or ""}
+    return None
 
 
 def hf_new_models(author: str, since: date, limit: int = 20) -> list[dict]:
@@ -122,6 +137,68 @@ def reddit_top(sub: str, since: date, min_score: int = 300, limit: int = 25) -> 
     return out
 
 
+def hf_daily_papers(since: date, today: date, min_upvotes: int = 10) -> list[dict]:
+    """Hugging Face Daily Papers: arXiv papers picked and upvoted by the community, one
+    listing per day. Higher signal than raw keyword search; free, no key."""
+    out, day = [], since
+    while day <= today:
+        rows = json.loads(_get(f"https://huggingface.co/api/daily_papers?date={day.isoformat()}&limit=100"))
+        for r in rows:
+            p = r.get("paper") or {}
+            if (p.get("upvotes") or 0) < min_upvotes or not p.get("id"):
+                continue
+            out.append({"source": "hf-papers", "title": p.get("title", "").strip(),
+                        "date": day.isoformat(), "url": f"https://arxiv.org/abs/{p['id']}",
+                        "excerpt": _clip(p.get("summary") or "")})
+        day += timedelta(days=1)
+    return out
+
+
+def _feed_date(text: str | None) -> date | None:
+    if not text:
+        return None
+    text = text.strip()
+    try:
+        return date.fromisoformat(text[:10])
+    except ValueError:
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        return parsedate_to_datetime(text).date()
+    except (TypeError, ValueError):
+        return None
+
+
+def feed(name: str, url: str, since: date, max_items: int = 10) -> list[dict]:
+    """One RSS 2.0 or Atom feed (practitioner blogs, project discussion boards)."""
+    root = ET.fromstring(_get(url))
+    atom = "{http://www.w3.org/2005/Atom}"
+    out = []
+    if root.tag == f"{atom}feed":
+        entries = root.findall(f"{atom}entry")
+        for e in entries:
+            link = e.find(f"{atom}link[@rel='alternate']")
+            if link is None:  # Element truthiness counts children, so test None explicitly
+                link = e.find(f"{atom}link")
+            out.append((e.findtext(f"{atom}title"), link.get("href") if link is not None else None,
+                        e.findtext(f"{atom}published") or e.findtext(f"{atom}updated"),
+                        e.findtext(f"{atom}summary") or e.findtext(f"{atom}content")))
+    else:
+        for e in root.iter("item"):
+            out.append((e.findtext("title"), e.findtext("link"), e.findtext("pubDate"),
+                        e.findtext("description")))
+    items = []
+    for title, link, when, summary in out:
+        d = _feed_date(when)
+        if not link or not d or d < since:
+            continue
+        items.append({"source": f"feed:{name}", "title": (title or "").strip(), "date": d.isoformat(),
+                      "url": link.strip(), "excerpt": _clip(re.sub(r"<[^>]+>", " ", summary or ""))})
+        if len(items) >= max_items:
+            break
+    return items
+
+
 # ── Pins: what the stack runs vs. what upstream has ─────────────────────────
 
 def read_pin(pin: dict | None) -> str | None:
@@ -160,7 +237,7 @@ def unwatched_images(cfg: dict) -> list[tuple[str, str]]:
 
 # ── One collection pass ─────────────────────────────────────────────────────
 
-def collect(cfg: dict, since: date) -> tuple[list[dict], list[dict], list[str]]:
+def collect(cfg: dict, since: date, today: date | None = None) -> tuple[list[dict], list[dict], list[str]]:
     """Returns (items, component status rows, source errors)."""
     items: list[dict] = []
     status: list[dict] = []
@@ -177,13 +254,25 @@ def collect(cfg: dict, since: date) -> tuple[list[dict], list[dict], list[str]]:
         repo = c.get("repo")
         if not repo:
             continue
-        latest = attempt(f"latest {repo}", github_latest_tag, repo)
+        rel = attempt(f"latest {repo}", github_latest_release, repo, c.get("latest_pattern"))
+        base = None
+        if rel and c.get("latest_base_regex"):
+            m = re.search(c["latest_base_regex"], rel["body"])
+            base = m.group(1) if m else None
         status.append({"name": c["name"], "repo": repo, "pinned": read_pin(c.get("pin")),
-                       "latest": latest})
+                       "latest": rel["tag"] if rel else None, "latest_base": base})
         if c.get("release_notes"):
-            items += attempt(f"releases {repo}", github_releases, repo, since) or []
+            items += attempt(f"releases {repo}", github_releases, repo, since,
+                             pattern=c.get("latest_pattern")) or []
     for author in cfg.get("hf_authors", []):
         items += attempt(f"hf {author}", hf_new_models, author, since) or []
+    hfp = cfg.get("hf_daily_papers") or {}
+    if hfp:
+        items += attempt("hf daily papers", hf_daily_papers, since, today or date.today(),
+                         hfp.get("min_upvotes", 10)) or []
+    for f in cfg.get("feeds", []):
+        items += attempt(f"feed {f['name']}", feed, f["name"], f["url"], since,
+                         f.get("max_items", 10)) or []
     for q in cfg.get("arxiv", []):
         items += attempt(f"arxiv {q}", arxiv, q, since) or []
     hn_cfg = cfg.get("hn", {})
@@ -195,10 +284,18 @@ def collect(cfg: dict, since: date) -> tuple[list[dict], list[dict], list[str]]:
 
     seen_urls, unique = set(), []
     for it in items:
+        it["url"] = canonical_url(it["url"])
         if it["url"] not in seen_urls:
             seen_urls.add(it["url"])
             unique.append(it)
     return unique, status, errors
+
+
+def canonical_url(url: str) -> str:
+    """One spelling per arXiv paper (the arXiv API gives http + version, HF Daily Papers
+    gives https without), so a paper found by both is collected and graded once."""
+    m = re.match(r"https?://arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?", url)
+    return f"https://arxiv.org/abs/{m.group(1)}" if m else url
 
 
 def window_start(days: int, today: date) -> date:

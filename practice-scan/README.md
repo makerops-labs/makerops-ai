@@ -20,7 +20,7 @@ re-sweeping.
 
 | Step | Who | What |
 | --- | --- | --- |
-| Collect | code | Release notes of watched components, new Hugging Face models from the families in `sources.yaml`, arXiv searches, Hacker News stories. Items already seen are skipped. |
+| Collect | code | Release notes of watched components (stable channel only), new Hugging Face models from the families in `sources.yaml`, HF Daily Papers above an upvote cutoff, arXiv searches, practitioner and project feeds (RSS/Atom), Hacker News stories. Items already seen are skipped. Source choices are explained in `docs/upgrade-policy.md`. |
 | Screen | model | Keeps items that could improve capability, speed, reliability or cost here. |
 | Grade | model, then code | Proposes A/B/C/drop with a verbatim evidence quote and an experiment. Code then enforces the rules below against the text it fetched itself. |
 | Plan | code | Writes an experiment card for each A or B finding. C findings become watch notes for 120 days. |
@@ -47,12 +47,18 @@ The rules code enforces, whatever the model proposed:
 
 ### The brief
 
-- **Updates available:** pinned version against latest upstream release for each component.
+- **Updates available:** pinned version against latest stable upstream release for
+  each component. A pin on a nightly newer than the latest stable release is not
+  reported (llama.cpp's stable notes name the nightly they were cut from).
 - **New experiment cards** and **Watching** (new C notes).
 - **Cards waiting for a run.**
 - **Stack images with no watchlist entry:** every `image:` in makerops-ai and
   makerops-core/ai must map to a component in `sources.yaml`, so the
   watchlist follows the stack.
+- **Trim candidates** (`scan/trim.py`): Ollama models no live config, `.env` or
+  Open WebUI preset uses; image tags superseded by a newer referenced tag and
+  used by no container; worktrees whose branch was merged. Listed, never deleted:
+  act on them under `docs/upgrade-policy.md`.
 - **Sources that failed:** a failed source never fails the run.
 
 ## Experiment cards
@@ -103,7 +109,6 @@ rest wait for the next run.
 
 ## Known gaps
 
-- Reddit (r/LocalLLaMA) is off: Reddit refuses unauthenticated scripts. It
-  needs a Reddit API app token to come back.
+- Reddit and X are not read, by decision (`docs/upgrade-policy.md`, "Sources").
 - The brief compares release tags only. A component pinned by digest or
   `latest` shows no pin.

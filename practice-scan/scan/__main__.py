@@ -16,6 +16,7 @@ from datetime import date
 from . import DATA, STATE
 from . import collect as C
 from . import report as R
+from . import trim as T
 from .fetch import primary_text
 from .grade import grade_item, screen, stack_profile, summarize_releases
 from .llm import Deferred, engine_session
@@ -44,7 +45,7 @@ def run(days: int, max_screen: int, max_grade: int, email: bool) -> int:
     today = date.today()
     since = C.window_start(days, today)
     cfg = C.load_sources()
-    items, status, errors = C.collect(cfg, since)
+    items, status, errors = C.collect(cfg, since, today)
     seen = R.load_seen()
     fresh = [it for it in items if it["url"] not in seen]
     releases = [it for it in fresh if _kind(it) == "github"]
@@ -88,7 +89,8 @@ def run(days: int, max_screen: int, max_grade: int, email: bool) -> int:
 
     text = R.brief(today, collected=len(items), new=len(new), screened=relevant, findings=findings,
                    cards=cards, watch_added=watch_added, status=status, releases=release_notes,
-                   unwatched=C.unwatched_images(cfg), errors=errors, since=since)
+                   unwatched=C.unwatched_images(cfg), errors=errors, since=since,
+                   trim=T.brief_section(*T.candidates()))
     path = R.save_brief(text, today)
     print(f"brief: {path}")
     if email:

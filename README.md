@@ -115,7 +115,9 @@ There are also two host-level (non-Docker) components:
 [Hermes Agent](https://hermes-agent.nousresearch.com), a terminal agent with
 persistent per-project memory that runs against Ollama — see
 [docs/hermes-setup.md](docs/hermes-setup.md); and the weekly
-[practice scan](practice-scan/) (systemd user timer).
+[practice scan](practice-scan/) (systemd user timer), whose brief feeds the
+phased upgrades and trims described in
+[docs/upgrade-policy.md](docs/upgrade-policy.md).
 
 ### Using the stack day to day
 
