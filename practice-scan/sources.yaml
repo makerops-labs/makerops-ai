@@ -45,13 +45,6 @@ components:
     images: [ghcr.io/czlonkowski/n8n-mcp]
     pin: {file: makerops-ai/n8n-mcp/docker-compose.yml, regex: 'n8n-mcp:([\d.]+)'}
     release_notes: true
-  - name: Speaches (speech-to-text)
-    repo: speaches-ai/speaches
-    images: [ghcr.io/speaches-ai/speaches]
-    pin: {file: makerops-ai/speech/docker-compose.yml, regex: 'speaches:([\d.]+)-cpu'}
-    # Its v0.9.0-rc.* releases are not flagged as pre-releases: follow final versions only.
-    latest_pattern: '^v?\d+\.\d+\.\d+$'
-    release_notes: true
   - name: Kokoro-FastAPI (text-to-speech)
     repo: remsky/Kokoro-FastAPI
     images: [ghcr.io/remsky/kokoro-fastapi-cpu]

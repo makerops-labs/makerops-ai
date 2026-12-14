@@ -3,7 +3,7 @@
 # Removes all containers, volumes, images, and networks created by this service.
 #
 # WARNING: data volumes are permanently deleted. This cannot be undone.
-# Only the downloaded model cache is lost — speech holds no user data.
+# Speech holds no user data (Kokoro's voice model ships in the image).
 set -e
 
 PROJECT=speech
@@ -32,7 +32,7 @@ echo ""
 echo "Containers:"
 [[ -n "$CONTAINERS" ]] && echo "$CONTAINERS" || echo "  (none)"
 echo ""
-echo "Volumes  (model cache only — no user data):"
+echo "Volumes  (no user data):"
 [[ -n "$VOLUMES" ]] && echo "$VOLUMES" || echo "  (none)"
 echo ""
 echo "Images:"

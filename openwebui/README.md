@@ -131,15 +131,14 @@ uploaded (Admin Settings → Documents → Reindex).
 
 ## Voice (via speech)
 
-The [speech](../speech/) service provides OpenAI-compatible
-speech-to-text (speaches / faster-whisper) and text-to-speech (Kokoro).
-Also UI-side config, recreate from here:
+Speech-to-text is Open WebUI's built-in local Whisper; the [speech](../speech/)
+service provides OpenAI-compatible text-to-speech (Kokoro). Also UI-side
+config, recreate from here:
 
-1. Start it: `speech/start.sh`.
+1. Start TTS: `speech/start.sh`.
 2. **Admin Settings → Audio**:
-   - **Speech-to-Text**: engine `OpenAI`, URL
-     `http://host.docker.internal:8091/v1`, key `no-key`, model
-     `Systran/faster-whisper-small`.
+   - **Speech-to-Text**: engine `Whisper (Local)`, model `base` (downloads on
+     first use; `small` is more accurate, slower on CPU).
    - **Text-to-Speech**: engine `OpenAI`, URL
      `http://host.docker.internal:8093/v1`, key `no-key`, voice `af_heart`.
 3. Test: microphone button in a chat for STT; speaker icon on a reply for
