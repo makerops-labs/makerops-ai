@@ -16,7 +16,6 @@ DOMAINS: dict[str, str | None] = {
     "plane": "PLANE_API_KEY",
     "n8n": "N8N_API_KEY",
     "n8nmcp": "N8NMCP_AUTH_TOKEN",
-    "comfyui": None,
     "freescout": "FREESCOUT_API_KEY",
     "drawio": None,
     "triggerdev": "TRIGGERDEV_SECRET_KEY",

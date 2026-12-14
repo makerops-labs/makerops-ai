@@ -50,7 +50,7 @@ phase is independently useful, so you can stop at any point and come back.
 - [ ] Start the tool server: `mcp-tools/start.sh`. Note the **approvals
       URL with token** it prints — open it once per browser (it sets a
       cookie). Check `curl -s http://localhost:8099/healthz | jq` — only
-      `web`, `approvals`, `comfyui`, `drawio`, `agents`, `speech`, `trellis`
+      `web`, `approvals`, `drawio`, `agents`, `speech`, `trellis`
       mount until you add tokens below (the last two degrade gracefully
       while their backing service is stopped). `n8nmcp` mounts only after
       you set `N8NMCP_AUTH_TOKEN` (§5k).
@@ -84,9 +84,6 @@ domain should appear in `domains`).
       [API & Webhooks module](https://freescout.net/module/api-webhooks/)
       (~$19 one-time), then Manage → API & Webhooks → generate key →
       `FREESCOUT_API_KEY`. Skip this and the domain simply stays unmounted.
-- [ ] **ComfyUI** (optional) — no token, but if you want a specific model
-      checkpoint used for `comfyui_generate_image`, set `COMFYUI_CHECKPOINT`
-      (otherwise the first available checkpoint is used).
 
 ## 3. Open WebUI
 

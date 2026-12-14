@@ -53,9 +53,6 @@ N8N_API_KEY = _env("N8N_API_KEY")
 N8NMCP_URL = _env("N8NMCP_URL", "http://host.docker.internal:8104")
 N8NMCP_AUTH_TOKEN = _env("N8NMCP_AUTH_TOKEN")
 
-COMFYUI_URL = _env("COMFYUI_URL", "http://host.docker.internal:8188")
-COMFYUI_PUBLIC_URL = _env("COMFYUI_PUBLIC_URL", "http://comfyui.localhost")
-COMFYUI_CHECKPOINT = _env("COMFYUI_CHECKPOINT")
 
 FREESCOUT_URL = _env("FREESCOUT_URL", "http://host.docker.internal:8095")
 FREESCOUT_API_KEY = _env("FREESCOUT_API_KEY")

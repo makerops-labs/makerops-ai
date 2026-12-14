@@ -8,7 +8,7 @@
 <rect x='420' y='170' width='360' height='400' rx='12' fill='#ffffff' stroke='#9aa5b1' stroke-dasharray='6 4'/>
 <text x='434' y='194' font-size='15' font-weight='600' fill='#333'>mcp-tools :8099</text>
 <text x='434' y='212' font-size='11.5' fill='#666'>one MCP endpoint per domain</text>
-<rect x='850' y='170' width='300' height='400' rx='12' fill='#ffffff' stroke='#9aa5b1' stroke-dasharray='6 4'/>
+<rect x='850' y='170' width='300' height='340' rx='12' fill='#ffffff' stroke='#9aa5b1' stroke-dasharray='6 4'/>
 <text x='864' y='194' font-size='15' font-weight='600' fill='#333'>Business apps</text>
 <text x='864' y='212' font-size='11.5' fill='#666'>makerops-core, self-hosted</text>
 <polyline points='105,420 105,225 230,225' fill='none' stroke='#555' stroke-width='1.4' marker-end='url(#a)'/>
@@ -79,9 +79,6 @@
 <rect x='870' y='420' width='260' height='52' rx='8' fill='#fff8e6' stroke='#b38600' stroke-width='1.4'/>
 <text x='1000' y='443' font-size='14' font-weight='600' text-anchor='middle' fill='#222'>n8n / trigger.dev</text>
 <text x='1000' y='460' font-size='11' text-anchor='middle' fill='#555'>workflows, scheduled jobs</text>
-<rect x='870' y='485' width='260' height='52' rx='8' fill='#fff8e6' stroke='#b38600' stroke-width='1.4'/>
-<text x='1000' y='508' font-size='14' font-weight='600' text-anchor='middle' fill='#222'>ComfyUI</text>
-<text x='1000' y='525' font-size='11' text-anchor='middle' fill='#555'>image generation</text>
 <rect x='565' y='70' width='150' height='60' rx='8' fill='#f3f3f3' stroke='#777777' stroke-width='1.4'/>
 <text x='640' y='97' font-size='14' font-weight='600' text-anchor='middle' fill='#222'>SearXNG :8098</text>
 <text x='640' y='114' font-size='11' text-anchor='middle' fill='#555'>private web search</text>

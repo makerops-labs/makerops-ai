@@ -64,7 +64,6 @@ static baseline block ([openwebui/contexts/_baseline.md](../openwebui/contexts/_
 | `plane` | list projects/issues, get issue, create/update issue, comment | `PLANE_API_KEY` + `PLANE_WORKSPACE_SLUG` |
 | `n8n` | list workflows/executions, activate, run webhook (approval-gated) | `N8N_API_KEY` |
 | `n8nmcp` | passthrough proxy of the standalone [n8n-mcp](../n8n-mcp/) service (:8104): node docs, templates, validation, workflow create / diff-based update — so the smolagents `n8n_builder` persona can reach it. Destructive + execution tools disabled on the n8n-mcp side; **no** approval gate here. Open WebUI's n8n Architect preset connects to :8104 directly instead | `N8NMCP_AUTH_TOKEN` (+ `n8n-mcp` service running) |
-| `comfyui` | `comfyui_generate_image` | makerops-core/ai/comfyui running (GPU) |
 | `freescout` | list/get conversations, reply (draft-first), create conversation | `FREESCOUT_API_KEY` (paid API & Webhooks module) |
 | `drawio` | `drawio_create_diagram_link` | — |
 | `triggerdev` | trigger task, get/list runs | `TRIGGERDEV_SECRET_KEY` |
@@ -118,7 +117,7 @@ would otherwise make the comment part of the value):
 
 ```text
 # gate → notify
-APPROVAL_GATE_EXEMPT=comfyui,inventree.inventree_adjust_stock
+APPROVAL_GATE_EXEMPT=inventree.inventree_adjust_stock
 # notify → gate
 APPROVAL_FORCE_GATE=outline
 ```

@@ -26,7 +26,7 @@ COLORS = {
 # id: (x, y, w, h, kind, title, subtitle; "\n" splits subtitle lines)
 GROUPS = {
     "g_mcp": (420, 170, 360, 400, "group", "mcp-tools :8099", "one MCP endpoint per domain"),
-    "g_apps": (850, 170, 300, 400, "group", "Business apps", "makerops-core, self-hosted"),
+    "g_apps": (850, 170, 300, 340, "group", "Business apps", "makerops-core, self-hosted"),
 }
 NODES = {
     "you": (30, 420, 150, 70, "human", "You", "chat + approve"),
@@ -40,7 +40,6 @@ NODES = {
     "freescout": (870, 290, 260, 52, "app", "FreeScout", "customer email, draft replies"),
     "outline": (870, 355, 260, 52, "app", "Outline / Plane", "docs, projects"),
     "n8n": (870, 420, 260, 52, "app", "n8n / trigger.dev", "workflows, scheduled jobs"),
-    "comfy": (870, 485, 260, 52, "app", "ComfyUI", "image generation"),
     "searx": (565, 70, 150, 60, "infra", "SearXNG :8098", "private web search"),
     "sandbox": (735, 70, 170, 60, "infra", "sandbox", "ephemeral command runner"),
     "ollama": (230, 610, 160, 70, "infra", "Ollama :11434", "local models for both UIs"),

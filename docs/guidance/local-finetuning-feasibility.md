@@ -2,7 +2,7 @@
 
 What actually trains on this stack's hardware — an RTX 4070 Ti SUPER
 (16 GB VRAM) under WSL2 with a 24 GB RAM cap, shared with the serving stack
-(Ollama, ComfyUI, TRELLIS). Written 2026-07-11 alongside the SEAL
+(Ollama, TRELLIS). Written 2026-07-11 alongside the SEAL
 distillation ([seal-source.md](seal-source.md)); the working proof is
 [../../experiments/seal-lora/](../../experiments/seal-lora/), and the
 roadmap that consumes this assessment is

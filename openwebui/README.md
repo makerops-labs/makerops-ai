@@ -80,7 +80,7 @@ environment authoritative on every boot.
 ## Tools (via mcp-tools)
 
 The shared MCP tool server ([mcp-tools](../mcp-tools/)) gives models
-read/write access to the stack (Outline, InvenTree, Plane, n8n, ComfyUI,
+read/write access to the stack (Outline, InvenTree, Plane, n8n,
 FreeScout, draw.io, trigger.dev) plus `web_search`/`fetch_url`. Writes go
 through the human approval policy described in its README.
 

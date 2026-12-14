@@ -46,7 +46,7 @@ mesh decimation, default 0.95), `ss_steps`/`ss_cfg` and `slat_steps`/`slat_cfg`
 
 GLB files open in Blender, Windows 3D Viewer, or <https://gltf-viewer.donmccurdy.com/>.
 
-## VRAM (16 GB card, shared with Ollama + ComfyUI)
+## VRAM (16 GB card, shared with Ollama)
 
 - A generation needs most of the card (measured 2026-07-06: **15.2 GiB peak**
   of 16.4 with default settings); the service is **start-on-demand** — start
