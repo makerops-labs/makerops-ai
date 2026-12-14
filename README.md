@@ -406,7 +406,7 @@ the specialist's persona with no engagement machinery attached.
 
 This repo is the agentic layer. [makerops-core](https://github.com/makerops-labs/makerops-core)
 holds the business services and the foundational GPU services (Ollama,
-ComfyUI). The two are kept as separate repositories on purpose.
+llama.cpp). The two are kept as separate repositories on purpose.
 
 ### Prerequisites (from makerops-core)
 
@@ -414,8 +414,6 @@ These services depend on the sibling checkout of `makerops-core`:
 
 - **Ollama** (`makerops-core/ai/ollama`, port 11434) — serves every LLM here.
   Model pulls are listed in [docs/ai-setup-checklist.md](docs/ai-setup-checklist.md).
-- **ComfyUI** (`makerops-core/ai/comfyui`, port 8188) — image generation,
-  driven via mcp-tools.
 - **name-proxy** (`makerops-core/infrastructure/name-proxy`) — optional
   `*.localhost` names for the services here; enable with the drop-in in
   [proxy/](proxy/) (install/uninstall = copy/delete one file).

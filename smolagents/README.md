@@ -12,7 +12,7 @@ It ships with ten starter agents (models follow the lead-per-domain hierarchy in
 | `coder` | `qwen3.6:35b` | Writes and executes Python for data work and programming tasks |
 | `ops` | `qwen4:35b-64k` | Operates the business stack via mcp-tools (wiki, inventory, projects, automation, helpdesk) |
 | `writer` | `qwen4:35b-64k` | Written deliverables: docs, reports, summaries, marketing copy; publishes durable docs to Outline |
-| `studio` | `qwen4:35b-64k` | Media assets: images (ComfyUI/FLUX), diagrams (draw.io), speech audio (Kokoro TTS), image→3D models (TRELLIS). No video |
+| `studio` | `qwen4:35b-64k` | Media assets: diagrams (draw.io), speech audio (Kokoro TTS), image→3D models (TRELLIS). No text-to-image, no video |
 | `auditor` | reviewer pool | Independent multi-model review of finished work (see below) |
 | `maintainer` | `qwen4:35b-64k` | Self-improvement loop: reviews job/audit history, researches fixes, files Outline reports + Plane issues (see "Self-improvement loop") |
 | `investment_strategist` | `qwen4:35b-64k` | Sourced, risk-weighted investment assessments (thesis, risks, base rates, falsifiers, verdict); carries `researcher` as its own sub-agent and keeps warm memos in the registered `investments` project. The Investment Strategist Open WebUI preset is the direct-chat equivalent |
@@ -194,9 +194,9 @@ Agents load their tools from the shared MCP tool server
   (collection "Agent Deliverables", dated names, job-id footer), plus the
   `project` domain to write docs/READMEs directly into a project workspace
   and to draft/keep its `PROJECT_CONTEXT.md` current.
-- **studio** merges `comfyui`, `drawio`, `speech`, and `trellis` — images,
-  diagrams, TTS audio, and image→3D GLB models. Video is out of scope and
-  declared as such.
+- **studio** merges `drawio`, `speech`, and `trellis` — diagrams, TTS audio, and
+  image→3D GLB models (TRELLIS needs a supplied source image URL). Text-to-image
+  and video are out of scope and declared as such.
 - **manager** holds the `agents` domain (`agent_create`, `agent_list`,
   `agent_read`, `propose_code_change`) so it can scaffold new specialist
   agents and propose stack self-improvements, plus the `project` domain
@@ -424,7 +424,7 @@ Browser                              Open WebUI / any MCP client
                 │     ├─► coder  (qwen3.6:35b — sandboxed Python execution)
                 │     ├─► ops  (qwen4:35b-64k — wiki/inventory/projects/automation/helpdesk)
                 │     ├─► writer  (qwen4:35b-64k — docs/summaries/copy → Outline)
-                │     ├─► studio  (qwen4:35b-64k — images/diagrams/TTS audio/3D models)
+                │     ├─► studio  (qwen4:35b-64k — diagrams/TTS audio/3D models)
                 │     ├─► auditor  (reviewer pool — multi-model second opinions)
                 │     ├─► maintainer  (qwen4:35b-64k — self-improvement: job/audit review → Outline + Plane)
                 │     ├─► investment_strategist  (qwen4:35b-64k — sourced investment assessments; owns a researcher sub-agent)

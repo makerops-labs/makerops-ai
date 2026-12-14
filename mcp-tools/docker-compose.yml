@@ -6,7 +6,7 @@
 #              plus the human write-approvals UI at /approvals and /healthz.
 #
 # Gives LLM clients web search (via ai/searxng), URL fetching, and tools for
-# Outline, InvenTree, Plane, n8n, ComfyUI, FreeScout, draw.io, trigger.dev,
+# Outline, InvenTree, Plane, n8n, FreeScout, draw.io, trigger.dev,
 # smolagents agent scaffolding/dispatch, and multi-persona debates. Domains
 # without an API token in .env are skipped at startup.
 

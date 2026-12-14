@@ -36,9 +36,7 @@ def _fetch_image(image_url: str) -> bytes | str:
     services don't resolve inside this container — rewrite them to their
     backend equivalents first."""
     url = image_url
-    if url.startswith(config.COMFYUI_PUBLIC_URL):
-        url = config.COMFYUI_URL + url[len(config.COMFYUI_PUBLIC_URL):]
-    elif url.startswith(f"{config.MCPTOOLS_PUBLIC_URL}/files/"):
+    if url.startswith(f"{config.MCPTOOLS_PUBLIC_URL}/files/"):
         rel = url[len(f"{config.MCPTOOLS_PUBLIC_URL}/files/"):]
         path = (config.DATA_DIR / "generated" / rel).resolve()
         if not path.is_relative_to(config.DATA_DIR / "generated") or not path.is_file():
@@ -119,7 +117,7 @@ def trellis_image_to_3d(image_url: str, seed: int | None = None,
                         texture_size: int = 1024, simplify: float = 0.95) -> str:
     """WRITE ACTION — converts an image into a textured 3D model (GLB) with
     the local TRELLIS service and returns a downloadable URL. image_url: an
-    image URL, e.g. one returned by comfyui_generate_image; a single centered
+    image URL (any reachable URL, or a generated file served by mcp-tools); a single centered
     object on a plain background converts best. texture_size: 512, 1024 or
     2048. simplify: mesh decimation 0-0.98 (higher = lighter mesh).
     Generation takes 2-5 minutes (up to ~10 on the first call while the model

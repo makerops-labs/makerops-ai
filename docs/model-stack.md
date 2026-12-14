@@ -41,7 +41,7 @@ exhausts Ollama's 4k default context before producing output (observed
 | Default chat / task dispatch | `qwen4:35b-64k` (Qwen4-35B-A3B on llama.cpp; Open WebUI id `qwen4-35b-64k`; 2026-12-12) | `qwen3.6:35b-64k` (fallback until 2026-12-26) |
 | General / agents / planning | `qwen4:35b-64k` (same model — one resident general model for chat and agents; text-only here) | `qwen3.5:9b`, `gpt-oss:20b` |
 | Vision understanding | `qwen3.5:9b` / `qwen3.6:35b` (both natively multimodal) | — |
-| Image generation | FLUX.1 (ComfyUI, in makerops-core) | — |
+| Image generation | Retired 2026-12-13 — ComfyUI removed (upstream image unmaintained since 2024-11, unused) | — |
 | Image-to-3D | `TRELLIS-image-large` 1.2B (trellis service, GPU on-demand) | — |
 | Speech (TTS, agent-usable) | Kokoro-82M (speech service, CPU) | — |
 | Embeddings (RAG) | `qwen3-embedding:0.6b` | — |

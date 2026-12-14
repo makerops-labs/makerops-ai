@@ -4,7 +4,7 @@ Async submit/poll: POST /generate queues a job, a single worker thread owns
 the GPU (hard single-flight), results persist under /data/jobs/<id>/.
 The pipeline lazy-loads on the first job and is unloaded again after
 TRELLIS_IDLE_UNLOAD_S seconds without work — the 16 GB card is shared with
-Ollama and ComfyUI, so VRAM is only held around generations.
+Ollama, so VRAM is only held around generations.
 """
 
 import json

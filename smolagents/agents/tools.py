@@ -1,6 +1,6 @@
 """MCP tool loading: connects to the shared tool server (mcp-tools).
 
-Each domain (web, outline, inventree, plane, n8n, comfyui, freescout,
+Each domain (web, outline, inventree, plane, n8n, freescout,
 drawio, triggerdev, agents, approvals) is a separate MCP endpoint so each
 agent only sees the tools it needs — long tool lists degrade local models.
 

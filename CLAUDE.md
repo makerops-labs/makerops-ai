@@ -290,8 +290,7 @@ docs/model-stack.md.
 ## Dependencies on makerops-core (sibling checkout `../makerops-core`)
 
 - **Ollama** (11434) serves all models; the `qwen3.5:9b-64k` derivative is
-  created via Modelfile (checklist §1). **ComfyUI** (8188) backs the comfyui
-  tool domain.
+  created via Modelfile (checklist §1).
 - **name-proxy** integration is drop-in only: copy `proxy/local-ai.conf.template`,
   `proxy/local-services.json`, `proxy/icons/ → html/local-icons/` into core
   (gitignored there); recreate proxy for route changes (`proxy/README.md`).
