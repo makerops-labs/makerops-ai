@@ -40,10 +40,6 @@ components:
   - name: MCP specification
     repo: modelcontextprotocol/modelcontextprotocol
     release_notes: true
-  - name: ComfyUI
-    repo: comfyanonymous/ComfyUI
-    images: [ghcr.io/ai-dock/comfyui]
-    release_notes: true
   - name: n8n-mcp
     repo: czlonkowski/n8n-mcp
     images: [ghcr.io/czlonkowski/n8n-mcp]
