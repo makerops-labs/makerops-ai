@@ -86,7 +86,7 @@ docs/model-stack.md.
   must merge with `agents/tools.get_domains_tools(*domains)` (dedup);
   plain concatenation crashes agent init on duplicate names.
 - **`n8nmcp` is a passthrough domain**: `mcp-tools/tools/n8nmcp.py` is a
-  `FastMCP.as_proxy` of the standalone `n8n-mcp` service (:8104), so the
+  `create_proxy` (FastMCP 4) of the standalone `n8n-mcp` service (:8104), so the
   smolagents `n8n_builder` persona can reach n8n-mcp's tools (`get_domains_tools`
   only speaks to mcp-tools endpoints). Per-request proxy sessions — no
   long-lived backend socket. If n8n-mcp is stopped, mcp-tools still starts (the

@@ -66,9 +66,9 @@ class DocsTree:
         inventory, complete = {}, True
         for name, sub in self._domains.items():
             try:
-                tools = await sub.get_tools()
-                inventory[name] = {t_name: tool for t_name, tool in tools.items()
-                                   if t_name != HELP_TOOL}
+                tools = await sub.list_tools()  # FastMCP 4: a list, not a dict
+                inventory[name] = {tool.name: tool for tool in tools
+                                   if tool.name != HELP_TOOL}
             except Exception:  # noqa: BLE001 — a down proxy backend must not
                 inventory[name], complete = {}, False  # break tools_help globally
         if complete:

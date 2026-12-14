@@ -27,9 +27,9 @@ by a ``GET /health`` pre-check (mirror the ``/healthz`` guard — mcpadapt's
 MCPClient hangs forever on a 404 MCP URL), and point the persona at that.
 """
 
-from fastmcp import FastMCP
 from fastmcp.client.transports import StreamableHttpTransport
-from fastmcp.server.proxy import ProxyClient
+from fastmcp.server import create_proxy
+from fastmcp.server.providers.proxy import ProxyClient
 
 from . import config
 
@@ -42,8 +42,10 @@ _backend = StreamableHttpTransport(
     auth=config.N8NMCP_AUTH_TOKEN,
 )
 
-mcp = FastMCP.as_proxy(
-    ProxyClient(_backend),
+# n8n-mcp speaks the session-based (handshake) MCP era. Pin it rather than let
+# FastMCP 4's default "auto" probe the modern era on every per-request session.
+mcp = create_proxy(
+    ProxyClient(_backend, mode="legacy"),
     name="n8nmcp",
     instructions=(
         "Agentic n8n workflow management (via n8n-mcp): node documentation, "
