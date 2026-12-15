@@ -37,10 +37,10 @@ see `docs/model-stack.md`'s 2026-08-26 pass. Currently: `qwen4:35b-64k`
 chat/dispatch AND, since 2026-12-14, coding lead (smolagents coder), devteam
 engineer phases, hardware/KiCad specialist and n8n_builder — it beats
 `qwen3.8:27b-64k` on DeepSWE 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6 and
-decodes ~50 vs ~7.8 tok/s (one resident model; `qwen3.6:35b-64k` kept as
-fallback until 2026-12-26; the trellis stop-first RAM gotcha now applies to agent jobs too),
-`qwen3.8:27b-64k` and `qwen3.6:35b` coding reviewers (old leads; qwen3.6:35b
-also the vision lead; for qwen3.8:27b the `-64k` derivative is required, not
+decodes ~50 vs ~7.8 tok/s (one resident model; the trellis stop-first RAM
+gotcha now applies to agent jobs too; qwen3.6:35b retired 2026-12-15),
+`qwen3.8:27b-64k` coding reviewer (old lead; natively multimodal, but no preset or agent uses it for vision;
+for qwen3.8:27b the `-64k` derivative is required, not
 the bare tag — its reasoning exhausts Ollama's 4k default context before
 producing output, observed 2026-08-28), `qwen3.5:9b` vision +
 light presets (former
@@ -53,8 +53,7 @@ applies the same reviewer-decorrelation reasoning to its critic persona
 pools' model; the base serves at Ollama's 4k default, which truncates a
 debate turn mid-answer) — see the "Debate system" bullet below.
 
-**Engine per model** (2026-11-27): `qwen4:35b-64k` (and fallback
-`qwen3.6:35b-64k`) run on the llama.cpp
+**Engine per model** (2026-11-27): `qwen4:35b-64k` runs on the llama.cpp
 router (core `ai/llamacpp`, :8110, via `SMOLAGENTS_LLAMACPP_MODELS`);
 everything else runs on Ollama. Evidence and gotchas are in
 docs/model-stack.md.
@@ -300,12 +299,12 @@ docs/model-stack.md.
 ## Hardware envelope
 
 RTX 4070 Ti SUPER 16 GB VRAM; WSL2 capped at 24 GB RAM (`.wslconfig`).
-Models >16 GB (`qwen4:35b-64k`, `qwen3.6:35b*` and `qwen3.8:27b-64k`) partially offload to RAM — if a load is
+Models >16 GB (`qwen4:35b-64k` and `qwen3.8:27b-64k`) partially offload to RAM — if a load is
 OOM-killed (`signal: killed` during tensor load), free RAM or raise the cap.
 Speech stays CPU-only to protect VRAM. Flash attention is on in Ollama.
 TRELLIS wants most of the 16 GB during a generation — run it while the LLMs
 are idle (or accept slow WSL shared-memory spill); it unloads its pipeline
 after 10 min idle and the whole service is start-on-demand. **Idle-unload
 frees VRAM only: the trellis container keeps ~5.4 GB host RAM while up,
-which OOM-kills qwen3.6:35b* loads (they need ~10 GB host for the VRAM
+which OOM-kills qwen4:35b-64k loads (they need ~10 GB host for the VRAM
 overflow) — stop trellis before using the 35b models.**

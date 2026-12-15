@@ -50,7 +50,7 @@ def _model_list(env_var: str, default: str) -> list[str]:
 # the lead model's blind spots. gpt-oss is a different lineage (OpenAI vs
 # Qwen), which decorrelates the review. See the model hierarchy table in
 # docs/model-stack.md. Old leads become reviewers (2026-12-14): qwen3.8:27b-64k
-# (dense, ~7.8 tok/s on Ollama here) and qwen3.6:35b both sit below the
+# (dense, ~7.8 tok/s on Ollama here) sits below the
 # qwen4:35b-64k coding lead on agentic coding benchmarks. Reviews are
 # unattended background work, so their slower speed is free here (see
 # docs/model-stack.md's 2026-12-14 pass). The qwen3.8 -64k derivative (not the bare tag) is
@@ -58,7 +58,7 @@ def _model_list(env_var: str, default: str) -> list[str]:
 # before ever producing review output (observed 2026-08-28 on the
 # Researcher preset — see docs/model-stack.md's 2026-08-28 note).
 CODING_REVIEW_MODEL_IDS = _model_list("SMOLAGENTS_CODING_REVIEW_MODEL_IDS",
-                                      "qwen3.8:27b-64k,qwen3.6:35b,gpt-oss:20b")
+                                      "qwen3.8:27b-64k,gpt-oss:20b")
 # qwen3.5:9b is the former general lead, kept as a reviewer per the
 # lead-switch convention (old lead becomes a reviewer).
 GENERAL_REVIEW_MODEL_IDS = _model_list("SMOLAGENTS_GENERAL_REVIEW_MODEL_IDS",

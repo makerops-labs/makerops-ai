@@ -94,7 +94,7 @@ To connect (Open WebUI ships native MCP streamable-HTTP support):
    [context presets](contexts/README.md)).
 3. Enable the tool server per-model (Workspace → Models → edit → Tools) or
    per-chat (the **+** integrations menu).
-4. For tool-capable models (e.g. `qwen3.5:9b`, `qwen3.6:35b`), set
+4. For tool-capable models (e.g. `qwen3.5:9b`, `qwen4-35b-64k`), set
    **Function calling: Native** in the model's Advanced Params for reliable
    tool use.
 

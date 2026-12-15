@@ -28,7 +28,7 @@ roadmap that consumes this assessment is
 
 Host RAM (24 GB WSL2 cap) is the second constraint: tokenizer + dataset +
 CPU-offloaded states for a 14B run compete with everything else running —
-same class of pressure as the qwen3.6:35b serving loads.
+same class of pressure as the qwen4:35b-64k serving loads.
 
 **Lineage caveat**: unsloth explicitly recommends **against QLoRA (4-bit)
 training on Qwen3.5 models** (dense or MoE — higher-than-normal

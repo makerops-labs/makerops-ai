@@ -42,7 +42,7 @@ tuning you do in the UI.
    - **System prompt**: paste from the preset file.
    - **Tools**: tick the connections listed in the preset.
    - **Advanced params → Function calling: Native** (recommended for the
-     qwen3.5/qwen3.6 leads; revert to Default if tool calls get unreliable
+     qwen3.5/qwen4 leads; revert to Default if tool calls get unreliable
      on a given base model).
    - **Capabilities: turn OFF Web Search, Builtin Tools, Code Interpreter,
      Image Generation, and Terminal.** These are OpenWebUI's own native

@@ -56,7 +56,7 @@ GLB files open in Blender, Windows 3D Viewer, or <https://gltf-viewer.donmccurdy
   container holds no VRAM.
 - **The idle container still holds ~5.4 GB of host RAM** (torch runtime +
   cached weights) even after the VRAM unload. On the 24 GB WSL2 cap that is
-  the difference between the qwen3.6:35b variants loading or being
+  the difference between the 35b models (qwen4:35b-64k) loading or being
   OOM-killed (`signal: killed` during tensor load — observed 2026-07-06).
   `./stop.sh` when 3D work is done, not just idle.
 - WSL2 CUDA spills into shared system RAM when an LLM is resident — slow but

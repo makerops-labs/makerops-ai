@@ -70,10 +70,7 @@ reviewer pool) pulled before agents can run:
 
 ```bash
 cd ../../makerops-core/ai/ollama && ./start.sh
-docker exec ollama ollama pull qwen3.6:35b       # vision + coding reviewer + fallback general base (~23 GB, MoE 3B active)
-# 64K-context derivative: fallback general lead until 2026-12-26 (the lead is
-# qwen4:35b-64k on llama.cpp, see docs/ai-setup-checklist.md §1):
-printf 'FROM qwen3.6:35b\nPARAMETER num_ctx 64000\n' | docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.6:35b-64k -f /tmp/Modelfile'
+# The general/coding lead is qwen4:35b-64k on llama.cpp (see docs/ai-setup-checklist.md §1), not Ollama.
 docker exec ollama ollama pull qwen3.5:9b        # vision lead / light presets (~6.6 GB)
 # Coding reviewer (dense; former pinned specialist) and cross-lineage reviewer:
 docker exec ollama ollama pull qwen3.8:27b       # ~17 GB (then create the -64k derivative, see docs/ai-setup-checklist.md)

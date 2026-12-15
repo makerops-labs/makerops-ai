@@ -11,7 +11,7 @@ benchmark evidence, not local A/B tests; the old lead becomes a reviewer.
 Hardware envelope: RTX 4070 Ti SUPER (16 GB VRAM), WSL2 capped at 24 GB
 RAM. Models >16 GB partially offload to CPU — cheap for MoE models (few
 active parameters), expensive for dense ones. Stop `trellis` before loading
-any `qwen4-35b` / `qwen3.6:35b*` model (host-RAM starvation; see CLAUDE.md).
+any `qwen4-35b` model (host-RAM starvation; see CLAUDE.md).
 
 Last updated: 2026-12-15.
 
@@ -35,12 +35,12 @@ exhausts Ollama's 4k default context before producing output (observed
 
 | Domain | Lead | Reviewers |
 | --- | --- | --- |
-| Coding (interactive — chat coder, Coding Assistant preset) | `qwen4:35b-64k` (2026-12-14 pass: DeepSWE v1.1 61.8 vs 42.2 for qwen3.8:27b; ~50 tok/s) | `qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b` |
-| Coding (background — devteam engineer phases) | `qwen4:35b-64k` (highest-benchmark coding model that fits; pinned explicitly via `DEVTEAM_ENGINEER_MODEL_ID`; 2026-12-14, previously `qwen3.8:27b-64k`) | `qwen3.8:27b-64k`, `qwen3.6:35b` (via the coding reviewer pool) |
+| Coding (interactive — chat coder, Coding Assistant preset) | `qwen4:35b-64k` (2026-12-14 pass: DeepSWE v1.1 61.8 vs 42.2 for qwen3.8:27b; ~50 tok/s) | `qwen3.8:27b-64k`, `gpt-oss:20b` |
+| Coding (background — devteam engineer phases) | `qwen4:35b-64k` (highest-benchmark coding model that fits; pinned explicitly via `DEVTEAM_ENGINEER_MODEL_ID`; 2026-12-14, previously `qwen3.8:27b-64k`) | `qwen3.8:27b-64k`, `gpt-oss:20b` (via the coding reviewer pool) |
 | KiCad build-plans (hardware specialist) | `qwen4:35b-64k` (same pin reasoning as background coding; 2026-12-14, previously `qwen3.8:27b-64k`) | — |
-| Default chat / task dispatch | `qwen4:35b-64k` (Qwen4-35B-A3B on llama.cpp; Open WebUI id `qwen4-35b-64k`; 2026-12-12) | `qwen3.6:35b-64k` (fallback until 2026-12-26) |
+| Default chat / task dispatch | `qwen4:35b-64k` (Qwen4-35B-A3B on llama.cpp; Open WebUI id `qwen4-35b-64k`; 2026-12-12) | `qwen3.5:9b`, `gpt-oss:20b` |
 | General / agents / planning | `qwen4:35b-64k` (same model — one resident general model for chat and agents; text-only here) | `qwen3.5:9b`, `gpt-oss:20b` |
-| Vision understanding | `qwen3.5:9b` / `qwen3.6:35b` (both natively multimodal) | — |
+| Vision understanding | `qwen3.5:9b` (Qwen4 runs text-only here; `qwen3.8:27b-64k` is natively multimodal if a heavier vision model is ever needed) | — |
 | Image generation | Retired 2026-12-13 — ComfyUI removed (upstream image unmaintained since 2024-11, unused) | — |
 | Image-to-3D | `TRELLIS-image-large` 1.2B (trellis service, GPU on-demand) | — |
 | Speech (TTS, agent-usable) | Kokoro-82M (speech service, CPU) | — |
@@ -82,8 +82,8 @@ and an OpenAI-compatible connection to the router (`http://host.docker.internal:
 | Model | Engine | Evidence |
 |---|---|---|
 | `qwen4-35b-64k` (smolagents `qwen4:35b-64k`) | **llama.cpp** | Only runs there (no Ollama build). `--n-cpu-moe 20` (16 spills VRAM, 16.7 GB > 15.1 GB free; 24/28 slower). Decode ~50 vs qwen3.6 ~70 tok/s; prefill 2200–3350 vs ~3525 at 25k tokens. Ops eval same day on llama.cpp b13024: Qwen4 26 & 26/29 vs qwen3.6 21 & 23/29; run time ~18 vs 16–18 min. Both fail ask-ambiguous-qty, ask-unknown-part, decline-zero-stock (they act instead of asking). Text-only (no mmproj; VRAM split leaves no room). **MTP speculative decoding since 2026-12-15** (official ggml-org Q4_0 sidecar, `spec-draft-cpu-moe`, +1.1 GB VRAM, peak 15.8/16.4 GB): decode 73–86 vs 53–55 tok/s on code/structured output, 62–68 vs 53 at a 23k-token context, prose ~unchanged; ops eval 24\*, 26, 26/29 (same three failures as baseline; \*one scorer miss on "could not" + one draft-only write on decline-email-customer-list), run time 11.0–11.7 vs 17.8–18.3 min (−38%). ngram-mod: only 0–8%. Results: `evals/results/2026-12-15-qwen4_35b-64k--mtp-q4-r{1,2,3}.json`. |
-| `qwen3.6:35b-64k` | **llama.cpp** (fallback until 2026-12-26, then remove its GGUF) | Decode 66 vs 50 tok/s; prefill 2445 vs 1364 tok/s at 18k tokens; ~2.6 vs ~14.5 GiB locked host RAM; ops eval 22 & 24 vs 22 & 22/29. Text-only there: vision for this model stays on Ollama (adding the projector would overflow the tuned VRAM split). |
-| `qwen3.6:35b` (coding tag) | Ollama | Not yet moved; same weights, so expected to behave like the -64k entry. |
+| `qwen3.6:35b-64k` | **llama.cpp** (retired 2026-12-15; GGUF removed) | Decode 66 vs 50 tok/s; prefill 2445 vs 1364 tok/s at 18k tokens; ~2.6 vs ~14.5 GiB locked host RAM; ops eval 22 & 24 vs 22 & 22/29. Text-only there: vision for this model stays on Ollama (adding the projector would overflow the tuned VRAM split). |
+| `qwen3.6:35b` (coding tag) | Ollama (retired 2026-12-15) | Never moved; removed with the -64k entry. |
 | `qwen3.5:9b-64k` | Ollama | Tie: decode 87.5 vs 85.5 tok/s, equal prefill. |
 | `gpt-oss:20b-32k` | Ollama | llama.cpp decodes +27% (149 vs 117 tok/s), but its gpt-oss (harmony) parser returns HTTP 500 on ~22% of tool-calling turns ("does not match the expected peg-native format"): ops eval 5 & 7 vs 15 & 18/29. Plain completions are at parity. Re-test when the parser changes. |
 | `qwen3.8:27b-64k` | Ollama | Ollama decodes 7.8 tok/s. Best llama.cpp was 6.5 (40 GPU layers + MTP draft); plain split 3.2–4.5. Ollama's Modelfile already uses the model's MTP heads (`draft_num_predict 4`). |
@@ -101,9 +101,7 @@ and an OpenAI-compatible connection to the router (`http://host.docker.internal:
 
 | Model | Params / arch | Quant | Disk | Max ctx | Capabilities | Strengths | Weaknesses | Best for | Avoid for |
 |---|---|---|---|---|---|---|---|---|---|
-| `qwen3.6:35b` | 36B MoE, 3B active | Q4_K_M | 24 GB | 256K | text, vision, tools, thinking | Fast on this hardware despite CPU offload (MoE); 73.4% SWE-bench Verified; multimodal | Below 27b on every agentic coding benchmark; needs ~10 GB host RAM (trellis gotcha) | **Vision** (larger model, alongside `qwen3.5:9b`), coding reviewer, fallback base (2026-12-14; was coding lead) | Coding lead work — `qwen4:35b-64k` out-benchmarks it |
 | `qwen4-35b` (router `qwen4-35b-64k`) | 35B MoE, 3B active + 20B n-gram PLE table lazy-loaded from disk | Q4_K_M (ggml-org) | 32.9 GB (`~/models/gguf/qwen4-35b`) | 1M native, run at 64k | text (image+text upstream; text-only here), tools, thinking | Beats qwen3.6:35b-64k on the ops eval (26 & 26 vs 21 & 23 /29); Apache-2.0 | Slower than qwen3.6:35b (decode ~50 vs ~70 tok/s) but ~6x faster than qwen3.8:27b-64k (~7.8 tok/s); llama.cpp only. 2026-12-14 evidence (model card huggingface.co/Qwen/Qwen4-35B-A3B) vs Qwen3.8-27B: DeepSWE v1.1 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6, FrontierCode-AA 2.0 16.1 vs 14.9, NL2Repo 51.7 vs 42.3 | **General/agents/planning lead AND default chat/dispatch** (2026-12-12), **coding lead** + devteam engineer + KiCad specialist + n8n_builder (2026-12-14) — manager, web_researcher, coder, debate entrepreneur/monitor, most presets | Vision (no mmproj here); asking clarifying questions (acts instead) |
-| `qwen3.6:35b-64k` | same weights, num_ctx 64000 | Q4_K_M | shares 35b blobs | 64K pinned | text, vision, tools, thinking | Same model with a context floor Ollama's 4k default would otherwise break | Same as 35b; KV cache at 64k pushes the RAM cap | **Fallback general lead until 2026-12-26** (superseded by `qwen4-35b`) | Quick light queries a 9b answers in a fraction of the time |
 | `qwen3.6:27b` | 27B dense | Q4_K_M | 17 GB | 256K | text, vision, tools, thinking | Best coding quality in the stack as of 2026-08-08 | Superseded by `qwen3.8:27b-64k` below (2026-08-26) — nothing references this tag anymore | — | Removed 2026-12-13 (`ollama rm`), per docs/upgrade-policy.md |
 | `qwen3.8:27b-64k` | 27B dense, num_ctx 64000 | Q4_K_M | 20 GB | 64K pinned | text, vision, tools, thinking | Successor to `qwen3.6:27b` (2026-08-26): SWE-bench Pro 61.7% (vs 53.5%), Terminal-Bench 2.1 73.0% (vs 63.4%); dense structure-precision; native multi-token prediction | Dense + CPU offload = ~7-8 tok/s generation at 64k context (measured 2026-08-28, real research-brief prompt: 1215 tokens/165s) — slower than the 3.6 generation's ~14 tok/s, likely the larger KV cache; **the bare `qwen3.8:27b` tag is unusable for any real prompt** — its reasoning burns Ollama's 4k default context before ever producing content (`done_reason` never resolves to a real answer) | **Coding reviewer** and debate-adjacent model (2026-12-14; was hardware/KiCad specialist, devteam engineer and n8n_builder pin) — unattended quality-over-latency work | Interactive chat where a human is waiting seconds, not minutes, for an answer — confirm the tradeoff is acceptable before pointing a live chat preset at it |
 | `qwen3.5:9b` | 9.7B dense | Q4_K_M | 6.6 GB | 256K | text, vision, tools, thinking | Fast, cheap, still at/near top of the <15B multimodal class; former general lead | Small-model report discipline needed (narrates instead of calling final_answer — scaffolds in place) | **Vision lead** + light presets (Research Assistant, Ops Assistant, Knowledge Curator, Inventory Manager, Studio); general reviewer | Multi-file coding, long-horizon planning, anything the 35b leads exist for |
@@ -119,6 +117,8 @@ and an OpenAI-compatible connection to the router (`http://host.docker.internal:
 | `qwen3-coder:30b` | 2026-07-16 | Superseded by the qwen3.6 generation; its hardware-specialist pin and coding-reviewer slot moved to `qwen3.6:27b` (higher benchmarks, smaller disk, adds vision). Freed 18.6 GB. |
 | `gemma4:12b` | 2026-07-16 | Weak agentic benchmarks (17.4% SWE-bench Verified) and documented tool refusals; its cross-lineage general-auditor role was redundant with `gpt-oss:20b`, which now holds it. Freed 7.6 GB. |
 | `qwen3.6:35b-32k` | 2026-07-16 | Orphaned num_ctx derivative — referenced by no preset, env var, or doc after the general lead standardized on `-64k`. |
+| `qwen3.6:35b` | 2026-12-15 | Superseded by `qwen4:35b-64k` (general + all coding roles since 2026-12-12/14); the llama.cpp fallback was never used after the switch; its vision role was nominal (no preset or agent used it for images — `qwen3.5:9b` leads vision presets, `qwen3.8:27b-64k` is also natively multimodal for heavier vision); as a coding reviewer it shared Qwen lineage with qwen3.8 and added no diversity beyond `gpt-oss:20b`. Retired 17 days ahead of the planned 2026-12-26 date. Freed ~45 GB (Ollama blobs + llama.cpp GGUF). |
+| `qwen3.6:35b-64k` (Ollama derivative and llama.cpp preset `qwen3.6-35b-64k`) | 2026-12-15 | Retired with `qwen3.6:35b` (same weights; see above). |
 
 ## Evaluated and rejected (2026-07 research pass)
 
@@ -206,6 +206,10 @@ phases, hardware/KiCad specialist, n8n_builder. Old leads become coding
 reviewers (`qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b`); qwen3.6:35b also
 stays a vision model (alongside `qwen3.5:9b`). The qwen3.6:35b-64k fallback and its 2026-12-26
 retirement are unchanged.
+
+Follow-up (2026-12-15): qwen3.6:35b and its fallback were retired early, on
+2026-12-15 (see Removed models); the reviewer pool is now `qwen3.8:27b-64k`,
+`gpt-oss:20b`, and vision is `qwen3.5:9b` / `qwen3.8:27b-64k`.
 
 ## Runtime note (2026-08-28): qwen3.8:27b needs the -64k derivative
 
