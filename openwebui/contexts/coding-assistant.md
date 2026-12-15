@@ -2,7 +2,7 @@
 
 Code authoring and debugging with live documentation lookup.
 
-- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection; the smolagents coder agent keeps `qwen3.6:35b`)
+- **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection; the smolagents coder agent also runs `qwen4:35b-64k` since 2026-12-14)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/web/`
 - **Advanced params:** Function calling: Native
 

@@ -1,11 +1,11 @@
 # Code Auditor
 
 Independent second opinion on code produced by another model (usually the
-coding lead, `qwen3.6:35b`). Uses `gpt-oss:20b` because its different
+coding lead, `qwen4:35b-64k`). Uses `gpt-oss:20b` because its different
 lineage (OpenAI vs Qwen) decorrelates blind spots; for a same-lineage
 specialist pass, create a second copy of this preset on `qwen3.8:27b-64k`
-(dense — actually out-benchmarks the lead on SWE-bench, but too slow on
-this hardware to lead; excellent as a reviewer). See the model hierarchy
+(dense, former coding lead-class model; now a lower-benchmark reviewer than
+the Qwen4 lead and a good same-lineage second opinion). See the model hierarchy
 table in [README.md](../../README.md).
 
 - **Base model:** `gpt-oss:20b`

@@ -32,19 +32,17 @@ blind spots. Since 2026-08-26 this also splits by **workload latency
 sensitivity**: interactive/chat-facing roles keep the fastest good-enough
 model, unattended background queues (devteam engineer phases, hardware
 specialist, reviewers) can prefer a slower higher-benchmark model instead —
-see `docs/model-stack.md`'s 2026-08-26 pass. Currently: `qwen3.6:35b`
-coding lead (smolagents chat coder; the Coding Assistant preset moved to Qwen4 2026-12-12),
-`qwen4:35b-64k` (Qwen4-35B-A3B, llama.cpp, text-only; 2026-12-12) general/agents
-AND default chat/dispatch (one resident model; `qwen3.6:35b-64k` kept as
+see `docs/model-stack.md`'s 2026-08-26 pass. Currently: `qwen4:35b-64k`
+(Qwen4-35B-A3B, llama.cpp, text-only; 2026-12-12) general/agents AND default
+chat/dispatch AND, since 2026-12-14, coding lead (smolagents coder), devteam
+engineer phases, hardware/KiCad specialist and n8n_builder — it beats
+`qwen3.8:27b-64k` on DeepSWE 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6 and
+decodes ~50 vs ~7.8 tok/s (one resident model; `qwen3.6:35b-64k` kept as
 fallback until 2026-12-26; the trellis stop-first RAM gotcha now applies to agent jobs too),
-`qwen3.8:27b-64k` hardware/KiCad specialist persona (the KiCad Specialist preset is on Qwen4) + coding reviewer + devteam
-engineer phases (dense; successor to qwen3.6:27b, out-benchmarks the 35b
-coding lead — SWE-bench Pro 61.7 vs — Terminal-Bench 2.1 73.0 vs 63.4 —
-but measured ~14 tok/s generation on the 3.6 generation (same
-architecture/footprint) — too slow to lead *interactive* agentic loops,
-fine for background ones; the `-64k` derivative is required, not the
-bare tag — this model's reasoning exhausts Ollama's 4k default context
-before producing output, observed 2026-08-28), `qwen3.5:9b` vision +
+`qwen3.8:27b-64k` and `qwen3.6:35b` coding reviewers (old leads; qwen3.6:35b
+also the vision lead; for qwen3.8:27b the `-64k` derivative is required, not
+the bare tag — its reasoning exhausts Ollama's 4k default context before
+producing output, observed 2026-08-28), `qwen3.5:9b` vision +
 light presets (former
 general lead, now also a general reviewer), `qwen3-embedding:0.6b` RAG.
 Switch leads on benchmark evidence (no local A/B gate); old lead becomes a
@@ -270,7 +268,7 @@ docs/model-stack.md.
   smolagents/hardware`, bind-mounted into mcp-tools as `/agent-hardware`.
   `embedded_architect` (never registered on the general manager, built
   once in `_worker_loop`) orchestrates `kicad_specialist` — pinned to
-  `qwen3.8:27b-64k` via `HARDWARE_SPECIALIST_MODEL_ID`, a deliberate
+  `qwen4:35b-64k` via `HARDWARE_SPECIALIST_MODEL_ID`, a deliberate
   deviation from every other `*_MODEL_ID`'s empty-default-falls-back-to-
   lead convention — through requirements → architecture (emits a
   milestone plan, one per functional block, validated by the same

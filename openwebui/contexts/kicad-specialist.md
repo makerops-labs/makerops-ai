@@ -17,8 +17,9 @@ in a registered project; it cannot run ERC/DRC, generate gerbers, or open
 a KiCad file itself.
 
 - **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection; moved
-  2026-12-12 from `qwen3.8:27b-64k`, which still backs the smolagents
-  hardware specialist — see `docs/model-stack.md`)
+  2026-12-12 from `qwen3.8:27b-64k`; the smolagents
+  hardware specialist moved to `qwen4:35b-64k` on 2026-12-14 — see
+  `docs/model-stack.md`)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/project/`
 
 ## System prompt

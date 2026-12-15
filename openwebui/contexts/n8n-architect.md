@@ -12,7 +12,7 @@ builds.
 - **Base model:** `qwen4-35b-64k` (default-chat lead, llama.cpp connection; moved
   2026-12-12 from `qwen3.8:27b-64k`, where only ~36/66 layers fit on the GPU
   and a thinking-on turn blew the 30-minute client timeout, chat `e5b8feae`,
-  2026-09-06; thinking stays off, now via `reasoning_effort`). Read/dispatch-only tools keep turns short. The reasoning-heavy build work happens in `n8n_builder`, off
+  2026-09-06; thinking stays off, now via `reasoning_effort`). Read/dispatch-only tools keep turns short; dispatched builds now also run on Qwen4 (`n8n_builder` pinned to `qwen4:35b-64k` since 2026-12-14). The reasoning-heavy build work happens in `n8n_builder`, off
   the chat path.
 - **Tool connections:**
   - `http://host.docker.internal:8099/mcp/web/` — mcp-tools `web` domain
