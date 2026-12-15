@@ -15,6 +15,9 @@ def _env(name: str, default: str = "") -> str:
 ALEXA_SKILL_APPLICATION_ID = _env("ALEXA_SKILL_APPLICATION_ID")
 
 MCP_TOOLS_URL = _env("MCP_TOOLS_URL", "http://host.docker.internal:8099")
+# Bearer token every mcp-tools /mcp endpoint requires — same value as
+# mcp-tools/.env's MCPTOOLS_TOKEN.
+MCP_TOOLS_TOKEN = _env("MCP_TOOLS_TOKEN")
 
 # Same token mcp-tools' own /approvals web UI uses (query-string, not a
 # header — see mcp-tools/server.py's _authorized()).

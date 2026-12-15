@@ -366,7 +366,31 @@ def _resolve_repo_path(file_path: str) -> Path | str:
                 "by hand.")
     if _EXCLUDED_PARTS & set(candidate.relative_to(root).parts[:-1]):
         return "ERROR: paths under .git/ or a data/ directory are off-limits (runtime/VCS content, not source)."
+    if (refusal := _protected_reason(root, candidate.relative_to(root).as_posix())):
+        return refusal
     return candidate
+
+
+def _protected_reason(root: Path, rel: str) -> str | None:
+    """None if rel (repo-relative, resolved) may be proposed, else the refusal.
+
+    PROTECTED_PATHS at the repo root lists what judges, limits or directs the
+    agents (evals, write policy, gates, Docker-socket services, CI). The
+    redeploy service enforces the same list; this early check just saves a
+    proposal that could never be applied. Missing list → refuse everything."""
+    try:
+        lines = (root / "PROTECTED_PATHS").read_text().splitlines()
+    except OSError:
+        return ("ERROR: PROTECTED_PATHS is missing from the repo root, so no code "
+                "change can be proposed (fails closed). Tell the owner.")
+    for entry in (ln.strip() for ln in lines):
+        if not entry or entry.startswith("#"):
+            continue
+        if rel == entry.rstrip("/") or (entry.endswith("/") and rel.startswith(entry)):
+            return (f"ERROR: {rel} is protected (PROTECTED_PATHS: '{entry}') — agents "
+                    f"never change what judges, limits or directs them. Describe the "
+                    f"change and its evidence in your report for the owner instead.")
+    return None
 
 
 def _read_text_or_empty(path: Path) -> str | None:
@@ -421,8 +445,9 @@ def propose_code_change(file_path: str, new_content: str, rationale: str) -> str
     ids or evidence, not vague impressions. On approval the file is
     written and, if it's under smolagents/ or mcp-tools/, the affected
     container restarts automatically; if it fails its health check the
-    change is reverted and restarted again automatically. .env files and
-    anything under .git/ or a data/ directory cannot be targeted.
+    change is reverted and restarted again automatically. .env files,
+    anything under .git/ or a data/ directory, and the paths listed in
+    PROTECTED_PATHS (evals, write policy, gates, CI) cannot be targeted.
     Preconditions: path inside the repo and not excluded; existing file is
     UTF-8 text; for .py files new_content must parse (checked with ast).
     Effects: queues a human-gated diff at /approvals; on approval the file

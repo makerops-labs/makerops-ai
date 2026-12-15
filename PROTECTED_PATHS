@@ -1,0 +1,25 @@
+# Paths agents may never change through propose_code_change → redeploy.
+#
+# They judge, limit or direct the agents: evals and their scoring, the write
+# policy and approval UI, the citation gates, the services that hold the
+# Docker socket, CI, and this list itself. The owner changes them by hand
+# through a reviewed PR. Checked twice: by mcp-tools before a proposal is
+# queued, and by redeploy before it writes anything (the enforcement point).
+# If this file is missing, both refuse every change (fails closed).
+#
+# One repo-relative path per line. A trailing "/" protects a whole directory;
+# otherwise the exact file.
+
+PROTECTED_PATHS
+.github/
+evals/
+redeploy/
+sandbox/
+mcp-tools/server.py
+mcp-tools/tools/policy.py
+mcp-tools/tools/agents_domain.py
+mcp-tools/tools/config.py
+mcp-tools/tools/web.py
+smolagents/agents/citations.py
+practice-scan/scan/grade.py
+docs/upgrade-policy.md

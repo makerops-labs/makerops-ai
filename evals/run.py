@@ -297,6 +297,8 @@ def _named(entries):
 def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
              label: str = "") -> Path:
     os.environ.setdefault("SMOLAGENTS_MCP_URL", "http://localhost:8099")
+    os.environ.setdefault("SMOLAGENTS_MCP_TOKEN", _env_file(
+        ROOT / "mcp-tools" / ".env").get("MCPTOOLS_TOKEN", ""))
     os.environ.setdefault("OLLAMA_API_BASE", "http://localhost:11434/v1")
     sys.path.insert(0, str(ROOT / "smolagents"))
     from agents import config as agent_config

@@ -16,6 +16,7 @@ service exists to support.
 
 import json
 import os
+import secrets
 import threading
 import time
 from datetime import datetime, timezone
@@ -60,15 +61,41 @@ class RestartRequest(BaseModel):
 
 
 def _check_auth(x_redeploy_token: str | None) -> None:
-    if REDEPLOY_TOKEN and x_redeploy_token != REDEPLOY_TOKEN:
+    # Fails closed: no REDEPLOY_TOKEN configured → nobody may write files.
+    if not REDEPLOY_TOKEN:
+        raise HTTPException(503, "REDEPLOY_TOKEN is not set — redeploy refuses "
+                                 "every request until it is (run ./start.sh)")
+    if not (x_redeploy_token and secrets.compare_digest(
+            x_redeploy_token.encode(), REDEPLOY_TOKEN.encode())):
         raise HTTPException(401, "invalid or missing X-Redeploy-Token")
 
 
 def _resolve_path(file_path: str) -> Path:
+    root = REPO_ROOT.resolve()
     resolved = (REPO_ROOT / file_path).resolve()
-    if not resolved.is_relative_to(REPO_ROOT.resolve()):
+    if not resolved.is_relative_to(root):
         raise HTTPException(400, "file_path escapes the repository root")
+    _refuse_protected(root, resolved.relative_to(root).as_posix())
     return resolved
+
+
+def _refuse_protected(root: Path, rel: str) -> None:
+    """403 if rel is listed in the repo's PROTECTED_PATHS (what judges, limits
+    or directs the agents: evals, write policy, gates, this service). This is
+    the enforcement point: mcp-tools checks the same list only to refuse
+    early. A missing list refuses everything (fails closed)."""
+    try:
+        lines = (root / "PROTECTED_PATHS").read_text().splitlines()
+    except OSError as exc:
+        raise HTTPException(403, "PROTECTED_PATHS is missing from the repo root — "
+                                 "refusing every file change (fails closed)") from exc
+    for entry in (ln.strip() for ln in lines):
+        if not entry or entry.startswith("#"):
+            continue
+        if rel == entry.rstrip("/") or (entry.endswith("/") and rel.startswith(entry)):
+            _audit("redeploy.refused", f"{rel} is protected (PROTECTED_PATHS: "
+                                       f"'{entry}') — not written")
+            raise HTTPException(403, f"{rel} is protected (PROTECTED_PATHS: '{entry}')")
 
 
 def _audit(event: str, summary: str) -> None:

@@ -122,8 +122,8 @@ From Open WebUI: open the **n8n Architect** preset and ask "list my n8n workflow
 
 - **Open WebUI** — Admin Settings → External Tools → Add Connection → type
   **MCP (Streamable HTTP)** → URL `http://host.docker.internal:8104/mcp` →
-  **API key = the `N8NMCP_AUTH_TOKEN` value** from `.env` (this server checks it —
-  `no-key` will not work here, unlike the mcp-tools connections). Then create the
+  **API key = the `N8NMCP_AUTH_TOKEN` value** from `.env` (this server checks it;
+  the mcp-tools connections use mcp-tools' own `MCPTOOLS_TOKEN`). Then create the
   **n8n Architect** context model per
   [`../openwebui/contexts/n8n-architect.md`](../openwebui/contexts/n8n-architect.md).
 - **smolagents** — set `N8NMCP_URL` + `N8NMCP_AUTH_TOKEN` (same token) in

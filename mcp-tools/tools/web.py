@@ -2,9 +2,12 @@
 content-type-aware URL fetcher that can review (not execute) any file type.
 """
 
+import ipaddress
+import posixpath
+import socket
 import tempfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse, urlsplit
 
 import httpx
 from fastmcp import FastMCP
@@ -99,16 +102,78 @@ def _html_to_markdown(html: str) -> str:
     return markdownify(str(soup), heading_style="ATX", strip=["img"])
 
 
+class FetchBlocked(Exception):
+    """Raised by the request hook when a URL (or a redirect hop) points at a
+    non-public address."""
+
+
+def _blocked_reason(url: str) -> str | None:
+    """None if url may be fetched, else why not.
+
+    Only public internet addresses are allowed: private, loopback,
+    link-local, carrier-grade NAT, multicast and reserved ranges are refused,
+    so fetched text or a prompt can't steer fetch_url into LAN services
+    (the stack's own APIs, the router, cloud metadata). Every resolved
+    address must be public. Residual risk: DNS can change between this check
+    and httpx's own lookup (rebinding) — acceptable for a read-only GET."""
+    parts = urlsplit(url)
+    if _allowlisted(parts):
+        return None
+    if parts.scheme not in ("http", "https"):
+        return f"only http(s) URLs can be fetched (got '{parts.scheme}')"
+    host = parts.hostname
+    if not host:
+        return "the URL has no host"
+    try:
+        infos = socket.getaddrinfo(host, parts.port or 443, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError):
+        return None  # unresolvable: let httpx report the DNS failure
+    for info in infos:
+        ip = ipaddress.ip_address(str(info[4][0]).split("%", 1)[0])
+        mapped = getattr(ip, "ipv4_mapped", None)
+        if not ip.is_global or (mapped is not None and not mapped.is_global):
+            return f"{host} resolves to the non-public address {ip}"
+    return None
+
+
+def _allowlisted(parts) -> bool:
+    """True if the URL falls under a FETCH_INTERNAL_ALLOW prefix — same
+    scheme and host:port, and a path inside the prefix's path after decoding
+    and resolving dot-segments (so /context/../mcp/ doesn't qualify)."""
+    path = posixpath.normpath(unquote(parts.path) or "/")
+    for prefix in config.FETCH_INTERNAL_ALLOW:
+        allowed = urlsplit(prefix)
+        base = allowed.path.rstrip("/") or "/"
+        if ((parts.scheme, parts.netloc.lower()) == (allowed.scheme, allowed.netloc.lower())
+                and (path == base or path.startswith(base.rstrip("/") + "/"))):
+            return True
+    return False
+
+
+def _check_request(request: httpx.Request) -> None:
+    """httpx request hook: runs for the first request AND every redirect hop."""
+    reason = _blocked_reason(str(request.url))
+    if reason:
+        raise FetchBlocked(reason)
+
+
+_TRANSPORT: httpx.BaseTransport | None = None  # tests substitute a MockTransport
+
+
 @mcp.tool
 def fetch_url(url: str, max_chars: int = 8000) -> str:
     """Fetch a URL and return its content as reviewable text. Handles web pages
     (converted to markdown), JSON/XML/CSV/source code (as-is), and documents
     like PDF/docx/xlsx/pptx (text extracted). Images and executables are never
-    rendered or run — only their metadata is reported."""
+    rendered or run — only their metadata is reported. Only public internet
+    addresses can be fetched: LAN, localhost and other private addresses are
+    refused, including via redirects."""
     try:
-        with httpx.stream("GET", url, timeout=httpx.Timeout(30.0, connect=10.0),
-                          follow_redirects=True,
-                          headers={"User-Agent": "makerops-mcp-tools/0.1"}) as resp:
+        with httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0),
+                          follow_redirects=True, transport=_TRANSPORT,
+                          event_hooks={"request": [_check_request]},
+                          headers={"User-Agent": "makerops-mcp-tools/0.1"}) as client, \
+                client.stream("GET", url) as resp:
             if resp.status_code >= 400:
                 return f"ERROR: {url} returned HTTP {resp.status_code}."
             content_type = resp.headers.get("content-type", "")
@@ -122,6 +187,9 @@ def fetch_url(url: str, max_chars: int = 8000) -> str:
                             f"limit (declared size: {declared_len or 'unknown'}).")
                 chunks.append(chunk)
             body = b"".join(chunks)
+    except FetchBlocked as exc:
+        return (f"ERROR: refused to fetch {url}: {exc}. fetch_url only reaches "
+                f"public internet addresses.")
     except httpx.ConnectError as exc:
         return f"ERROR: could not connect to {url}: {exc}"
     except httpx.HTTPError as exc:

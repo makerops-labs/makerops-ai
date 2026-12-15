@@ -18,6 +18,7 @@ Built with [FastMCP](https://gofastmcp.com) + httpx. No other framework.
 
 - MCP endpoint (all domains): `http://localhost:8099/mcp`
 - Per-domain endpoints: `http://localhost:8099/mcp/<domain>`
+  (both need `Authorization: Bearer <MCPTOOLS_TOKEN>` — see below)
 - Approvals UI: <http://mcp.localhost/approvals> (token printed by start.sh)
 - Task inbox (agent jobs): <http://mcp.localhost/inbox> (same token/cookie)
 - Generated media (speech audio, ...): `http://mcp.localhost/files/...`
@@ -126,6 +127,16 @@ The approvals UI (`/approvals`, `/inbox`) requires `APPROVALS_TOKEN`, which
 `start.sh` generates on first run. If it is ever unset, the UI **fails
 closed**: it answers 503 and nothing can be approved until a token is set
 (pending actions stay queued).
+
+Every `/mcp` endpoint requires `Authorization: Bearer <MCPTOOLS_TOKEN>`
+(`start.sh` generates it; also fails closed, 503, when unset). The port is
+published on all interfaces and name-proxy routes `mcp.<host>` to it, so
+without the token anything that can reach it could call the notify-tier
+write tools. `/healthz` and `/context` stay open (read-only, no business
+data). Clients: `smolagents/start.sh` copies the token into
+`SMOLAGENTS_MCP_TOKEN`; alexa-bridge takes it as `MCP_TOOLS_TOKEN`; Open
+WebUI tool connections take it as their Bearer key; `evals/run.py` reads it
+from this `.env`.
 
 Apply `.env` changes with `docker compose -p mcp-tools up -d` (recreate).
 

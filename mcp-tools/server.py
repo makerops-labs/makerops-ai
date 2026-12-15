@@ -3,6 +3,7 @@
 Endpoints:
   /mcp            — all mounted tool domains in one MCP server (streamable HTTP)
   /mcp/<domain>   — one domain only (smaller tool list for local models)
+                    Both require "Authorization: Bearer <MCPTOOLS_TOKEN>".
   /context[/...]  — progressive-disclosure tool documentation tree (markdown);
                     the same tree backs the tools_help() MCP tool present on
                     every domain endpoint
@@ -88,8 +89,46 @@ composed_app = composed.http_app(path="/")
 all_mcp_apps = [composed_app, *domain_apps.values()]
 
 
+class _RequireBearer:
+    """ASGI wrapper: an MCP endpoint answers only requests carrying
+    "Authorization: Bearer <MCPTOOLS_TOKEN>".
+
+    The port is published on all interfaces and name-proxy routes mcp.<host>
+    to it (reachable from the LAN through the Windows port-80 forward), so
+    without this anything that can reach it could call notify-tier write
+    tools. Fails closed like the approvals UI: no token configured → 503 for
+    everyone. The token is read per request so tests can patch config."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        expected = config.MCPTOOLS_TOKEN
+        if not expected:
+            refusal = JSONResponse(
+                {"error": "MCPTOOLS_TOKEN is not set in mcp-tools/.env — every MCP "
+                          "call is refused. Run ./start.sh (it generates one)."},
+                status_code=503)
+            return await refusal(scope, receive, send)
+        header = dict(scope.get("headers") or []).get(b"authorization", b"")
+        scheme, _, supplied = header.decode("latin-1").partition(" ")
+        if scheme.lower() == "bearer" and secrets.compare_digest(
+                supplied.strip().encode(), expected.encode()):
+            return await self.app(scope, receive, send)
+        refusal = JSONResponse({"error": "missing or invalid bearer token"},
+                               status_code=401,
+                               headers={"WWW-Authenticate": "Bearer"})
+        return await refusal(scope, receive, send)
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app):
+    if not config.MCPTOOLS_TOKEN:
+        print("[mcp-tools] WARNING: MCPTOOLS_TOKEN is not set — every /mcp "
+              "endpoint refuses calls (fails closed). Run ./start.sh or set the "
+              "token, then recreate the container.", flush=True)
     if not config.APPROVALS_TOKEN:
         print("[mcp-tools] WARNING: APPROVALS_TOKEN is not set — the approvals UI "
               "is disabled (fails closed) and gated actions cannot be approved. "
@@ -386,9 +425,9 @@ routes = [
     # 307 to their slash-terminated mounts.
     *[Route(f"/mcp/{name}", slash_redirect, methods=["GET", "POST", "DELETE"])
       for name in domain_apps],
-    *[Mount(f"/mcp/{name}", app=app) for name, app in domain_apps.items()],
+    *[Mount(f"/mcp/{name}", app=_RequireBearer(app)) for name, app in domain_apps.items()],
     Route("/mcp", slash_redirect, methods=["GET", "POST", "DELETE"]),
-    Mount("/mcp", app=composed_app),
+    Mount("/mcp", app=_RequireBearer(composed_app)),
 ]
 
 app = Starlette(routes=routes, lifespan=lifespan)

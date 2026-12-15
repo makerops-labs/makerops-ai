@@ -106,6 +106,9 @@ MCP_TOOLS_PUBLIC_URL = os.environ.get("SMOLAGENTS_MCP_PUBLIC_URL",
 # per-domain endpoints; unavailable domains degrade to no tools.
 MCP_TOOLS_URL = os.environ.get("SMOLAGENTS_MCP_URL",
                                "http://host.docker.internal:8099")
+# Bearer token every mcp-tools /mcp endpoint requires (its MCPTOOLS_TOKEN);
+# start.sh copies it from ../mcp-tools/.env. Empty → the server refuses us.
+MCP_TOOLS_TOKEN = os.environ.get("SMOLAGENTS_MCP_TOKEN", "")
 
 # Debate system: three fixed personas (entrepreneur, critic, monitor) argue
 # in series, one turn per background job (see agents/debate/ and jobs.py's

@@ -91,7 +91,9 @@ To connect (Open WebUI ships native MCP streamable-HTTP support):
    (Streamable HTTP)**, URL `http://host.docker.internal:8099/mcp/` — or a
    per-domain endpoint like `http://host.docker.internal:8099/mcp/web/` for a
    smaller tool list (recommended for local models generally; see the
-   [context presets](contexts/README.md)).
+   [context presets](contexts/README.md)). Auth **Bearer**, API key =
+   `MCPTOOLS_TOKEN` from `mcp-tools/.env` — every `/mcp` endpoint refuses
+   calls without it.
 3. Enable the tool server per-model (Workspace → Models → edit → Tools) or
    per-chat (the **+** integrations menu).
 4. For tool-capable models (e.g. `qwen3.5:9b`, `qwen4-35b-64k`), set
