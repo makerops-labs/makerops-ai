@@ -12,7 +12,8 @@ if [[ ! -f .env ]]; then
     cp .env.example .env
     echo ""
     echo "Set ALEXA_SKILL_APPLICATION_ID (once the skill exists) and"
-    echo "APPROVALS_TOKEN (same value as mcp-tools/.env) before going live."
+    echo "APPROVALS_TOKEN and MCP_TOOLS_TOKEN (= MCPTOOLS_TOKEN), both from"
+    echo "mcp-tools/.env, before going live."
     echo "See docs/alexa-voice-setup.md."
     echo ""
 fi

@@ -18,7 +18,7 @@ to "restart a container we already trust," not "arbitrary Docker control."
 
 ## API
 
-- `POST /restart` — body `{"service": str, "file_path": str, "new_content": str, "old_content": str}`, header `X-Redeploy-Token: <REDEPLOY_TOKEN>`. Writes `new_content` to `file_path` (any path under the repo mount — `propose_code_change` has no file-scope restriction, gating is the safety boundary), then if `service` is allowlisted: restarts it, polls health for up to 30s, and **reverts to `old_content` and restarts again** if it doesn't come back healthy. Returns immediately (`{"accepted": true}`) — the actual work runs in a background thread, because the caller may be the very container about to restart.
+- `POST /restart` — body `{"service": str, "file_path": str, "new_content": str, "old_content": str}`, header `X-Redeploy-Token: <REDEPLOY_TOKEN>` (with no token configured every request gets 503 — fails closed). Writes `new_content` to `file_path` (any path under the repo mount except those listed in the repo's `PROTECTED_PATHS` — evals, write policy, gates, CI, this service — which are refused with 403 and an audit entry; a missing list refuses everything), then if `service` is allowlisted: restarts it, polls health for up to 30s, and **reverts to `old_content` and restarts again** if it doesn't come back healthy. Returns immediately (`{"accepted": true}`) — the actual work runs in a background thread, because the caller may be the very container about to restart.
 - `GET /healthz` — liveness.
 
 ## Outcome reporting

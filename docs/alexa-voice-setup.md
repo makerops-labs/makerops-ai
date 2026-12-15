@@ -23,7 +23,8 @@ hostname to already resolve.
 - A Cloudflare account with your domain added as a zone (the same one
   `makerops-core/remote_access/cloudflare-ddns` already manages).
 - `alexa-bridge/.env` created (`alexa-bridge/start.sh` does this on first
-  run) with `APPROVALS_TOKEN` set to match `mcp-tools/.env`'s value.
+  run) with `APPROVALS_TOKEN` and `MCP_TOOLS_TOKEN` set to match
+  `mcp-tools/.env`'s `APPROVALS_TOKEN` and `MCPTOOLS_TOKEN`.
 - mcp-tools recreated with the `liaison` domain mounted and smolagents
   restarted to build the liaison agent — see checklist §5i in
   [ai-setup-checklist.md](ai-setup-checklist.md).

@@ -91,10 +91,11 @@ domain should appear in `domains`).
       Connection** → type **MCP (Streamable HTTP)** → URL
       `http://host.docker.internal:8099/mcp/` (all tools) and/or per-domain
       URLs like `.../mcp/web/`, `.../mcp/outline/` (smaller lists — better
-      for gemma-class models). **API key: any non-empty value (e.g.
-      `no-key`)** — an empty key makes Open WebUI (≤0.10.2) send an illegal
-      empty `Bearer` header (trailing space) and the connection fails
-      before any request is sent.
+      for gemma-class models). **Auth Bearer, API key = `MCPTOOLS_TOKEN`
+      from `mcp-tools/.env`** — every `/mcp` endpoint refuses calls
+      without it. (Never leave it empty: Open WebUI ≤0.10.2 then sends an
+      illegal empty `Bearer` header and the connection fails before any
+      request is sent.)
 - [ ] Test: in a chat with tools enabled, ask "search InvenTree for parts
       matching resistor" and watch `docker logs mcp-tools -f` for the call.
 - [ ] Enable RAG embeddings: **Admin Settings → Documents** → Embedding
@@ -533,8 +534,8 @@ which has no chat deadline. Both use the same disabled-tool set. See
       ([proxy/README.md](../proxy/README.md)).
 - [ ] Open WebUI: **Admin Settings → External Tools → Add Connection** →
       **MCP (Streamable HTTP)** → `http://host.docker.internal:8104/mcp` →
-      **API key = the real `N8NMCP_AUTH_TOKEN`** (not `no-key` — this server
-      checks it). Then create the **n8n Architect** context model per
+      **API key = the real `N8NMCP_AUTH_TOKEN`** (not `MCPTOOLS_TOKEN` — its own
+      server checks it). Then create the **n8n Architect** context model per
       [openwebui/contexts/n8n-architect.md](../openwebui/contexts/n8n-architect.md):
       connections `mcp/web/` + `mcp/agents/` (for dispatching to `n8n_builder`)
       + the n8n-mcp connection, base `qwen4-35b-64k`, native function

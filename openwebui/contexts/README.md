@@ -30,12 +30,13 @@ tuning you do in the UI.
    every preset's tools to exactly what its own `.md` file documents; if
    you add a new domain to a preset, add it to the `.md` file first, then
    match the UI to it — never the other way around.
-   **Set the API key field to any non-empty value, e.g. `no-key`.** Open
-   WebUI (≤0.10.2) sends `Authorization: Bearer <key>` even when the key is
-   empty; the resulting header value `Bearer` + trailing space is illegal
-   HTTP and the connection fails client-side with "Failed to connect to
-   MCP server" before any request is sent. mcp-tools ignores the key's
-   value.
+   **Set the API key field (auth type Bearer) to `MCPTOOLS_TOKEN` from
+   `mcp-tools/.env`.** Every `/mcp` endpoint refuses calls without it
+   (since 2026-12-15). Never leave the key empty: Open WebUI (≤0.10.2)
+   sends `Authorization: Bearer <key>` even when the key is empty, and the
+   resulting `Bearer` + trailing space is illegal HTTP — the connection
+   fails client-side with "Failed to connect to MCP server" before any
+   request is sent.
 2. **Workspace → Models → New Model**:
    - **Name**: the preset's context name (e.g. "Research Assistant").
    - **Base model**: as listed in the preset.
@@ -94,7 +95,7 @@ external tool connection: the standalone **n8n-mcp** server at
 `http://host.docker.internal:8104/mcp` (its own scoped MCP server — ~24 tools
 after its `DISABLED_TOOLS` set removes delete/credential/data-table/folder
 tools). Its API key field is the **real `N8NMCP_AUTH_TOKEN`** from
-`n8n-mcp/.env`, not the `no-key` placeholder mcp-tools accepts. Do not also
+`n8n-mcp/.env`, not mcp-tools' `MCPTOOLS_TOKEN`. Do not also
 attach the mcp-tools `n8n` domain to this preset — that would duplicate
 list/get/trigger and confuse tool selection. See `../../n8n-mcp/README.md`.
 It also carries the `agents` domain (unusual for a design-focused preset) —

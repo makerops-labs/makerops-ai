@@ -2,8 +2,9 @@
 # Project name: mcp-tools  (managed by start.sh / stop.sh)
 #
 # Exposes:
-#   8099/tcp — streamable-HTTP MCP at /mcp (all domains) and /mcp/<domain>,
-#              plus the human write-approvals UI at /approvals and /healthz.
+#   8099/tcp — streamable-HTTP MCP at /mcp (all domains) and /mcp/<domain>
+#              (Bearer MCPTOOLS_TOKEN required), plus the human
+#              write-approvals UI at /approvals and /healthz.
 #
 # Gives LLM clients web search (via ai/searxng), URL fetching, and tools for
 # Outline, InvenTree, Plane, n8n, FreeScout, draw.io, trigger.dev,

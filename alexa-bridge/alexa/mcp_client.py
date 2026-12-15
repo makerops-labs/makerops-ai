@@ -29,34 +29,41 @@ from . import config
 _JOB_ID_RE = re.compile(r"job-\d+-[0-9a-f]{6}")
 
 
+def _client(domain: str) -> Client:
+    """fastmcp client for one mcp-tools domain; every /mcp endpoint requires
+    the MCPTOOLS_TOKEN bearer token."""
+    return Client(f"{config.MCP_TOOLS_URL}/mcp/{domain}/",
+                  auth=config.MCP_TOOLS_TOKEN or None)
+
+
 def _text(result) -> str:
     data = result.data if hasattr(result, "data") else result
     return data if isinstance(data, str) else str(data)
 
 
 async def liaison_turn(user_id: str, utterance: str) -> str:
-    async with Client(f"{config.MCP_TOOLS_URL}/mcp/liaison/") as c:
+    async with _client("liaison") as c:
         result = await c.call_tool(
             "liaison_turn", {"user_id": user_id, "utterance": utterance})
         return _text(result)
 
 
 async def liaison_session_status(user_id: str) -> str:
-    async with Client(f"{config.MCP_TOOLS_URL}/mcp/liaison/") as c:
+    async with _client("liaison") as c:
         result = await c.call_tool(
             "liaison_session_status", {"user_id": user_id})
         return _text(result)
 
 
 async def liaison_reset_session(user_id: str) -> str:
-    async with Client(f"{config.MCP_TOOLS_URL}/mcp/liaison/") as c:
+    async with _client("liaison") as c:
         result = await c.call_tool(
             "liaison_reset_session", {"user_id": user_id})
         return _text(result)
 
 
 async def liaison_clear_pending_action(user_id: str) -> str:
-    async with Client(f"{config.MCP_TOOLS_URL}/mcp/liaison/") as c:
+    async with _client("liaison") as c:
         result = await c.call_tool(
             "liaison_clear_pending_action", {"user_id": user_id})
         return _text(result)
@@ -67,7 +74,7 @@ async def agent_job_result(job_id: str) -> dict | None:
     None if it's still queued/running (agent_job_result returns a plain
     "still <status>" string in that case, not JSON — see agents_domain.py)
     or the id is unknown."""
-    async with Client(f"{config.MCP_TOOLS_URL}/mcp/agents/") as c:
+    async with _client("agents") as c:
         result = await c.call_tool("agent_job_result", {"job_id": job_id})
         text = _text(result)
     try:

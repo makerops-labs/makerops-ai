@@ -75,9 +75,21 @@ def get_domain_tools(domain: str) -> list:
         print(f"[tools] MCP domain '{domain}' not mounted on the tool server "
               f"(missing API token?) — skipping.")
         return []
+    url = f"{config.MCP_TOOLS_URL}/mcp/{domain}/"
+    headers = {"Authorization": f"Bearer {config.MCP_TOOLS_TOKEN}"}
+    # Check the token before MCPClient: an MCP client stuck on a refused
+    # endpoint can hang (same reason as the /healthz pre-check above).
     try:
-        client = MCPClient({"url": f"{config.MCP_TOOLS_URL}/mcp/{domain}/",
-                            "transport": "streamable-http"},
+        if httpx.get(url, headers=headers, timeout=5).status_code in (401, 503):
+            print(f"[tools] mcp-tools refused our token for '{domain}' — set "
+                  f"SMOLAGENTS_MCP_TOKEN (smolagents/start.sh copies it from "
+                  f"../mcp-tools/.env); continuing without it.")
+            return []
+    except httpx.HTTPError:
+        pass  # MCPClient below reports the connection failure
+    try:
+        client = MCPClient({"url": url, "transport": "streamable-http",
+                            "headers": headers},
                            structured_output=False)
         tools = client.get_tools()
     except Exception as exc:  # noqa: BLE001 — any connection failure degrades

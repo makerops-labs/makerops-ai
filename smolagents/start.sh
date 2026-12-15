@@ -15,6 +15,19 @@ if [[ ! -f .env ]]; then
     cp .env.example .env
 fi
 
+# ── mcp-tools bearer token (MCPTOOLS_TOKEN in ../mcp-tools/.env) ──────────────
+MCP_TOKEN=$(grep "^MCPTOOLS_TOKEN=" ../mcp-tools/.env 2>/dev/null | cut -d= -f2- || true)
+if [[ -n "$MCP_TOKEN" && "$MCP_TOKEN" != "GENERATE_ME" ]]; then
+    if grep -q "^SMOLAGENTS_MCP_TOKEN=" .env; then
+        sed -i "s|^SMOLAGENTS_MCP_TOKEN=.*|SMOLAGENTS_MCP_TOKEN=${MCP_TOKEN}|" .env
+    else
+        printf '\nSMOLAGENTS_MCP_TOKEN=%s\n' "$MCP_TOKEN" >> .env
+    fi
+else
+    echo "WARNING: no MCPTOOLS_TOKEN in ../mcp-tools/.env — run mcp-tools/start.sh" \
+         "first, or agents get no MCP tools." >&2
+fi
+
 # ── Build and start ────────────────────────────────────────────────────────────
 echo "Building image..."
 docker compose -p "$PROJECT" build

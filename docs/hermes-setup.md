@@ -80,7 +80,9 @@ prompting:
 1. Register the mcp-tools domains the profile needs via the Hermes MCP CLI
    (`http://localhost:8099/mcp/<domain>/`, one server per domain — same
    per-domain scoping rationale as
-   [openwebui/contexts/](../openwebui/contexts/README.md)). Every domain
+   [openwebui/contexts/](../openwebui/contexts/README.md)), each with the
+   header `Authorization: Bearer <MCPTOOLS_TOKEN>` (value from
+   `mcp-tools/.env`; every `/mcp` endpoint refuses calls without it). Every domain
    endpoint automatically includes `tools_help(path)`, the browsable tool
    documentation tree (`''` = domain manifest, `'<domain>'`,
    `'<domain>/<tool>'` = full usage details).

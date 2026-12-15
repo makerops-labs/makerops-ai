@@ -60,7 +60,7 @@ to nested Docker control.
 ## API
 
 - `POST /run` — body `{"project": str, "command": str, "timeout_s": int = 120}`,
-  header `X-Sandbox-Token: <SANDBOX_TOKEN>`. Runs `command` via `sh -c` in a
+  header `X-Sandbox-Token: <SANDBOX_TOKEN>` (with no token configured every request gets 503 — fails closed). Runs `command` via `sh -c` in a
   fresh container scoped to `project`'s directory, waits up to `timeout_s`
   (killing and reporting `timed_out: true` if exceeded), and returns
   `{"exit_code", "stdout", "stderr", "timed_out", "duration_s"}` — stdout

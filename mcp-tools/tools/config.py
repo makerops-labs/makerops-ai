@@ -24,6 +24,13 @@ GUIDANCE_DIR = Path(_env("GUIDANCE_DIR", "/repo/docs/guidance"))
 # ── Web / search ───────────────────────────────────────────────────────────────
 SEARXNG_URL = _env("SEARXNG_URL", "http://host.docker.internal:8098")
 FETCH_MAX_DOWNLOAD_BYTES = int(_env("FETCH_MAX_DOWNLOAD_BYTES", str(20 * 1024 * 1024)))
+# fetch_url only reaches public internet addresses (tools/web.py
+# _blocked_reason), so a page or prompt can't steer it into LAN services.
+# Comma list of URL prefixes exempt from that rule; the default keeps the
+# documented "fetch http://host.docker.internal:8099/context" working.
+FETCH_INTERNAL_ALLOW = tuple(e.strip() for e in _env(
+    "FETCH_INTERNAL_ALLOW", "http://host.docker.internal:8099/context").split(",")
+    if e.strip())
 
 # ── Service endpoints & tokens ────────────────────────────────────────────────
 OUTLINE_URL = _env("OUTLINE_URL", "http://host.docker.internal:3001")
@@ -144,6 +151,11 @@ PROJECTS_ROOT = Path(_env("PROJECTS_ROOT", "/workspaces"))
 SANDBOX_URL = _env("SANDBOX_URL", "http://host.docker.internal:8102")
 SANDBOX_TOKEN = _env("SANDBOX_TOKEN")
 SANDBOX_MAX_TIMEOUT_S = int(_env("SANDBOX_MAX_TIMEOUT_S", "600"))
+
+# ── Endpoint auth ─────────────────────────────────────────────────────────────
+# Bearer token every /mcp endpoint requires (server.py _RequireBearer). Empty →
+# every MCP call is refused (fails closed), like APPROVALS_TOKEN below.
+MCPTOOLS_TOKEN = _env("MCPTOOLS_TOKEN")
 
 # ── Write policy ──────────────────────────────────────────────────────────────
 APPROVALS_TOKEN = _env("APPROVALS_TOKEN")

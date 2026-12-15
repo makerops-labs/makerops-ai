@@ -71,7 +71,12 @@ class RunResponse(BaseModel):
 
 
 def _check_auth(x_sandbox_token: str | None) -> None:
-    if SANDBOX_TOKEN and x_sandbox_token != SANDBOX_TOKEN:
+    # Fails closed: no SANDBOX_TOKEN configured → nobody may run commands.
+    if not SANDBOX_TOKEN:
+        raise HTTPException(503, "SANDBOX_TOKEN is not set — sandbox refuses "
+                                 "every request until it is (run ./start.sh)")
+    if not (x_sandbox_token and secrets.compare_digest(
+            x_sandbox_token.encode(), SANDBOX_TOKEN.encode())):
         raise HTTPException(401, "invalid or missing X-Sandbox-Token")
 
 
