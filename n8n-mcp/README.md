@@ -43,7 +43,7 @@ docker compose -p n8n-mcp up -d  # re-read .env
   **inactive** unless you explicitly ask otherwise.
 - **Destructive / secret-bearing / execution tools are removed in-process** via
   `N8NMCP_DISABLED_TOOLS` / `N8NMCP_DISABLED_TOOL_OPERATIONS` (`.env`). Verified
-  against **n8n-mcp 2.76.0**:
+  against **n8n-mcp 2.107.0**:
 
   | Removed | Why |
   | --- | --- |
@@ -57,6 +57,7 @@ docker compose -p n8n-mcp up -d  # re-read .env
   | `n8n_evaluations` | `run` / `cancel` execute evaluation runs; niche |
   | `n8n_audit_instance` | instance security scan — tangential to building; keeps the list tight |
   | `n8n_explore_node_resources` | needs an instance-level MCP token we don't set |
+| `n8n_manage_variables` | create/update/delete of instance-wide `$vars` — config churn outside a workflow builder's job (added upstream by 2.107.0) |
   | `n8n_executions:delete` (operation) | keep execution `get` / `list` for debugging, drop the delete branch |
 
   **Kept (18 tools):** `tools_documentation`, `search_nodes`, `get_node`

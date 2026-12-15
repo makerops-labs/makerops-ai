@@ -24,7 +24,9 @@
 
 services:
   n8n-mcp:
-    image: ghcr.io/czlonkowski/n8n-mcp:2.102.0
+    # 2.106.0+ is built against n8n 3.x (node schemas, validation, removed-node
+    # checks): core's shared/n8n must run 3.x too. 2.105.0 was the last n8n 2.x build.
+    image: ghcr.io/czlonkowski/n8n-mcp:2.107.0
     container_name: n8n-mcp
     # WSL2 quirk: the host resolver (10.255.255.254) is unreachable from bridge
     # networks — explicit resolvers so the image's own outbound calls resolve.

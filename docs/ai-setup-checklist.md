@@ -528,7 +528,7 @@ which has no chat deadline. Both use the same disabled-tool set. See
 - [ ] Verify the disabled-tool set: run the `tools/list` curl from
       [n8n-mcp/README.md](../n8n-mcp/README.md) and confirm none of
       `n8n_delete_workflow`, `n8n_manage_credentials`, `n8n_manage_datatable`,
-      `n8n_manage_folders`, `n8n_workflow_versions` appear. If this image
+      `n8n_manage_folders`, `n8n_workflow_versions`, `n8n_manage_variables` appear. If this image
       version bundles them differently, adjust `N8NMCP_DISABLED_TOOLS` /
       `N8NMCP_DISABLED_TOOL_OPERATIONS` in `n8n-mcp/.env` and
       `docker compose -p n8n-mcp up -d`.
