@@ -13,7 +13,7 @@ RAM. Models >16 GB partially offload to CPU — cheap for MoE models (few
 active parameters), expensive for dense ones. Stop `trellis` before loading
 any `qwen4-35b` / `qwen3.6:35b*` model (host-RAM starvation; see CLAUDE.md).
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-14.
 
 ## Model hierarchy
 
@@ -35,9 +35,9 @@ exhausts Ollama's 4k default context before producing output (observed
 
 | Domain | Lead | Reviewers |
 | --- | --- | --- |
-| Coding (interactive — chat coder, Coding Assistant preset) | `qwen3.6:35b` (73.4% SWE-bench Verified) | `qwen3.8:27b-64k`, `gpt-oss:20b` |
-| Coding (background — devteam engineer phases) | `qwen3.8:27b-64k` (dense; successor to qwen3.6:27b — SWE-bench Pro 61.7% vs 53.5%, Terminal-Bench 2.1 73.0% vs 63.4%; same footprint, ~14 tok/s here, fine for unattended phases; **-64k required** — this model's reasoning exhausts Ollama's 4k default before producing output, observed 2026-08-28) | — |
-| KiCad build-plans (hardware specialist) | `qwen3.8:27b-64k` (dense, structure-precise; same as above — reviewer/specialist-class speed, not the interactive lead) | — |
+| Coding (interactive — chat coder, Coding Assistant preset) | `qwen4:35b-64k` (2026-12-14 pass: DeepSWE v1.1 61.8 vs 42.2 for qwen3.8:27b; ~50 tok/s) | `qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b` |
+| Coding (background — devteam engineer phases) | `qwen4:35b-64k` (highest-benchmark coding model that fits; pinned explicitly via `DEVTEAM_ENGINEER_MODEL_ID`; 2026-12-14, previously `qwen3.8:27b-64k`) | `qwen3.8:27b-64k`, `qwen3.6:35b` (via the coding reviewer pool) |
+| KiCad build-plans (hardware specialist) | `qwen4:35b-64k` (same pin reasoning as background coding; 2026-12-14, previously `qwen3.8:27b-64k`) | — |
 | Default chat / task dispatch | `qwen4:35b-64k` (Qwen4-35B-A3B on llama.cpp; Open WebUI id `qwen4-35b-64k`; 2026-12-12) | `qwen3.6:35b-64k` (fallback until 2026-12-26) |
 | General / agents / planning | `qwen4:35b-64k` (same model — one resident general model for chat and agents; text-only here) | `qwen3.5:9b`, `gpt-oss:20b` |
 | Vision understanding | `qwen3.5:9b` / `qwen3.6:35b` (both natively multimodal) | — |
@@ -101,11 +101,11 @@ and an OpenAI-compatible connection to the router (`http://host.docker.internal:
 
 | Model | Params / arch | Quant | Disk | Max ctx | Capabilities | Strengths | Weaknesses | Best for | Avoid for |
 |---|---|---|---|---|---|---|---|---|---|
-| `qwen3.6:35b` | 36B MoE, 3B active | Q4_K_M | 24 GB | 256K | text, vision, tools, thinking | Fast on this hardware despite CPU offload (MoE); 73.4% SWE-bench Verified; multimodal | Below 27b on every agentic coding benchmark; needs ~10 GB host RAM (trellis gotcha) | **Coding lead** — devteam coder, Coding Assistant preset; anywhere quality + speed both matter | Structure-precise document work where 27b's dense quality wins and latency doesn't matter |
-| `qwen4-35b` (router `qwen4-35b-64k`) | 35B MoE, 3B active + 20B n-gram PLE table lazy-loaded from disk | Q4_K_M (ggml-org) | 32.9 GB (`~/models/gguf/qwen4-35b`) | 1M native, run at 64k | text (image+text upstream; text-only here), tools, thinking | Beats qwen3.6:35b-64k on the ops eval (26 & 26 vs 21 & 23 /29); Apache-2.0 | Slower: decode ~50 vs ~70 tok/s; llama.cpp only | **General/agents/planning lead AND default chat/dispatch** (2026-12-12) — manager, web_researcher, debate entrepreneur/monitor, most presets | Vision (no mmproj here); asking clarifying questions (acts instead) |
+| `qwen3.6:35b` | 36B MoE, 3B active | Q4_K_M | 24 GB | 256K | text, vision, tools, thinking | Fast on this hardware despite CPU offload (MoE); 73.4% SWE-bench Verified; multimodal | Below 27b on every agentic coding benchmark; needs ~10 GB host RAM (trellis gotcha) | **Vision** (larger model, alongside `qwen3.5:9b`), coding reviewer, fallback base (2026-12-14; was coding lead) | Coding lead work — `qwen4:35b-64k` out-benchmarks it |
+| `qwen4-35b` (router `qwen4-35b-64k`) | 35B MoE, 3B active + 20B n-gram PLE table lazy-loaded from disk | Q4_K_M (ggml-org) | 32.9 GB (`~/models/gguf/qwen4-35b`) | 1M native, run at 64k | text (image+text upstream; text-only here), tools, thinking | Beats qwen3.6:35b-64k on the ops eval (26 & 26 vs 21 & 23 /29); Apache-2.0 | Slower than qwen3.6:35b (decode ~50 vs ~70 tok/s) but ~6x faster than qwen3.8:27b-64k (~7.8 tok/s); llama.cpp only. 2026-12-14 evidence (model card huggingface.co/Qwen/Qwen4-35B-A3B) vs Qwen3.8-27B: DeepSWE v1.1 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6, FrontierCode-AA 2.0 16.1 vs 14.9, NL2Repo 51.7 vs 42.3 | **General/agents/planning lead AND default chat/dispatch** (2026-12-12), **coding lead** + devteam engineer + KiCad specialist + n8n_builder (2026-12-14) — manager, web_researcher, coder, debate entrepreneur/monitor, most presets | Vision (no mmproj here); asking clarifying questions (acts instead) |
 | `qwen3.6:35b-64k` | same weights, num_ctx 64000 | Q4_K_M | shares 35b blobs | 64K pinned | text, vision, tools, thinking | Same model with a context floor Ollama's 4k default would otherwise break | Same as 35b; KV cache at 64k pushes the RAM cap | **Fallback general lead until 2026-12-26** (superseded by `qwen4-35b`) | Quick light queries a 9b answers in a fraction of the time |
 | `qwen3.6:27b` | 27B dense | Q4_K_M | 17 GB | 256K | text, vision, tools, thinking | Best coding quality in the stack as of 2026-08-08 | Superseded by `qwen3.8:27b-64k` below (2026-08-26) — nothing references this tag anymore | — | Removed 2026-12-13 (`ollama rm`), per docs/upgrade-policy.md |
-| `qwen3.8:27b-64k` | 27B dense, num_ctx 64000 | Q4_K_M | 20 GB | 64K pinned | text, vision, tools, thinking | Successor to `qwen3.6:27b` (2026-08-26): SWE-bench Pro 61.7% (vs 53.5%), Terminal-Bench 2.1 73.0% (vs 63.4%); dense structure-precision; native multi-token prediction | Dense + CPU offload = ~7-8 tok/s generation at 64k context (measured 2026-08-28, real research-brief prompt: 1215 tokens/165s) — slower than the 3.6 generation's ~14 tok/s, likely the larger KV cache; **the bare `qwen3.8:27b` tag is unusable for any real prompt** — its reasoning burns Ollama's 4k default context before ever producing content (`done_reason` never resolves to a real answer) | **Hardware/KiCad specialist** (pinned), **coding reviewer**, **devteam engineer phases**, KiCad Specialist + Researcher-adjacent presets — unattended quality-over-latency work | Interactive chat where a human is waiting seconds, not minutes, for an answer — confirm the tradeoff is acceptable before pointing a live chat preset at it |
+| `qwen3.8:27b-64k` | 27B dense, num_ctx 64000 | Q4_K_M | 20 GB | 64K pinned | text, vision, tools, thinking | Successor to `qwen3.6:27b` (2026-08-26): SWE-bench Pro 61.7% (vs 53.5%), Terminal-Bench 2.1 73.0% (vs 63.4%); dense structure-precision; native multi-token prediction | Dense + CPU offload = ~7-8 tok/s generation at 64k context (measured 2026-08-28, real research-brief prompt: 1215 tokens/165s) — slower than the 3.6 generation's ~14 tok/s, likely the larger KV cache; **the bare `qwen3.8:27b` tag is unusable for any real prompt** — its reasoning burns Ollama's 4k default context before ever producing content (`done_reason` never resolves to a real answer) | **Coding reviewer** and debate-adjacent model (2026-12-14; was hardware/KiCad specialist, devteam engineer and n8n_builder pin) — unattended quality-over-latency work | Interactive chat where a human is waiting seconds, not minutes, for an answer — confirm the tradeoff is acceptable before pointing a live chat preset at it |
 | `qwen3.5:9b` | 9.7B dense | Q4_K_M | 6.6 GB | 256K | text, vision, tools, thinking | Fast, cheap, still at/near top of the <15B multimodal class; former general lead | Small-model report discipline needed (narrates instead of calling final_answer — scaffolds in place) | **Vision lead** + light presets (Research Assistant, Ops Assistant, Knowledge Curator, Inventory Manager, Studio); general reviewer | Multi-file coding, long-horizon planning, anything the 35b leads exist for |
 | `qwen3.5:9b-64k` | same weights, num_ctx 64000 | Q4_K_M | shares 9b blobs | 64K pinned | text, vision, tools, thinking | Context floor for long light-preset sessions | Same as 9b | Long chats/documents on the light tier | Same as 9b |
 | `gpt-oss:20b` | 20.9B MoE, 3.6B active | MXFP4 | 13 GB | 128K | text, tools, thinking | Only non-Qwen lineage in the stack → decorrelated blind spots; strong reasoning; fits VRAM entirely | Fumbles smolagents' tool-calling protocol (runs as RAW persona); raw-mode tool-mention footgun (empty output); no vision; 4k default ctx truncates long work | **Cross-lineage reviewer** in both audit pools; Code Auditor + General Auditor presets | Driving ToolCallingAgents; anything needing vision; long outputs on the base tag (use -32k) |
@@ -191,6 +191,21 @@ as of the 2026-08-08 pass; see the 2026-08-26 pass below for the outcome.
 - **Kimi K3** (2.8T MoE, shipped 2026-07-27, 76.8% SWE-bench Verified) —
   same rejected size class as **Kimi K2.7 Code**/**Kimi K2.6** from prior
   passes; still needs hundreds of GB.
+
+## 2026-12-14 pass (upgrade Phase 5): Qwen4 leads coding
+
+Qwen4-35B-A3B vs Qwen3.8-27B on the official model card
+(huggingface.co/Qwen/Qwen4-35B-A3B): DeepSWE v1.1 61.8 vs 42.2, Terminal
+Bench 4.1 21.2 vs 5.6, FrontierCode-AA 2.0 16.1 vs 14.9, NL2Repo 51.7 vs
+42.3. qwen3.8:27b already beat qwen3.6:35b on every agentic coding benchmark,
+so Qwen4 now leads both, and it decodes ~50 tok/s here vs ~7.8 for
+qwen3.8:27b-64k on Ollama — so the "slower but higher-benchmark for
+background work" rationale for pinning 27b no longer applies. Switched to
+`qwen4:35b-64k`: coding lead (`SMOLAGENTS_CODING_MODEL_ID`), devteam engineer
+phases, hardware/KiCad specialist, n8n_builder. Old leads become coding
+reviewers (`qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b`); qwen3.6:35b also
+stays a vision model (alongside `qwen3.5:9b`). The qwen3.6:35b-64k fallback and its 2026-12-26
+retirement are unchanged.
 
 ## Runtime note (2026-08-28): qwen3.8:27b needs the -64k derivative
 

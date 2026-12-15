@@ -12,7 +12,7 @@ phase is independently useful, so you can stop at any point and come back.
   ```bash
   ../makerops-core/ai/ollama/start.sh
   # Leads
-  docker exec ollama ollama pull qwen3.6:35b          # coding (~23 GB)
+  docker exec ollama ollama pull qwen3.6:35b          # vision + coding reviewer + fallback base (~23 GB)
   docker exec ollama ollama pull qwen3.5:9b           # general + vision (~6.6 GB)
   # 64K-context variant used by agents and Hermes
   printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 64000\n' | \
@@ -31,7 +31,8 @@ phase is independently useful, so you can stop at any point and come back.
   # qwen4:35b-64k,qwen3.6:35b-64k in smolagents/.env, and add an Open WebUI
   # OpenAI connection to http://host.docker.internal:8110/v1 (key `no-key`).
   # The qwen3.6:35b-64k derivative above stays as fallback until 2026-12-26.
-  # Hardware specialist / coding reviewer / n8n builder (dense, structure-precise).
+  # Coding reviewer / debate-adjacent (dense; former hardware specialist + n8n
+  # builder pin, replaced by qwen4:35b-64k on 2026-12-14).
   # Only the 64K derivative is used: its reasoning overruns Ollama's 4k default.
   # FROM inherits the base Modelfile, including its MTP draft (draft_num_predict 4).
   docker exec ollama ollama pull qwen3.8:27b          # ~17 GB
@@ -155,7 +156,7 @@ domain should appear in `domains`).
       `docker compose -p smolagents restart` to activate it.
 - [ ] Test the auditor: "Ask auditor to review this code" with a small
       snippet — it should consult the coding reviewer pool
-      (`qwen3.8:27b-64k`, `gpt-oss:20b`; models swap in VRAM, so this takes
+      (`qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b`; models swap in VRAM, so this takes
       a few minutes) and return one merged findings report.
 
 ## 5b. Speech (voice in Open WebUI)
@@ -513,7 +514,8 @@ n8n-mcp server — this path has **no** approval gate, unlike the mcp-tools
 
 **Design/build split (2026-09-04):** a full build's search-configure-validate
 loop pushes context past 40-50k tokens, and this hardware can't run that
-interactively at a usable speed on a dense enough model (measured: `qwen3.8:27b-64k`
+interactively at a usable speed on a dense enough model (measured on the then-pinned `qwen3.8:27b-64k`;
+n8n_builder now runs on `qwen4:35b-64k` since 2026-12-14,
 dropped to ~3.4 tok/s once the GPU could only hold 36/66 layers — a single
 build turn took 20-30 min, reading as "started but never finishes"). So n8n
 Architect is now a **design partner only** — discovery, clarification, small
@@ -568,10 +570,11 @@ which has no chat deadline. Both use the same disabled-tool set. See
       `"n8nmcp"`. Then `docker restart smolagents` (job queue idle) so the
       worker builds `n8n_builder` into the manager's team — confirm with
       `agent_list` from Task Dispatcher.
-- [ ] Pin `SMOLAGENTS_N8N_BUILDER_MODEL_ID=qwen3.8:27b-64k` in
-      `smolagents/.env` (not optional — the empty-default general lead,
-      `qwen4:35b-64k`, is even heavier; this agent needs a `docker compose -p
-      smolagents up -d` to pick up a `.env` change, a plain `restart` won't).
+- [ ] Pin `SMOLAGENTS_N8N_BUILDER_MODEL_ID=qwen4:35b-64k` in
+      `smolagents/.env` (explicit pin, same as the general lead since
+      2026-12-14; it was `qwen3.8:27b-64k` before; this agent needs a `docker
+      compose -p smolagents up -d` to pick up a `.env` change, a plain
+      `restart` won't).
 - [ ] **Dry-run A** (design → dispatch): in n8n Architect, ask for a workflow
       — *"Create an inactive workflow 'ping-test': a Webhook trigger on path
       `ping-test` that responds with JSON `{"pong": true}`."* Expect it to do

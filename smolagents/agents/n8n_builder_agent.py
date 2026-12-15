@@ -8,12 +8,11 @@ the Open WebUI "n8n Architect" preset — same validation discipline, same
 boundaries (no delete / credentials / data tables / folders; those tools are
 disabled on the n8n-mcp server itself). Reaches n8n-mcp through the mcp-tools
 `n8nmcp` passthrough domain because get_domains_tools only speaks to mcp-tools
-endpoints. Pinned to the dense structure-precise model (SMOLAGENTS_N8N_BUILDER_MODEL_ID,
-default qwen3.8:27b-64k) rather than the general lead — this build loop's
-context and validation discipline is exactly what made that model too slow
-for the *interactive* Open WebUI "n8n Architect" preset (see its context doc);
-a background job has no chat deadline, so the slower, better-structured model
-is the win here, not the resident lead.
+endpoints. Pinned to the highest-benchmark coding model that fits
+(SMOLAGENTS_N8N_BUILDER_MODEL_ID, currently qwen4:35b-64k as of 2026-12-14,
+the same model as the resident general lead). Until then it ran on
+qwen3.8:27b-64k, whose speed made this build loop too slow for the
+*interactive* Open WebUI "n8n Architect" preset (see its context doc).
 """
 
 from smolagents import ToolCallingAgent
