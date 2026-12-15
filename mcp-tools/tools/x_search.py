@@ -10,7 +10,7 @@ stackoverflow — via the web domain), which SearXNG cannot reach directly
 import httpx
 from fastmcp import FastMCP
 
-from . import config
+from . import config, taint
 from .client import DEFAULT_TIMEOUT
 
 mcp = FastMCP(
@@ -80,4 +80,4 @@ def x_search_recent(query: str, max_results: int = 100) -> str:
         url = f"https://x.com/{username}/status/{post.get('id')}"
         text = (post.get("text") or "").replace("\n", " ")[:280]
         lines.append(f"- @{username} ({post.get('created_at', '')}): {text}\n  {url}")
-    return "\n".join(lines)
+    return taint.wrap_untrusted(f"X search: {query}", "\n".join(lines))

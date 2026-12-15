@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlparse, urlsplit
 import httpx
 from fastmcp import FastMCP
 
-from . import config
+from . import config, taint
 from .client import DEFAULT_TIMEOUT
 
 mcp = FastMCP(
@@ -62,7 +62,7 @@ def web_search(query: str, category: str = "general", max_results: int = 5) -> s
         snippet = (r.get("content") or "").strip()
         lines.append(f"{i}. {r.get('title', '(untitled)')}\n   {r.get('url', '')}"
                      + (f"\n   {snippet}" if snippet else ""))
-    return "\n".join(lines)
+    return taint.wrap_untrusted(f"web search: {query}", "\n".join(lines))
 
 
 def _detect_kind(content_type: str, url_path: str, head: bytes) -> tuple[str, str]:
@@ -218,7 +218,7 @@ def fetch_url(url: str, max_chars: int = 8000) -> str:
     text = "\n".join(line.rstrip() for line in text.splitlines())
     if len(text) > max_chars:
         text = text[:max_chars] + f"\n... [truncated at {max_chars} chars; re-fetch with a larger max_chars for more]"
-    return (note + text) if note else text
+    return taint.wrap_untrusted(url, (note + text) if note else text)
 
 
 def _extract_document(body: bytes, ext: str) -> tuple[str, str]:

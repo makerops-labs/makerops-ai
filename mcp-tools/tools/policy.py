@@ -34,7 +34,7 @@ from typing import Callable
 
 import httpx
 
-from . import config
+from . import config, taint
 
 _LOCK = threading.Lock()
 
@@ -257,6 +257,11 @@ def apply_policy(*, domain: str, tool: str, action_kind: str, summary: str,
         return f"ERROR: no executor registered for {domain}.{tool} (server bug)."
 
     tier = _resolve_tier(domain, tool, action_kind, target_id)
+    if tier == "notify" and taint.promotes(domain, tool) and taint.taint_active():
+        # Rule of Two: this job read untrusted content, so a write that
+        # leaves its scratch space waits for a human (tools/taint.py).
+        tier = "gate"
+        summary = f"{summary} [held: this job read untrusted content]"
 
     if tier == "notify":
         try:

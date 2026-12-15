@@ -1,7 +1,8 @@
 # Paths agents may never change through propose_code_change → redeploy.
 #
 # They judge, limit or direct the agents: evals and their scoring, the write
-# policy and approval UI, the citation gates, the services that hold the
+# policy and approval UI, the prompt-injection taint gating (server side and
+# the worker code that names each job), the citation gates, the services that hold the
 # Docker socket, CI, and this list itself. The owner changes them by hand
 # through a reviewed PR. Checked twice: by mcp-tools before a proposal is
 # queued, and by redeploy before it writes anything (the enforcement point).
@@ -20,6 +21,9 @@ mcp-tools/tools/policy.py
 mcp-tools/tools/agents_domain.py
 mcp-tools/tools/config.py
 mcp-tools/tools/web.py
+mcp-tools/tools/taint.py
 smolagents/agents/citations.py
+smolagents/agents/tools.py
+smolagents/agents/jobs.py
 practice-scan/scan/grade.py
 docs/upgrade-policy.md

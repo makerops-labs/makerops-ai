@@ -164,6 +164,16 @@ APPROVAL_TTL_HOURS = float(_env("APPROVAL_TTL_HOURS", "24"))
 # Comma lists of "domain" or "domain.tool_name" entries.
 APPROVAL_GATE_EXEMPT = {e.strip() for e in _env("APPROVAL_GATE_EXEMPT").split(",") if e.strip()}
 APPROVAL_FORCE_GATE = {e.strip() for e in _env("APPROVAL_FORCE_GATE").split(",") if e.strip()}
+# Prompt-injection defense (tools/taint.py): once a worker job has read
+# untrusted content, its notify-tier writes are gated — except these, the
+# job's own scratch space ("domain" or "domain.tool"). Deliberately absent:
+# project_run_command (its sandbox has network access) and project_register
+# (it changes which directory is writable).
+TAINT_LOCAL_WRITES = {e.strip() for e in _env(
+    "TAINT_LOCAL_WRITES",
+    "project.project_write_file,project.project_edit_file,"
+    "project.project_set_status,"
+    "speech,drawio,trellis").split(",") if e.strip()}
 
 # Public URL of this server (used in approval messages shown to the user).
 MCPTOOLS_PUBLIC_URL = _env("MCPTOOLS_PUBLIC_URL", "http://mcp.localhost")

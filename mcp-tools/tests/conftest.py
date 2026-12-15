@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import httpx  # noqa: E402
 import pytest  # noqa: E402
 
-from tools import config, policy  # noqa: E402
+from tools import config, policy, taint  # noqa: E402
 
 
 class ExecutorSpy:
@@ -49,6 +49,9 @@ def isolated_policy(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "APPROVAL_NOTIFY_WEBHOOK", "")
     monkeypatch.setattr(config, "APPROVAL_TTL_HOURS", 24.0)
     monkeypatch.setattr(policy, "_EXECUTORS", dict(policy._EXECUTORS))
+    taint_dir = tmp_path / "taint"
+    taint_dir.mkdir()
+    monkeypatch.setattr(taint, "_dir", lambda: taint_dir)
     yield tmp_path
 
 

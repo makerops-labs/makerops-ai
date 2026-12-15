@@ -241,7 +241,10 @@ package install) inside an isolated, resource-capped, ephemeral container
 with exactly one registered project directory mounted — nothing else, and
 no Docker access from inside it. See [sandbox/README.md](sandbox/README.md)
 for the full containment model (resource limits, non-root user, network
-policy). Like file writes, this executes immediately (notify tier) — the
+policy). Like file writes, this executes immediately (notify tier; in an
+agent job that has read untrusted content it is held for approval instead,
+because the sandbox has network access — see mcp-tools README "tainted
+jobs") — the
 sandbox itself is the safety boundary, not a human-approval step, since
 that would break the "run it, read the output, iterate" loop this exists
 for. `coder` and `manager` both use it; before reporting a project job

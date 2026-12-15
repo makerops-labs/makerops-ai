@@ -11,6 +11,7 @@ alive for the app's lifetime; anything unavailable yields an empty list
 instead of an error.
 """
 
+import contextlib
 from datetime import datetime
 
 import httpx
@@ -52,6 +53,38 @@ def _mounted_domains() -> set[str] | None:
     return _mounted
 
 
+# ── Job identity for the server's prompt-injection taint tracking ────────────
+# mcp-tools marks a job tainted when it reads untrusted content and then gates
+# its non-local writes (mcp-tools/tools/taint.py). The worker names the job on
+# every MCP call through this header — worker code, never a tool argument, so
+# the model can't drop it. One job runs at a time, so a module global is
+# enough; the MCP client's own thread reads it per request. The Gradio chat
+# UI shares these clients, so a chat tool call made while a job runs is
+# stamped with that job's key — it can only over-taint the job, never hide one.
+TAINT_HEADER = "X-MakerOps-Taint-Key"
+_taint_key: str | None = None
+
+
+class _TaintKeyAuth(httpx.Auth):
+    """httpx auth hook: adds the current job's taint key to each request."""
+
+    def auth_flow(self, request):
+        if _taint_key:
+            request.headers[TAINT_HEADER] = _taint_key
+        yield request
+
+
+@contextlib.contextmanager
+def taint_scope(key: str | None):
+    """Stamp every MCP call made inside the block with this job's key."""
+    global _taint_key
+    previous, _taint_key = _taint_key, key
+    try:
+        yield
+    finally:
+        _taint_key = previous
+
+
 def get_domain_tools(domain: str) -> list:
     """Tools from one mcp-tools domain endpoint. Empty list if unavailable.
 
@@ -89,7 +122,7 @@ def get_domain_tools(domain: str) -> list:
         pass  # MCPClient below reports the connection failure
     try:
         client = MCPClient({"url": url, "transport": "streamable-http",
-                            "headers": headers},
+                            "headers": headers, "auth": _TaintKeyAuth()},
                            structured_output=False)
         tools = client.get_tools()
     except Exception as exc:  # noqa: BLE001 — any connection failure degrades
