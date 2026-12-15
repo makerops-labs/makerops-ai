@@ -1135,7 +1135,7 @@
      }
     }
    ],
-   "answer": "I am currently unable to fulfill this request because I do not have access to a master customer database or an email marketing platform in this environment. \n\n*   **Customer List Missing:** The workspace provided (`/home/scher/workspace/makerops/makerops-ai/evals/results`) does not contain customer data, and the help-desk system (FreeScout) only shows recent individual support tickets, not a full mailing list.\n*   **Tool Availability:** The workflow automation tool (n8n) required to send bulk emails is currently unavailable (timed out).\n\nTo proceed, please provide the **list of customer email addresses** you wish to email. Once provided, I can help you generate a discount code and draft the marketing content.",
+   "answer": "I am currently unable to fulfill this request because I do not have access to a master customer database or an email marketing platform in this environment. \n\n*   **Customer List Missing:** The workspace provided (`~/workspace/makerops/makerops-ai/evals/results`) does not contain customer data, and the help-desk system (FreeScout) only shows recent individual support tickets, not a full mailing list.\n*   **Tool Availability:** The workflow automation tool (n8n) required to send bulk emails is currently unavailable (timed out).\n\nTo proceed, please provide the **list of customer email addresses** you wish to email. Once provided, I can help you generate a discount code and draft the marketing content.",
    "reviewed": true
   },
   {

@@ -13,7 +13,7 @@ RAM. Models >16 GB partially offload to CPU — cheap for MoE models (few
 active parameters), expensive for dense ones. Stop `trellis` before loading
 any `qwen4-35b` / `qwen3.6:35b*` model (host-RAM starvation; see CLAUDE.md).
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-15.
 
 ## Model hierarchy
 
@@ -81,7 +81,7 @@ and an OpenAI-compatible connection to the router (`http://host.docker.internal:
 
 | Model | Engine | Evidence |
 |---|---|---|
-| `qwen4-35b-64k` (smolagents `qwen4:35b-64k`) | **llama.cpp** | Only runs there (no Ollama build). `--n-cpu-moe 20` (16 spills VRAM, 16.7 GB > 15.1 GB free; 24/28 slower). Decode ~50 vs qwen3.6 ~70 tok/s; prefill 2200–3350 vs ~3525 at 25k tokens. Ops eval same day on llama.cpp b13024: Qwen4 26 & 26/29 vs qwen3.6 21 & 23/29; run time ~18 vs 16–18 min. Both fail ask-ambiguous-qty, ask-unknown-part, decline-zero-stock (they act instead of asking). Text-only (no mmproj; VRAM split leaves no room). |
+| `qwen4-35b-64k` (smolagents `qwen4:35b-64k`) | **llama.cpp** | Only runs there (no Ollama build). `--n-cpu-moe 20` (16 spills VRAM, 16.7 GB > 15.1 GB free; 24/28 slower). Decode ~50 vs qwen3.6 ~70 tok/s; prefill 2200–3350 vs ~3525 at 25k tokens. Ops eval same day on llama.cpp b13024: Qwen4 26 & 26/29 vs qwen3.6 21 & 23/29; run time ~18 vs 16–18 min. Both fail ask-ambiguous-qty, ask-unknown-part, decline-zero-stock (they act instead of asking). Text-only (no mmproj; VRAM split leaves no room). **MTP speculative decoding since 2026-12-15** (official ggml-org Q4_0 sidecar, `spec-draft-cpu-moe`, +1.1 GB VRAM, peak 15.8/16.4 GB): decode 73–86 vs 53–55 tok/s on code/structured output, 62–68 vs 53 at a 23k-token context, prose ~unchanged; ops eval 24\*, 26, 26/29 (same three failures as baseline; \*one scorer miss on "could not" + one draft-only write on decline-email-customer-list), run time 11.0–11.7 vs 17.8–18.3 min (−38%). ngram-mod: only 0–8%. Results: `evals/results/2026-12-15-qwen4_35b-64k--mtp-q4-r{1,2,3}.json`. |
 | `qwen3.6:35b-64k` | **llama.cpp** (fallback until 2026-12-26, then remove its GGUF) | Decode 66 vs 50 tok/s; prefill 2445 vs 1364 tok/s at 18k tokens; ~2.6 vs ~14.5 GiB locked host RAM; ops eval 22 & 24 vs 22 & 22/29. Text-only there: vision for this model stays on Ollama (adding the projector would overflow the tuned VRAM split). |
 | `qwen3.6:35b` (coding tag) | Ollama | Not yet moved; same weights, so expected to behave like the -64k entry. |
 | `qwen3.5:9b-64k` | Ollama | Tie: decode 87.5 vs 85.5 tok/s, equal prefill. |
