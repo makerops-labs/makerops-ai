@@ -16,7 +16,7 @@ Hard-won specifics — check here before deep-diving (core-side basics like
   hierarchy on a 16 GB GPU). **Check `docker ps` for a running `trellis`
   container first** — its idle-unload only frees VRAM, the container still
   holds ~5.4 GB of host RAM the whole time it's up, which is enough by
-  itself to starve a `qwen3.6:35b*` load. `trellis/stop.sh` before using
+  itself to starve a `qwen4:35b-64k` load. `trellis/stop.sh` before using
   Coding Assistant, Task Dispatcher, or any 35b-class chat.
 - **A chat "has no tools"?** Tools attach per workspace-model, per-base-model
   (Admin Settings → Models), or per-chat (+ menu) — a bare-model thread has

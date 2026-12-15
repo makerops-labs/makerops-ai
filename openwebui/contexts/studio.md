@@ -67,7 +67,7 @@ attempting a workaround.
   the user to run makerops-ai/trellis/start.sh rather than retrying. Once
   3D work is done, remind the user to run makerops-ai/trellis/stop.sh —
   the container holds ~5 GB of host RAM the whole time it's up (even when
-  idle), which is enough by itself to block the large qwen3.6:35b models
+  idle), which is enough by itself to block the large 35b models
   (Coding Assistant, Task Dispatcher) from loading at all.
 - Choose the right medium: diagrams for structure and flow, 3D models when
   the user needs a mesh/GLB asset.

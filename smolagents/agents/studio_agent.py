@@ -43,7 +43,7 @@ def build_studio_agent() -> ToolCallingAgent:
             "trellis/start.sh instead of retrying. After finishing 3D "
             "work, remind the user to run trellis/stop.sh — while the "
             "trellis container is up it holds ~5 GB of host RAM, which "
-            "blocks the large qwen3.6:35b models from loading at all. "
+            "blocks the large 35b models (qwen4:35b-64k) from loading at all. "
             "Always return the asset "
             "URLs the tools give you. Text-to-image and video generation are out of scope for "
             "this stack: report them as unavailable rather than attempting a "

@@ -12,25 +12,16 @@ phase is independently useful, so you can stop at any point and come back.
   ```bash
   ../makerops-core/ai/ollama/start.sh
   # Leads
-  docker exec ollama ollama pull qwen3.6:35b          # vision + coding reviewer + fallback base (~23 GB)
   docker exec ollama ollama pull qwen3.5:9b           # general + vision (~6.6 GB)
   # 64K-context variant used by agents and Hermes
   printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 64000\n' | \
     docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.5:9b-64k -f /tmp/Modelfile'
-  # 64K-context variant of the coding lead — default chat / Task Dispatcher
-  # base model. KV cache on top of a ~19-23 GB model can hit the 24 GB WSL2
-  # RAM cap: after creating it, run a long prompt and check
-  # `docker exec ollama ollama ps`; on OOM (signal: killed) recreate with
-  # num_ctx 32000 instead.
-  printf 'FROM qwen3.6:35b\nPARAMETER num_ctx 64000\n' | \
-    docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.6:35b-64k -f /tmp/Modelfile'
   # General / agents / default-chat lead (2026-12-12): Qwen4-35B-A3B on the
   # llama.cpp router (makerops-core ai/llamacpp, :8110), not Ollama. GGUF
   # (ggml-org Q4_K_M, 32.9 GB) goes in ~/models/gguf/qwen4-35b; router preset
   # id `qwen4-35b-64k`, n-cpu-moe 20. Set SMOLAGENTS_LLAMACPP_MODELS=
-  # qwen4:35b-64k,qwen3.6:35b-64k in smolagents/.env, and add an Open WebUI
+  # qwen4:35b-64k in smolagents/.env, and add an Open WebUI
   # OpenAI connection to http://host.docker.internal:8110/v1 (key `no-key`).
-  # The qwen3.6:35b-64k derivative above stays as fallback until 2026-12-26.
   # Coding reviewer / debate-adjacent (dense; former hardware specialist + n8n
   # builder pin, replaced by qwen4:35b-64k on 2026-12-14).
   # Only the 64K derivative is used: its reasoning overruns Ollama's 4k default.
@@ -156,7 +147,7 @@ domain should appear in `domains`).
       `docker compose -p smolagents restart` to activate it.
 - [ ] Test the auditor: "Ask auditor to review this code" with a small
       snippet — it should consult the coding reviewer pool
-      (`qwen3.8:27b-64k`, `qwen3.6:35b`, `gpt-oss:20b`; models swap in VRAM, so this takes
+      (`qwen3.8:27b-64k`, `gpt-oss:20b`; models swap in VRAM, so this takes
       a few minutes) and return one merged findings report.
 
 ## 5b. Speech (voice in Open WebUI)
