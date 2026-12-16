@@ -1,6 +1,9 @@
 # Agent evaluation
 
-Measures whether the stack's real `ops` agent
+The research agent has its own eval, which checks claim-level citations
+with a cross-family judge: [research/README.md](research/README.md).
+
+This page measures whether the stack's real `ops` agent
 (`smolagents/agents/ops_agent.py`, all 7 of its tool domains attached)
 handles the lead scenario correctly on local models. It scores four things
 per task:

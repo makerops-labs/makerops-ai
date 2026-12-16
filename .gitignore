@@ -22,3 +22,6 @@ Thumbs.db
 
 # Labelled eval experiment arms: local only, never part of RESULTS.md
 evals/results/experiments/
+
+# Research eval: snapshots of fetched web pages (third-party content, local only)
+evals/research/cache/

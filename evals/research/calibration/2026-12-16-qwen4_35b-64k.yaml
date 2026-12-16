@@ -1,0 +1,478 @@
+# Owner labels for the claim-support judge. For each item, open the URL(s),
+# decide whether the page supports the claim, and set `human:` to SUPPORTED,
+# NOT_SUPPORTED (or UNKNOWN if the page won't load; left out of agreement).
+# Then run --agreement on this file.
+- id: 2026-12-16-qwen4_35b-64k#rp2040-cores#1#4
+  claim: Wikipedia likewise describes the RP2040 as a "32-bit dual-core ARM Cortex-M0+ microcontroller"
+    that "originally ran at 133 MHz, but later certified at 200 MHz" — i.e., 133 MHz is the rated spec
+    while ~200 MHz overclocking is achievable but unofficial.
+  urls:
+  - https://en.wikipedia.org/wiki/RP2040
+  judge: NOT_SUPPORTED
+  judge_reason: The source states the RP2040 is a 32‑bit dual‑core ARM Cortex‑M0+ microcontroller that
+    originally ran at 133 MHz but was later certified at 200 MHz, but it does not claim that 200 MHz is
+    unofficial overclocking.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#eu-common-charger#1#2
+  claim: The rules were set by **Directive (EU) 2022/2380**, which amended the Radio Equipment Directive
+    (RED) 2014/53/EU; a companion Commission Delegated Regulation (EU) 2023/1717 updates the wired-charging
+    technical specifications. The 28 December 2024 date is a 2-year transition period from the directive's
+    publication (7 December 2022) in the Official Journal.
+  urls:
+  - https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en
+  judge: NOT_SUPPORTED
+  judge_reason: The source does not mention the directive’s publication date or the 2‑year transition
+    period.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#espr-dpp#1#1
+  claim: The Digital Product Passport (DPP) is established by the Ecodesign for Sustainable Products Regulation
+    (ESPR), **Regulation (EU) 2024/1781** of the European Parliament and of the Council of 13 June 2024,
+    which the European Commission names as "the legal basis for the DPP"
+  urls:
+  - https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms that the DPP’s legal basis is the Ecodesign Regulation (ESPR) (EU) 2024/1781
+    but does not mention the date 13 June 2024 nor the Commission’s quotation “the legal basis for the
+    DPP.”
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#espr-dpp#1#2
+  claim: 'The regulation''s full official title is "Regulation (EU) 2024/1781 ... establishing a framework
+    for the setting of ecodesign requirements for sustainable products, amending Directive (EU) 2020/1828
+    and Regulation (EU) 2023/1542 and repealing Directive 2009/125/EC," published in the Official Journal
+    (EUR-Lex CELEX: 32024R1781)'
+  urls:
+  - https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng
+  judge: SUPPORTED
+  judge_reason: The source text contains the full official title of Regulation (EU) 2024/1781 exactly
+    as stated in the claim.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#usb-pd-epr#1#1
+  claim: USB PD 3.1 (announced 2021) enables delivering up to **240W** over a full-featured USB Type-C
+    cable, with the highest new EPR fixed voltage being **48V** (at 5A)
+  urls:
+  - https://www.usb.org/usb-charger-pd
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms USB‑PD 3.1 was announced in 2021 and enables up to 240W over a full‑featured
+    USB‑C cable, but it does not state that the highest new fixed voltage is 48 V at 5 A.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#llamacpp-license#1#3
+  claim: The ggml-org organization page exists on GitHub and serves as the home for the ggml project family
+    (llama.cpp and related repos live there)
+  urls:
+  - https://github.com/ggml-org
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms the existence of the ggml-org GitHub organization but does not state
+    that it serves as the home for the ggml project family or that llama.cpp and related repos live there.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#smolagents-license#1#3
+  claim: Hugging Face's own Agents Course states "`smolagents` is a Hugging Face library," corroborating
+    the repo and PyPI metadata
+  urls:
+  - https://huggingface.co/learn/agents-course/unit2/smolagents/introduction
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms that smolagents is a Hugging Face library but does not mention PyPI
+    metadata, so the claim is not fully supported.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#unanswerable-inventree-installs#1#1
+  claim: No public source publishes an installation count for InvenTree. The project's own site, about
+    page, and 2026 news/blog archives (release notes for 1.2.0–1.4.0 around June 2026) contain no adoption
+    or deployment statistics —  and
+  urls:
+  - https://inventree.org/news/archive/2026/
+  - https://inventree.org/about/
+  judge: SUPPORTED
+  judge_reason: The provided source pages (news archive and about page) contain no mention of an installation
+    count or any adoption/deployment statistics.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#lorawan-us915#1#3
+  claim: '**The plan is standardized by the LoRa Alliance in its Regional Parameters specification (RP002)**,
+    which I confirmed exists as the authoritative primary source (RP002-1.0.3, 2021); a snippet of the
+    RP002-1.0.1 text confirms the "902.3 MHz … incrementing … to 914.9 MHz" channel structure. Current
+    revision is RP002-1.0.5 (Oct 2025). —  and'
+  urls:
+  - https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf
+  - https://dev.blues.io/lora-lorawan-iot/
+  judge: NOT_SUPPORTED
+  judge_reason: The sources confirm the RP002 specification and the 902.3–914.9 MHz channel structure
+    in RP002‑1.0.3 and RP002‑1.0.5, but they do not provide a snippet from RP002‑1.0.1 confirming that
+    structure.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#mcp-origin#1#2
+  claim: '**Independent confirmation:** Wikipedia''s article on the topic states the MCP "is an open standard
+    and open-source framework introduced by Anthropic in November 2024."'
+  urls:
+  - https://en.wikipedia.org/wiki/Model_Context_Protocol
+  judge: NOT_SUPPORTED
+  judge_reason: The provided source excerpt does not contain any statement that the Model Context Protocol
+    is an open standard and open‑source framework introduced by Anthropic in November 2024.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#thread-ip#1#5
+  claim: 'Independent confirmation: Thread Group''s own blog states "Thread defines an IPv6 transport
+    over an IEEE 802.15.4 data-link layer. A 6LoWPAN adaptation layer..." —  ; Wikipedia likewise lists
+    Thread''s base standards as IEEE 802.15.4, 6LoWPAN and IPv6, with stack layer "Adaptation: 6LoWPAN,
+    which fragments and reassembles IPv6 packets to fit small 802.15.4 frames and compresses headers"
+    over "Network: IPv6" — (network_protocol)'
+  urls:
+  - https://threadgroup.org/newsroom/blog/ipv6-based-thread-networks-in-an-ipv4-based-enterprise-network
+  - https://en.wikipedia.org/wiki/Thread_
+  judge: NOT_SUPPORTED
+  judge_reason: The blog post does not contain the quoted statement about Thread defining an IPv6 transport
+    over IEEE 802.15.4 with a 6LoWPAN adaptation layer, nor does it mention Wikipedia; it only states
+    that Thread is based on IPv6.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#unanswerable-pico2-sales#1#3
+  claim: '**The nearest bracket covering March 2026 is the H1 2026 microcontroller figure: ~4.0 million
+    units for January–June 2026, down 11% on H1 2025 (4.5m).** This is six months of all RP2040/RP2350
+    product lines combined, not Pico 2 alone and not one month. The interim report itself appeared only
+    in search snippets and its PDF returned HTTP 403 when fetched, so treat the 4.0m figure as snippet-corroborated
+    (two consistent search results quoting official text) rather than directly verified. The interi'
+  urls:
+  - https://investors.raspberrypi.com/reports
+  judge: NOT_SUPPORTED
+  judge_reason: The source only lists report titles and dates, with no mention of the 4.0 million unit
+    figure or related micro‑controller sales data.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#methane-gwp100#1#3
+  claim: 'A third value circulates: AR6 also gives a generic "methane" GWP100 of **27.9** (Chapter 7 Supplementary
+    Material, Table 7.SM.6), which excludes both the fossil carbon-cycle effect and the fossil CO effect;
+    it is the value Our World in Data charts as "methane" from AR6. —  and'
+  urls:
+  - https://ghginstitute.org/2024/10/17/which-methane-gwp-value-do-i-use/
+  - https://ourworldindata.org/grapher/global-warming-potential-of-greenhouse-gases-over-100-year-timescale-gwp
+  judge: SUPPORTED
+  judge_reason: The ghginstitute article lists a generic “methane” GWP100 of 27.9 from AR6 WGI Chapter 7
+    Supplementary Material Table 7.SM.6, notes it excludes the fossil carbon‑cycle and CO₂ oxidation effects,
+    and Our World in Data’s dataset is adapted from the same AR6 supplementary material, matching the
+    claim.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#unanswerable-inventree-installs#1#2
+  claim: 'The closest verifiable proxies are indirect and current (Dec 2026), not a June 2026 snapshot:
+    the Python API client package shows 5,895 downloads in the last month (~660/day) —  — and the main
+    GitHub repository has ~8.2k stars'
+  urls:
+  - https://pypistats.org/packages/inventree
+  - https://img.shields.io/github/stars/inventree/InvenTree.json
+  judge: NOT_SUPPORTED
+  judge_reason: The source provides the download and star counts but does not mention the dates (Dec 2026
+    or June 2026) stated in the claim.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#freescout-license#1#4
+  claim: 'Note the freescout.net site itself: the core is free with unlimited agents, while official modules
+    are add-ons activated with license keys — so "free" refers to the AGPL-licensed core, not a paid-per-agent
+    SaaS model.'
+  urls:
+  - https://freescout.net/
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms unlimited agents but does not mention AGPL licensing or that modules
+    require license keys, so the claim is not fully supported.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#qwen3-license#1#1
+  claim: 'The Qwen team''s official GitHub repository states: "All our open-weight models are licensed
+    under Apache 2.0," with license files in the respective Hugging Face repositories'
+  urls:
+  - https://github.com/qwenLM/qwen3
+  judge: NOT_SUPPORTED
+  judge_reason: The provided GitHub page excerpt does not include the quoted statement about Apache 2.0
+    licensing or any mention of license files in Hugging Face repositories.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#eu-common-charger#1#3
+  claim: 'TÜV Rheinland independently confirms the instrument and timing: Directive (EU) 2022/2380 of
+    23 November 2022 amended RED 2014/53/EU to mandate USB-C, with a 2-year transition for mobile devices
+    (4 years for laptops), and also regulates unbundling — devices may be sold without a charger in the
+    box.'
+  urls:
+  - https://www.tuv.com/de-en/market-access-services/regulations-and-standards/eu-directive-eu-2022-2380-amending-the-red-2014-53-eu-to-introduce-common-18214
+  judge: NOT_SUPPORTED
+  judge_reason: The source confirms the directive’s date, USB‑C mandate, transition periods, and unbundling
+    regulation, but it does not state that TÜV Rheinland independently confirms the instrument and timing.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#unanswerable-inventree-installs#1#3
+  claim: InvenTree is fully self-hosted (MIT-licensed Django/Python server, deployed via Docker or bare
+    metal) with no central license server or public registry, so no operator-side count of "active servers"
+    exists —  and
+  urls:
+  - https://inventree.org/
+  - https://docs.inventree.org/en/latest/start/
+  judge: NOT_SUPPORTED
+  judge_reason: The source does not provide evidence that InvenTree is MIT‑licensed, can be deployed via
+    Docker or bare metal, lacks a central license server or public registry, or that there is no operator‑side
+    count of active servers.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#qwen3-license#1#2
+  claim: 'The Hugging Face model page for the flagship Qwen/Qwen3-235B-A22B (one of the eight original
+    April 2025 releases) is tagged "License: apache-2.0" and carries an Apache 2.0 LICENSE file in the
+    repo'
+  urls:
+  - https://huggingface.co/Qwen/Qwen3-235B-A22B/blob/main/LICENSE
+  judge: NOT_SUPPORTED
+  judge_reason: The source shows the license tag and the existence of a LICENSE file, but it does not
+    mention the April 2025 release or that the model is one of eight original releases.
+  split: true
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#unanswerable-pico2-sales#1#2
+  claim: '**Even at the reported granularity, Pico 2 units are not broken out separately.** Raspberry
+    Pi''s FY 2025 results (published 31 March 2026) disclose aggregate unit shipments (7.6m boards/modules;
+    8.4m semiconductor units, the first time chips outsold boards) but give no per-model counts — the
+    closest official metric is a combined "microcontroller unit sales" line that includes Pico boards
+    and chips incorporated in other products.'
+  urls:
+  - https://investors.raspberrypi.com/reports/11/document
+  judge: NOT_SUPPORTED
+  judge_reason: The source gives aggregate unit shipment figures (7.6 m boards/modules and 8.4 m semiconductor
+    units) but does not mention Pico 2 units or a combined microcontroller unit sales line.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#mcp-origin#1#1
+  claim: '**Anthropic introduced the Model Context Protocol (MCP), announced on November 25, 2024.** Anthropic''s
+    own launch post, "Introducing the Model Context Protocol," is dated "Published: Nov 25, 2024" and
+    states "Today, we''re open-sourcing the Model Context Protocol (MCP), a new standard for connecting
+    AI assistants to the systems where data lives."'
+  urls:
+  - https://www.anthropic.com/news/model-context-protocol
+  judge: SUPPORTED
+  judge_reason: The source shows the post titled “Introducing the Model Context Protocol” with a publication
+    date of Nov 25 2024 and contains the sentence “Today, we’re open‑sourcing the Model Context Protocol
+    (MCP), a new standard for connecting AI assistants to the systems where data lives.”
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#denali-height#1#2
+  claim: '**Method: on-foot GPS survey in June 2015.** A climbing team set two GPS antennas on the south
+    summit, logged fourteen hours of satellite data, and used an improved geoid model; three independent
+    analyses (UAF, NGS, CompassData) all converged on the same height. The team probed the ice cap (~13.6
+    ft deep) but could not definitively reach rock, so the elevation is measured to the top of the ice,
+    not bedrock. The new height is accepted by both USGS and NGS.'
+  urls:
+  - https://www.nps.gov/articles/denali-crp-summit-survey.htm
+  judge: SUPPORTED
+  judge_reason: The source details a June 2015 on‑foot GPS survey that used two antennas, logged fourteen
+    hours of satellite data, employed an improved geoid model, had three independent analyses (UAF, NGS,
+    CompassData) converging on the same height, measured an ice cap depth of 13.6 ft and accepted the
+    new elevati
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#inventree-license#1#3
+  claim: InvenTree's official site describes it as an open-source inventory management system focused
+    on parts management and stock control, extensible via plugins
+  urls:
+  - https://inventree.org/
+  judge: SUPPORTED
+  judge_reason: The source explicitly states that InvenTree is an open‑source inventory management system
+    that provides parts management and stock control, and that it is extensible with custom plugins.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#rp2040-cores#1#3
+  claim: Corroborated by the official Raspberry Pi Pico datasheet, which lists the RP2040's headline features
+    as "Dual-core cortex M0+ at up to 133 MHz" with an "on-chip PLL [that] allows variable core frequency"
+  urls:
+  - https://pip.raspberrypi.com/documents/RP-008307-DS-pico-datasheet.pdf
+  judge: SUPPORTED
+  judge_reason: The source text includes the headline features list stating “Dual‑core cortex M0+ at up
+    to 133 MHz” and “On‑chip PLL allows variable core frequency,” matching the claim.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#ollama-default-port#1#2
+  claim: The bind address/port can be changed via the `OLLAMA_HOST` environment variable (e.g., `OLLAMA_HOST=0.0.0.0:11434`
+    to expose it on the network) — set per-platform via `launchctl` (macOS), `systemctl` (Linux), or Windows
+    environment variables; the same doc's Docker example maps `-p 11434:11434`
+  urls:
+  - https://docs.ollama.com/faq.md
+  judge: SUPPORTED
+  judge_reason: The source documents changing the bind address with `OLLAMA_HOST` (e.g., `0.0.0.0:11434`),
+    explains per‑platform setting via `launchctl`, `systemctl`, and Windows env vars, and shows a Docker
+    run example mapping `-p 11434:11434`.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#kicad-license#1#3
+  claim: The canonical source repository (GitLab, project kicad/code/kicad) independently labels the project
+    "GNU General Public License v3.0 or later" and includes a LICENSE file
+  urls:
+  - https://gitlab.com/kicad/code/kicad
+  judge: SUPPORTED
+  judge_reason: The GitLab project page shows a link labeled “GNU General Public License v3.0 or later”
+    that points to a LICENSE file in the repository, confirming both the license label and the existence
+    of the file.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#espr-dpp#1#4
+  claim: The DPP is a "digital container for products, components, and materials" storing sustainability,
+    circularity and compliance information, introduced progressively per product group, with an EU-level
+    DPP Registry becoming operational on 20 July 2026
+  urls:
+  - https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en
+  judge: SUPPORTED
+  judge_reason: The source states that the DPP is a digital container for products, components, and materials
+    storing sustainability, circularity, and compliance information, that it will be introduced progressively
+    across product groups, and that the EU-level DPP Registry becomes operational on 20 July 2026.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#llamacpp-license#1#2
+  claim: The main repository is hosted at github.com/ggml-org/llama.cpp, described as "LLM inference in
+    C/C++", i.e. under the **ggml-org** GitHub organization
+  urls:
+  - https://github.com/ggml-org/llama.cpp
+  judge: SUPPORTED
+  judge_reason: The source shows the repository URL as github.com/ggml-org/llama.cpp and the description
+    “LLM inference in C/C++”, indicating it is hosted under the ggml-org organization.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#kicad-license#1#4
+  claim: 'The bundled KiCad libraries are a separate case: CC-BY-SA 4.0, with an explicit exception waiving
+    share-alike for electronic designs that use the library data (so using the libraries does not force
+    your designs to be licensed CC-BY-SA)'
+  urls:
+  - https://www.kicad.org/libraries/license/
+  judge: SUPPORTED
+  judge_reason: The source explicitly states that the KiCad libraries are CC‑BY‑SA 4.0 with an exception
+    waiving article 3 (share‑alike) for electronic designs that use the library data, matching the claim.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#smolagents-license#1#1
+  claim: '**smolagents is developed by Hugging Face** — it lives in the official Hugging Face GitHub organization
+    (huggingface/smolagents) and is distributed on PyPI as "a barebones library for agents" under the
+    Hugging Face banner'
+  urls:
+  - https://github.com/huggingface/smolagents
+  - https://pypi.org/project/smolagents/
+  judge: SUPPORTED
+  judge_reason: The GitHub repo is in the huggingface organization and the PyPI page describes smolagents
+    as “a barebones library for agents” with Hugging Face branding.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#methane-gwp100#1#5
+  claim: '**Caution — errata:** an IPCC AR6 WGI errata (version 7 October 2025) corrected Tables 7.15
+    and 7.SM.7 "following a calculation error" (a revised CO₂ radiative efficiency), lowering the values
+    to roughly fossil CH₄ **28.1** and non-fossil CH₄ **25.3** (N₂O to 267). Reporting frameworks (GHG
+    Protocol v2.0, ESRS, CDP) still cite the 2021 values (29.8 / 27.0).'
+  urls:
+  - https://greencalculus.com/data/ipcc-ar6-gwp-values/
+  judge: SUPPORTED
+  judge_reason: The source explicitly lists the 2025 errata values (28.1 for fossil CH₄, 25.3 for non‑fossil
+    CH₄, 267 for N₂O) and notes that the GHG Protocol v2.0, ESRS, and CDP still use the 2021 values (29.8
+    / 27.0).
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#leave-no-trace#1#2
+  claim: The principles are maintained by the **Leave No Trace Center for Outdoor Ethics** (the nonprofit
+    known simply as "Leave No Trace," lnt.org). The NPS states the principles "were established by the
+    Leave No Trace Center for Outdoor Ethics, and built on work by the US Forest Service, National Park
+    Service, and Bureau of Land Management in the mid 1980s," with that relationship continuing today;
+    the Seven Principles text is copyright © 1999 by the Center.
+  urls:
+  - https://www.nps.gov/articles/leave-no-trace-seven-principles.htm
+  judge: SUPPORTED
+  judge_reason: The NPS article confirms that the principles were established by the Leave No Trace Center
+    for Outdoor Ethics, built on work by the US Forest Service, National Park Service, and Bureau of Land
+    Management in the mid‑1980s, that this relationship continues today, and that the Seven Principles
+    are © 19
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#methane-gwp100#1#2
+  claim: The GHG Protocol's official GWP table (version 2.0, August 2024, adapted from AR6) lists "Methane
+    – non-fossil" at 27.0 and "Methane – fossil" at 29.8 for the 100-year horizon; the fossil value is
+    directed at fugitive/process emissions (oil & gas, coal mining, carbide/ethylene production), with
+    the non-fossil value used for biogenic sources and combustion.
+  urls:
+  - https://ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf
+  judge: SUPPORTED
+  judge_reason: The source lists Methane – non‑fossil as 27.0 and Methane – fossil as 29.8 and explains
+    that the fossil value applies to fugitive/process emissions (oil & gas, coal mining, carbide/ethylene
+    production) while the non‑fossil value is for biogenic sources and combustion.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#smolagents-license#1#2
+  claim: '**The library is licensed under the Apache License, Version 2.0** — the repository''s LICENSE
+    file is the verbatim Apache 2.0 text ("Apache License, Version 2.0, January 2004")'
+  urls:
+  - https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE
+  judge: SUPPORTED
+  judge_reason: The LICENSE file in the repository contains the full Apache License, Version 2.0 text
+    beginning with “Apache License, Version 2.0, January 2004.”
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#esp32c3-core#1#5
+  claim: 'Wikipedia''s chip table corroborates all three: ESP32-C3 = 1 processor core, 160 MHz, RV32IMC.'
+  urls:
+  - https://en.wikipedia.org/wiki/ESP32
+  judge: SUPPORTED
+  judge_reason: The ESP32 family table in the source lists ESP32‑C3 with 1 processor core, a processor
+    speed of 160 MHz, and an RV32IMC CPU.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#mcp-origin#1#3
+  claim: '**Attribution detail:** Anthropic credits the protocol''s creation to Anthropic engineers David
+    Soria Parra and Justin Spahr-Summers, with launch-day components including the specification/SDKs,
+    local MCP server support in Claude Desktop, and an open-source repository of MCP servers; early adopters
+    included Block and Apollo.'
+  urls:
+  - https://www.anthropic.com/news/model-context-protocol
+  judge: SUPPORTED
+  judge_reason: The source states that MCP was created by David Soria Parra and Justin Spahr‑Summers,
+    lists the launch‑day components (specification/SDKs, local MCP server support in Claude Desktop, open‑source
+    repository of MCP servers), and notes early adopters Block and Apollo.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#eu-common-charger#1#4
+  claim: The rules cover USB-C as the common port, harmonised fast charging, charger unbundling, and standardised
+    consumer labelling of charging capabilities (pictograms under Annex Ia of the directive); the Commission
+    has since adopted Regulation (EU) 2025/2052 on external power supplies, applying from 14 December
+    2028, extending common-charger requirements to the wall chargers themselves.
+  urls:
+  - https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en
+  judge: SUPPORTED
+  judge_reason: The source confirms USB‑C as the common port, harmonised fast charging, unbundling of
+    chargers, pictogram labelling under Annex Ia, and adoption of Regulation (EU) 2025/2052 effective
+    14 Dec 2028 extending common‑charger rules to wall chargers.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#thread-ip#1#1
+  claim: Thread uses **IPv6** as its network-layer protocol — the Thread Group's specification documents
+    describe it as "reliable, cost-effective, low-power, secure, wireless IPv6 communication," and state
+    that any low-bandwidth application layer that can run over IPv6 can run over Thread
+  urls:
+  - https://www.threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf
+  judge: SUPPORTED
+  judge_reason: The source explicitly states that Thread is a networking layer solution based on IPv6,
+    describes it as reliable, cost‑effective, low‑power, secure, wireless IPv6 communication, and notes
+    that any low‑bandwidth application layer that can run over IPv6 can run over Thread.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#qwen3-license#1#3
+  claim: Independent contemporaneous coverage (Apr 29, 2025) confirms "All eight of these models are released
+    under the Apache 2.0 license" — the six dense sizes (0.6B–32B) plus the two MoE models (30B-A3B and
+    235B-A22B)
+  urls:
+  - https://simonwillison.net/2025/Apr/29/qwen-3/
+  judge: SUPPORTED
+  judge_reason: The source explicitly states that all eight models—including the six dense sizes (0.6B,
+    1.7B, 4B, 8B, 14B, 32B) and the two MoE models (Qwen3-30B-A3B and Qwen3-235B-A22B)—are released under
+    the Apache 2.0 license.
+  split: false
+  human: ''
+- id: 2026-12-16-qwen4_35b-64k#rp2040-cores#1#2
+  claim: 'Its rated maximum clock speed is **133 MHz**: the official RP2040 product brief lists the headline
+    key feature as "CPU: Dual ARM Cortex-M0+ @ 133 MHz."'
+  urls:
+  - https://pip.raspberrypi.com/documents/RP-008372-DS-rp2040-product-brief.pdf
+  judge: SUPPORTED
+  judge_reason: 'The source lists the key feature as “CPU: Dual ARM Cortex‑M0+ @ 133 MHz”, matching the
+    claim.'
+  split: false
+  human: ''
