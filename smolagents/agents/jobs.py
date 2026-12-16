@@ -27,6 +27,7 @@ from smolagents.memory import ActionStep, PlanningStep
 from smolagents.utils import AgentMaxStepsError
 
 from . import config
+from .telemetry import job_trace
 from .thoughts import strip_thoughts
 from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
 
@@ -2188,7 +2189,10 @@ def _worker_loop() -> None:
                         _fail_job_no_tools(current)
                         continue
                     agents = _build_agents()
-                with taint_scope(_taint_key(current)):
+                # One key groups both: injection taint (mcp-tools) and the
+                # trace session in Phoenix (a whole engagement together).
+                session_key = _taint_key(current)
+                with taint_scope(session_key), job_trace(current, session_key):
                     _run_job(agents, current)
         except Exception:  # noqa: BLE001 — the worker must survive anything
             print(f"[jobs] worker loop error:\n{traceback.format_exc()}")

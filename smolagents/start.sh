@@ -28,6 +28,30 @@ else
          "first, or agents get no MCP tools." >&2
 fi
 
+# ── Phoenix tracing (PHOENIX_INGEST_KEY in ../phoenix/.env) ────────────────────
+# If the phoenix service has minted its ingest key, send traces there. An
+# existing OTEL_EXPORTER_OTLP_TRACES_ENDPOINT line is left alone, so setting
+# it to empty (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=`) turns tracing off for good.
+set_env() {  # set_env KEY VALUE — replace or append, never echo the value
+    if grep -q "^$1=" .env; then
+        sed -i "s|^$1=.*|$1=$2|" .env
+    else
+        printf '\n%s=%s\n' "$1" "$2" >> .env
+    fi
+}
+PHOENIX_KEY=$(grep "^PHOENIX_INGEST_KEY=" ../phoenix/.env 2>/dev/null | cut -d= -f2- || true)
+if [[ -n "$PHOENIX_KEY" ]]; then
+    set_env PHOENIX_API_KEY "$PHOENIX_KEY"
+    if ! grep -q "^OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=" .env; then
+        PHOENIX_PORT=$(grep "^PHOENIX_PORT_HOST=" ../phoenix/.env | cut -d= -f2-)
+        set_env OTEL_EXPORTER_OTLP_TRACES_ENDPOINT \
+            "http://host.docker.internal:${PHOENIX_PORT:-6006}/v1/traces"
+    fi
+else
+    echo "NOTE: no Phoenix ingest key in ../phoenix/.env — agent tracing stays off" \
+         "(run phoenix/start.sh first to enable it)." >&2
+fi
+
 # ── Build and start ────────────────────────────────────────────────────────────
 echo "Building image..."
 docker compose -p "$PROJECT" build

@@ -32,6 +32,13 @@ server {
     location / { proxy_pass http://host.docker.internal:8098; }
 }
 
+# ── Phoenix — LLM/Agent Trace Viewer ─────────────────────────────────────────
+server {
+    listen      80;
+    server_name phoenix.localhost ~^phoenix\..+;
+    location / { proxy_pass http://host.docker.internal:6006; }
+}
+
 # ── MCP Tools — LLM Tool Server & Write Approvals ────────────────────────────
 server {
     listen      80;

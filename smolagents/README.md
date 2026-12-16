@@ -465,4 +465,4 @@ OLLAMA_API_BASE=http://localhost:11434/v1 uv run python -c \
 
 ### Enable telemetry
 
-Point `OTEL_EXPORTER_OTLP_ENDPOINT` in `.env` at an OTLP HTTP collector (e.g. a local [Arize Phoenix](https://github.com/Arize-ai/phoenix) instance) and restart — agent runs will be traced automatically.
+Run [`../phoenix`](../phoenix/README.md) (`phoenix/start.sh`) first, then `smolagents/start.sh`: it copies Phoenix's ingest key into `PHOENIX_API_KEY` and sets `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (full traces URL), and every agent run is traced automatically. Each background job is one trace (root span `job <kind>`, then agent runs → steps → LLM and tool calls), with session id = the job (`job:<id>`) or the whole engagement (`devteam:`/`hardware:`/`debate:<session>`) — the same key the injection-taint tracking uses. Chat-UI runs are traced too, without a session. Set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=` (empty) to turn tracing off.
