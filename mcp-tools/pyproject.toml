@@ -9,6 +9,7 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "markdownify>=0.13",
     "markitdown[pdf,docx,xlsx,pptx]>=0.1",
+    "trafilatura>=2.0",
     "pillow>=10",
     "uvicorn>=0.30",
 ]

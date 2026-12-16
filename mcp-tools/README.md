@@ -75,10 +75,30 @@ static baseline block ([openwebui/contexts/_baseline.md](../openwebui/contexts/_
 | `project` | `project_read_file`, `project_list_dir`, `project_glob`, `project_grep` (read anywhere under `~/workspace`); `project_register`, `project_write_file`, `project_edit_file`, `project_set_status`, `project_list`, `project_run_command` (write/execute, confined to a registered project) | `WORKSPACES_ROOT` mounted (+ `sandbox` running for `project_run_command`) |
 | `devteam` | `devteam_start`, `devteam_status`, `devteam_list`, `devteam_result` (track); `devteam_answer`, `devteam_approve`, `devteam_revise`, `devteam_resume`, `devteam_cancel` (the five user-driven transitions) — software-development engagements: a lead-architect team builds an app in a registered project from a product plan, phase by phase, with sign-off gates and mid-run questions (see root README "Devteam engagements") | smolagents running (phases are background jobs); the target project registered via `project` |
 
-`fetch_url` reviews any file type it can extract information from: web pages
-(→ markdown), JSON/XML/CSV/source (as text), PDF/docx/xlsx/pptx/epub (text
-extracted via markitdown). Images report metadata only; executables and other
-binaries are **never executed** — only their type and size are reported.
+`fetch_url` reviews any file type it can extract information from:
+- **Web pages:** only their **main content**, as markdown. trafilatura drops
+  navigation, menus, cookie banners and footers by text density, and a
+  header line gives the kept and full sizes. `full_page=True` returns the
+  whole page, for when the navigation or a page's link list is what you
+  need. If extraction finds under 250 characters, the full page is
+  returned instead. Either way, the same layout-noise pass as for
+  documents (below) runs on the result, leaving fenced code untouched.
+- **Documents:** PDF/docx/xlsx/pptx/epub text is extracted via markitdown,
+  and layout noise (empty table cells, padding, blank-line runs) is removed.
+- **JSON/XML/CSV and source code:** returned as-is, because their structure
+  is the content.
+
+Why: on a typical site, a whole-page conversion spends its first thousands
+of characters on the menu. The 2026-12-16 research eval found the
+researcher asking for 4,000 characters or fewer on 39 of 96 pages,
+reading mostly navigation, and then citing those pages for facts it had
+taken from search snippets. Across the 44 pages cited for fact tasks that
+still loaded on 2026-12-16,
+main-content extraction moved the expected fact into the first 3,000
+characters on 29 pages (was 23) and into the first 8,000 on 34 (was 30).
+Total text shrank by 37%.
+
+Images report metadata only; executables and other binaries are **never executed** — only their type and size are reported.
 Downloads are capped at 20 MB.
 
 **Local models degrade with long tool lists.** Prefer connecting a client to

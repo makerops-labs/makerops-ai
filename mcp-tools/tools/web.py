@@ -4,6 +4,7 @@ content-type-aware URL fetcher that can review (not execute) any file type.
 
 import ipaddress
 import posixpath
+import re
 import socket
 import tempfile
 from pathlib import Path
@@ -92,7 +93,8 @@ def _detect_kind(content_type: str, url_path: str, head: bytes) -> tuple[str, st
     return "binary", suffix or ".bin"
 
 
-def _html_to_markdown(html: str) -> str:
+def _full_page_markdown(html: str) -> str:
+    """The whole page as markdown: menus, sidebars and footers included."""
     from bs4 import BeautifulSoup
     from markdownify import markdownify
 
@@ -100,6 +102,78 @@ def _html_to_markdown(html: str) -> str:
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
     return markdownify(str(soup), heading_style="ATX", strip=["img"])
+
+
+# Below this, an extraction is taken to have missed the page's content (an
+# index or listing page whose "content" is its links), and the full page is
+# returned instead.
+MIN_MAIN_CONTENT_CHARS = 250
+
+
+def _main_content(html: str, url: str) -> str:
+    """The page's main content (article, README, product text) as markdown,
+    without navigation, cookie banners, sidebars or footers. trafilatura
+    scores the page's blocks by text density and keeps the dense ones."""
+    import trafilatura
+
+    try:
+        text = trafilatura.extract(
+            html, url=url or None, output_format="markdown", include_tables=True,
+            include_links=True, include_images=False, include_comments=False,
+            favor_recall=True)
+    except Exception:  # noqa: BLE001 — extraction is an optimisation, never a failure
+        return ""
+    return text or ""
+
+
+def _html_to_markdown(html: str, url: str = "", full_page: bool = False) -> tuple[str, str]:
+    """(markdown, note). By default only the main content: on a typical site
+    the first thousands of characters of a whole-page conversion are the
+    menu, so a model reading the top of a page read nothing (2026-12-16
+    research eval: 39 of 96 fetches asked for <= 4000 chars and got mostly
+    navigation). Falls back to the full page when extraction finds little."""
+    full = _full_page_markdown(html)
+    if full_page:
+        return full, ""
+    main = _main_content(html, url)
+    if len(main.strip()) < MIN_MAIN_CONTENT_CHARS:
+        return full, ""
+    note = (f"[main content: {len(main):,} of {len(full):,} chars; navigation and "
+            f"boilerplate removed. full_page=True returns the whole page.]\n")
+    return main, note
+
+
+_EMPTY_TABLE_ROW = re.compile(r"^\s*(\|\s*)+$")
+_TABLE_SPACES = re.compile(r"[ \t]{2,}")
+
+
+def _compact(text: str) -> str:
+    """Drop layout noise that carries no content: table rows with only empty
+    cells (common in PDF extraction), padding inside table rows, and runs of
+    blank lines. Fenced code blocks are left exactly as they are."""
+    out, blank, fenced = [], 0, False
+    for line in text.splitlines():
+        line = line.rstrip()
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            out.append(line)
+            blank = 0
+            continue
+        if fenced:
+            out.append(line)
+            continue
+        if _EMPTY_TABLE_ROW.match(line):
+            continue
+        if line.lstrip().startswith("|"):
+            line = _TABLE_SPACES.sub(" ", line)
+        if not line:
+            blank += 1
+            if blank > 1:
+                continue
+        else:
+            blank = 0
+        out.append(line)
+    return "\n".join(out).strip("\n")
 
 
 class FetchBlocked(Exception):
@@ -161,10 +235,14 @@ _TRANSPORT: httpx.BaseTransport | None = None  # tests substitute a MockTranspor
 
 
 @mcp.tool
-def fetch_url(url: str, max_chars: int = 8000) -> str:
-    """Fetch a URL and return its content as reviewable text. Handles web pages
-    (converted to markdown), JSON/XML/CSV/source code (as-is), and documents
-    like PDF/docx/xlsx/pptx (text extracted). Images and executables are never
+def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
+    """Fetch a URL and return its content as reviewable text. Web pages come
+    back as their main content in markdown (article, README, product text),
+    with navigation, menus and footers removed (when too little content is
+    found, the whole page comes back instead); set full_page=True when you
+    need the whole page, e.g. a site's navigation or an index of links.
+    JSON/XML/CSV/source code come back as-is, and documents like
+    PDF/docx/xlsx/pptx as extracted text. Images and executables are never
     rendered or run — only their metadata is reported. Only public internet
     addresses can be fetched: LAN, localhost and other private addresses are
     refused, including via redirects."""
@@ -199,11 +277,14 @@ def fetch_url(url: str, max_chars: int = 8000) -> str:
     note = ""
 
     if kind == "html":
-        text = _html_to_markdown(body.decode(resp.encoding or "utf-8", errors="replace"))
+        text, note = _html_to_markdown(
+            body.decode(resp.encoding or "utf-8", errors="replace"), str(resp.url), full_page)
+        text = _compact(text)
     elif kind == "text":
         text = body.decode(resp.encoding or "utf-8", errors="replace")
     elif kind == "document":
         text, note = _extract_document(body, ext)
+        text = _compact(text)
     elif kind == "image":
         return _image_metadata(url, body, content_type)
     else:
