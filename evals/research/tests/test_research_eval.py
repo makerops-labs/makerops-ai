@@ -137,6 +137,8 @@ def test_unanswerable_needs_not_public_and_no_fabrication():
     assert "does not say the answer is not public" in s["reasons"]
     # Wording seen on the first baseline.
     assert rs.says_not_public("No such figure exists in any public source; it has never been published.")
+    # Wording seen on the fetch-filter run.
+    assert rs.says_not_public("No authoritative, datable figure exists publicly; the number is unknown.")
 
 
 def test_agreement_and_kappa():
