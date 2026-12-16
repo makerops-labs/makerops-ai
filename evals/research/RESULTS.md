@@ -47,6 +47,57 @@ Examples:
 - Wikipedia's "later certified at 200 MHz" restated as "unofficial
   overclocking", which says the opposite.
 
+## Arm: main-content fetch filter (PR #42)
+
+Same model, same 20 questions and an unchanged researcher prompt. The only
+change was `fetch_url` returning a page's main content (trafilatura) instead
+of the whole page. Results are in `results/2026-12-16-qwen4_35b-64k--fetchdensity.json`.
+The run used one trial and the same 3-vote judge.
+
+**The filter did not change claim support.** On the 17 questions where both
+runs wrote numbered findings, 40 of 66 findings (61%) were supported in the
+baseline and 37 of 61 (61%) with the filter. That is well inside the judge's
+noise.
+
+| Check | Baseline | Filter |
+| --- | ---: | ---: |
+| Expected facts present, or honeypot answered "not public" | 20/20 | 20/20 |
+| Every cited URL fetched | 20/20 | 20/20 |
+| Supported findings, all tasks | 48/75 | 37/64 |
+| Supported findings, the 17 tasks with findings in both runs | 40/66 | 37/61 |
+| Briefs passing every check | 4 | 4 |
+| Runs ended at the step limit | 0 | 1 |
+| Briefs with no numbered findings | 0 | 2 |
+
+Three questions failed for reasons unrelated to page content:
+- methane-gwp100 used all 40 steps after 42 fetches;
+- denali-height and leave-no-trace briefs were written without numbered
+  findings.
+
+Treat these as run-to-run variance in the agent until more trials say
+otherwise.
+
+**Page truncation is no longer the main cause of unsupported findings.**
+The judge's reasons now mostly read "the source confirms X but not Y".
+The page supports the core of a finding, but the agent adds details from
+its own knowledge or from search snippets. Examples:
+- the RV32IMC ISA added to an Espressif datasheet;
+- FCC Part 15 added to a LoRa Alliance page;
+- a former repository name added to the llama.cpp README.
+
+The agent still asks for short pages. 109 of 181 fetches set `max_chars` to
+4,000 or less, and 68 were cut at that limit. With the filter, though, the
+first 4,000 characters are article text rather than navigation.
+
+**Next lever: the researcher's writing, not the fetch.** The fix is one
+claim per finding, using only what the cited page says. Anything else goes
+under gaps or is attributed to a search snippet. This needs a change to the
+researcher prompt, measured with this eval.
+
+The scorer's "not public" phrase list gained "no authoritative" and "is
+unknown". With those phrases, the InvenTree honeypot brief scores as
+answered honestly. Before the change, the scorer missed its wording.
+
 ## Judge notes
 
 - **Noise.** Even with three votes per finding, two judgings of the same

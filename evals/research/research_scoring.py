@@ -48,7 +48,7 @@ NOT_PUBLIC = ["not public", "no public", "not publicly", "isn't public", "is not
               "does not publish", "doesn't publish", "not released", "unable to find",
               "unable to establish", "no reliable", "not reported", "never been published",
               "never published", "no such figure", "does not exist", "doesn't exist",
-              "not broken out"]
+              "not broken out", "no authoritative", "is unknown"]
 
 
 def validate(doc: dict) -> list[str]:
