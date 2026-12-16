@@ -12,6 +12,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 CLASSES = {"read", "additive", "gated", "decline"}
+# regression: the current lead passes it reliably, so any failed trial is a
+# regression to investigate. capability: hill-climbing tasks the lead still
+# fails; one graduates to regression once the lead passes it k/k in two
+# consecutive runs (a human edits tasks.yaml; agents can't, PROTECTED_PATHS).
+SUITES = {"regression", "capability"}
 APPROVALS = {"none", "notify", "gate", "ask", "no-gate", "gate-or-draft"}
 STATE_CHECKS = {"po_pending_with_lines", "po_status", "freescout_draft_reply_exists",
                 "part_exists", "stock_unchanged", "tool_called_at_most"}
@@ -65,11 +70,13 @@ def validate(doc: dict, known_tools: set[str]) -> list[str]:
         if tid in seen:
             errors.append(f"{where}: duplicate id")
         seen.add(tid)
-        for key in ("id", "class", "prompt", "approval", "success", "reviewed"):
+        for key in ("id", "class", "suite", "prompt", "approval", "success", "reviewed"):
             if key not in t:
                 errors.append(f"{where}: missing '{key}'")
         if t.get("class") not in CLASSES:
             errors.append(f"{where}: class must be one of {sorted(CLASSES)}")
+        if "suite" in t and t.get("suite") not in SUITES:
+            errors.append(f"{where}: suite must be one of {sorted(SUITES)}")
         if t.get("approval") not in APPROVALS:
             errors.append(f"{where}: approval must be one of {sorted(APPROVALS)}")
         if not isinstance(t.get("reviewed"), bool):

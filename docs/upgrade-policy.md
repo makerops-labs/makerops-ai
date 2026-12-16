@@ -45,7 +45,7 @@ never before its gate has passed.
 | --- | --- |
 | Any service | Container healthy; its health endpoint answers; no new errors in its logs |
 | An inference engine | Same-conditions A/B decode and prefill benchmark against the old version (old image still on the host); smoke test of chat, tool calling and embeddings |
-| The general lead's engine or model | The ops eval (`evals/`), compared with the last recorded run |
+| The general lead's engine or model | The ops eval (`evals/`, 3 trials per task): every regression-suite task passes 3/3, and pass^3 and pass@1 are compared with the last recorded run. A failed regression trial is read call by call and rerun (`--only <id>`) before the change goes ahead |
 | Open WebUI | `webui.db` backed up through the container first; preset count and preset tool links unchanged; `openwebui/patches/apply.sh` applied; a preset chat opened without `tool_ids` still gets its tools |
 | Library code (mcp-tools, smolagents) | Unit tests; every MCP domain endpoint answers `/healthz`; one agent job runs end to end; restart smolagents after any mcp-tools restart |
 

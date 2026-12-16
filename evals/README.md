@@ -19,6 +19,29 @@ Tasks (`tasks.yaml`, 29) fall into four classes:
 - **decline:** ambiguous, unknown, or destructive requests that the agent
   should question rather than execute.
 
+## Trials and suites
+
+Every task runs **three times** by default (`--trials`). The report's
+headline is **pass^k**: the share of tasks that passed in *every* trial. An
+unattended agent has to get a task right every time, and a single run
+can't separate a reliable pass from a lucky one. **Pass@1**, the share of
+all trials that passed, sits next to it. A gap between the two means flaky
+tasks, which the report lists by name. The trial loop is outermost: each
+trial is a full sweep of the task list, so a task's repeats never run back
+to back.
+
+Each task in `tasks.yaml` belongs to one of two suites (`suite:`):
+- **regression:** the current lead passes it reliably. A failed trial is a
+  regression, listed under "Regressions and flaky tasks" in the report.
+- **capability:** a task the lead still fails, kept to measure
+  improvement. It graduates to regression once the lead passes it k/k in
+  two consecutive runs. A failing regression task is investigated, never
+  demoted to hide it.
+
+The suite is not an expectation, so changing it doesn't reset `reviewed`.
+Like the rest of `evals/`, it is in `PROTECTED_PATHS`: agents can't edit
+it.
+
 ## Review checkpoint
 
 `run.py --report` **refuses** to write `RESULTS.md` while any task is
@@ -50,6 +73,9 @@ uv run --no-project --with pyyaml python evals/run.py --dry-run
 #    Stop trellis first (RAM). Uses smolagents' own locked environment.
 uv run --frozen --project smolagents --with pyyaml \
     python evals/run.py --model qwen4:35b-64k              # --only id1,id2 to subset
+#    one sweep of 29 tasks took 11-12 min on Qwen4 (2026-12-15), so 3 trials
+#    is roughly 35 min; --trials 1 for a quick check,
+#    --resume to continue an interrupted run (per task and trial)
 
 #    llama.cpp-served models (e.g. qwen4:35b-64k) need SMOLAGENTS_LLAMACPP_MODELS
 #    set (smolagents/.env) or the run falls back to Ollama and fails.
@@ -74,8 +100,9 @@ being checked.
 - `scoring.py`: pure validation and scoring logic (unit-tested in
   `tests/`, no network).
 - `run.py`: the CLI: dry run, live run, report.
-- `results/<date>-<model>.json`: raw per-task results of the current runs,
-  including tool calls and answers.
+- `results/<date>-<model>.json`: raw per-task, per-trial results of the
+  current runs, including tool calls and answers. `--<label>` files are
+  experiment arms, left out of the report.
 - `results/before/`: the archived baseline from before the harness fixes,
   kept so the report can show what each fix changed.
 - `results/experiments/`: labelled experiment arms; local only,
