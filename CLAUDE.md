@@ -155,7 +155,11 @@ docs/model-stack.md.
   becomes a failed job instead of an eternally "running" one blocking the
   single-threaded worker; (4) a stall watchdog firing one `job.stalled`
   webhook after `SMOLAGENTS_JOB_STALL_NOTIFY_S` (45 min) of heartbeat
-  silence — notify-only, threads can't be killed. Caveat: the Gradio chat
+  silence — notify-only, threads can't be killed; (5) per-job health checks
+  (`agents/health.py`) flag what self-reports hide — `no_tool_calls` on a
+  "completed" job, truncated replies, a sub-agent's forced max-steps answer
+  (bypasses citation gates) — on the record, inbox, trace and one
+  `job.flagged` webhook, never changing status. Caveat: the Gradio chat
   UI's agents (`app.py`) are still built once at startup with no
   self-heal — after an mcp-tools restart, restart smolagents too if the
   chat UI's tools matter. `PYTHONUNBUFFERED=1` is set in compose so the

@@ -104,3 +104,18 @@ def job_trace(job: dict, session_id: str) -> Iterator[None]:
         except Exception as exc:  # noqa: BLE001 — tracing must never break a job
             print(f"[telemetry] could not open job trace: {exc!r}")
         yield
+
+
+def annotate_current_span(attributes: dict) -> None:
+    """Set attributes on the active span (the job root span inside
+    job_trace). No-op when tracing is off."""
+    if _tracer is None:
+        return
+    try:
+        from opentelemetry import trace
+
+        span = trace.get_current_span()
+        for key, value in attributes.items():
+            span.set_attribute(key, value)
+    except Exception as exc:  # noqa: BLE001 — tracing must never break a job
+        print(f"[telemetry] could not annotate span: {exc!r}")

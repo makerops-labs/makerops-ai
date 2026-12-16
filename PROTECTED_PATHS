@@ -3,8 +3,9 @@
 # They judge, limit or direct the agents: evals and their scoring, the write
 # policy and approval UI, the prompt-injection taint gating (server side and
 # the worker code that names each job), the tracing that records what agents
-# did (telemetry + the phoenix service), the citation gates, the services that hold the
-# Docker socket, CI, and this list itself. The owner changes them by hand
+# did (telemetry + the phoenix service), the per-job health checks, the
+# citation gates, the services that hold the Docker socket, CI, and this list
+# itself. The owner changes them by hand
 # through a reviewed PR. Checked twice: by mcp-tools before a proposal is
 # queued, and by redeploy before it writes anything (the enforcement point).
 # If this file is missing, both refuse every change (fails closed).
@@ -28,5 +29,6 @@ smolagents/agents/citations.py
 smolagents/agents/tools.py
 smolagents/agents/jobs.py
 smolagents/agents/telemetry.py
+smolagents/agents/health.py
 practice-scan/scan/grade.py
 docs/upgrade-policy.md

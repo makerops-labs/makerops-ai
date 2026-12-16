@@ -259,9 +259,11 @@ def agent_dispatch(objective: str, deliverables: list[str],
 
 def _job_summary_line(job: dict) -> str:
     brief = job.get("brief", {})
+    flags = (job.get("health") or {}).get("flags") or []
     return (f"{job['id']} [{job.get('status')}] "
             f"{brief.get('objective', '')[:80]} "
-            f"(created {job.get('created_at')}, segments {job.get('segments', 1)})")
+            f"(created {job.get('created_at')}, segments {job.get('segments', 1)})"
+            + (f" HEALTH FLAGS: {', '.join(flags)}" if flags else ""))
 
 
 @mcp.tool
@@ -282,6 +284,10 @@ def agent_job_status(job_id: str) -> str:
         lines.append("Questions for the user: " + "; ".join(report["questions"]))
     if job.get("error"):
         lines.append(f"Error: {job['error']}")
+    if (job.get("health") or {}).get("flags"):
+        lines.append("Health flags (automated checks on what the run actually did; "
+                     "tell the user, don't treat the report as verified): "
+                     + ", ".join(job["health"]["flags"]))
     lines.append(f"Full report: agent_job_result('{job_id}') · inbox: "
                  f"{config.MCPTOOLS_PUBLIC_URL}/inbox")
     return "\n".join(lines)
@@ -300,7 +306,8 @@ def agent_job_result(job_id: str) -> str:
     report = job.get("report") or {"summary": job.get("error", "(no report)")}
     return json.dumps({"id": job["id"], "status": job["status"],
                        "segments": job.get("segments", 1),
-                       "report": report, "error": job.get("error")},
+                       "report": report, "error": job.get("error"),
+                       "health": job.get("health")},
                       indent=1, ensure_ascii=False)
 
 

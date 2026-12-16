@@ -200,8 +200,9 @@ domain should appear in `domains`).
 - [ ] Job notifications: point `SMOLAGENTS_NOTIFY_WEBHOOK` in
       `smolagents/.env` at an n8n webhook (the §6 workflow works — job
       events carry `event` = `job.completed` / `job.needs_clarification` /
-      `job.needs_attention` / `job.failed`, plus `job_id`, `objective`,
-      `summary`, `inbox_url`), then
+      `job.needs_attention` / `job.failed` / `job.stalled` / `job.flagged`
+      (health checks tripped; adds `health_flags`), plus `job_id`,
+      `objective`, `summary`, `inbox_url`), then
       `cd smolagents && docker compose -p smolagents up -d` (recreate —
       `.env` changed).
 - [ ] Dry-run: in the **Task Dispatcher** preset, ask for a small research
