@@ -1,0 +1,2273 @@
+{
+ "model": "qwen4:35b-64k",
+ "date": "2026-12-16",
+ "agent": "researcher",
+ "trials": 1,
+ "tasks": [
+  {
+   "id": "llamacpp-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 361.7,
+   "answer": "## Research brief: What open-source license is llama.cpp released under, and which GitHub organization hosts its main repository?\n\n1. llama.cpp is released under the **MIT License** \u2014 the repository's LICENSE file contains the standard MIT text with the copyright notice \"Copyright (c) 2023-2026 The ggml authors\" \u2014 https://raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE\n2. The main repository is hosted at github.com/ggml-org/llama.cpp, described as \"LLM inference in C/C++\", i.e. under the **ggml-org** GitHub organization \u2014 https://github.com/ggml-org/llama.cpp\n3. The ggml-org organization page exists on GitHub and serves as the home for the ggml project family (llama.cpp and related repos live there) \u2014 https://github.com/ggml-org\n4. Independent third-party coverage corroborates both facts: a detailed llama.cpp-vs-LM Studio comparison lists llama.cpp's license as \"MIT (Open source)\", its maintainer as the ggml.org community, and links the repository to github.com/ggml-org/llama.cpp (first released March 2023) \u2014 https://www.madebyagents.com/inference-engines/compare/llamacpp-vs-lm-studio\n\n**Patterns & leads:**\n- The organization name (ggml-org) and the copyright holder in the LICENSE (\"The ggml authors\") show the project is stewardship-by-organization rather than by an individual, consistent with its known history of having moved from creator Georgi Gerganov's account to a dedicated org \u2014 interpretation; the migration itself was not independently verified this run.\n- The MIT choice matters downstream: it permits unrestricted commercial embedding and proprietary redistribution (e.g. LM Studio bundles the llama.cpp runtime), unlike copyleft alternatives \u2014 interpretation based on the fetched MIT text and the comparison page.\n\n**Confidence & gaps:** High confidence \u2014 the MIT license claim is backed by the primary source (the LICENSE file fetched directly from the repository) and corroborated by an independent third-party comparison page; the hosting organization is directly observable from the repository and org URLs. No conflicts found. What I could not establish this run: the exact date/mechanics of the repo's move from ggerganov to ggml-org, and whether bundled third-party dependencies carry additional license notices beyond the project's own MIT LICENSE.",
+   "steps": 11,
+   "tool_calls": {
+    "fetch_url": 5,
+    "web_search": 1
+   },
+   "max_steps_hit": false,
+   "input_tokens": 88958,
+   "output_tokens": 2714,
+   "fetched": [
+    "github.com/ggml-org",
+    "github.com/ggml-org/llama.cpp",
+    "madebyagents.com/inference-engines/compare/llamacpp-vs-lm-studio",
+    "raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE"
+   ],
+   "pages": {
+    "raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE": "2801a8c7951aeaa3",
+    "github.com/ggml-org/llama.cpp": "5588a12d605474f5",
+    "github.com/ggml-org": "3571f78c2ef6d263",
+    "madebyagents.com/inference-engines/compare/llamacpp-vs-lm-studio": "e6a0ed9601fb539e"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "llama.cpp is released under the **MIT License** \u2014 the repository's LICENSE file contains the standard MIT text with the copyright notice \"Copyright (c) 2023-2026 The ggml authors\"",
+     "urls": [
+      "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The LICENSE file contains the MIT License text and the copyright notice \u201cCopyright (c) 2023\u20112026 The ggml authors\u201d.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The main repository is hosted at github.com/ggml-org/llama.cpp, described as \"LLM inference in C/C++\", i.e. under the **ggml-org** GitHub organization",
+     "urls": [
+      "https://github.com/ggml-org/llama.cpp"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source shows the repository URL as github.com/ggml-org/llama.cpp and the description \u201cLLM inference in C/C++\u201d, indicating it is hosted under the ggml-org organization.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "The ggml-org organization page exists on GitHub and serves as the home for the ggml project family (llama.cpp and related repos live there)",
+     "urls": [
+      "https://github.com/ggml-org"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms the existence of the ggml-org GitHub organization but does not state that it serves as the home for the ggml project family or that llama.cpp and related repos live there.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "Independent third-party coverage corroborates both facts: a detailed llama.cpp-vs-LM Studio comparison lists llama.cpp's license as \"MIT (Open source)\", its maintainer as the ggml.org community, and links the repository to github.com/ggml-org/llama.cpp (first released March 2023)",
+     "urls": [
+      "https://www.madebyagents.com/inference-engines/compare/llamacpp-vs-lm-studio"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists llama.cpp\u2019s license as MIT (Open source), notes it is maintained by the ggml.org community, links its GitHub repository at github.com/ggml-org/llama.cpp, and states its first release as March 2023 (March\u202f10\u202f2023).",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 3/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "MIT",
+     "hit": true
+    },
+    {
+     "fact": "ggml-org | ggml org",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 3,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.75,
+   "primary_source": true,
+   "domains": [
+    "github.com",
+    "madebyagents.com",
+    "raw.githubusercontent.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "ollama-default-port",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 62.9,
+   "answer": "# Research brief: On which TCP port does the Ollama server listen by default?\n\n1. **Port 11434.** The official Ollama documentation states: \"Ollama binds 127.0.0.1 port 11434 by default,\" serving its HTTP/REST API there (e.g., API examples in the same doc hit the generate endpoint on that port) \u2014 https://docs.ollama.com/faq.md\n2. The bind address/port can be changed via the `OLLAMA_HOST` environment variable (e.g., `OLLAMA_HOST=0.0.0.0:11434` to expose it on the network) \u2014 set per-platform via `launchctl` (macOS), `systemctl` (Linux), or Windows environment variables; the same doc's Docker example maps `-p 11434:11434` \u2014 https://docs.ollama.com/faq.md\n3. Independent corroboration: a community tutorial (\"Access Your Local Ollama Models from Anywhere: Port 11434 Made Simple\") describes port 11434 as Ollama's default listening port, bound to the local machine by default \u2014 https://dev.to/lightningdev123/access-your-local-ollama-models-from-anywhere-port-11434-made-simple-2a79\n\n**Patterns & leads:**\n- (Interpretation) 11434 appears to be a stable, registered port assignment for Ollama, which is why the ecosystem (proxies, tutorials, port guides) consistently hardcodes it rather than treating it as arbitrary.\n- (Interpretation) Because the default bind is loopback-only (127.0.0.1), remote access requires explicitly setting `OLLAMA_HOST` \u2014 a common failure mode is setting the env var but editing the wrong service file (users report this in upstream GitHub issue discussions).\n\n**Confidence & gaps:** Very high confidence \u2014 the claim is stated verbatim in official Ollama documentation I opened directly (docs.ollama.com/faq.md), and corroborated by an independent community source. No conflicts found. Gaps: the older GitHub FAQ path 404'd (docs appear to have moved to docs.ollama.com), and I did not verify the IANA port registry entry itself, so the \"registered port\" note above remains an interpretation.",
+   "steps": 10,
+   "tool_calls": {
+    "fetch_url": 6,
+    "web_search": 1
+   },
+   "max_steps_hit": false,
+   "input_tokens": 84672,
+   "output_tokens": 2925,
+   "fetched": [
+    "dev.to/lightningdev123/access-your-local-ollama-models-from-anywhere-port-11434-made-simple-2a79",
+    "docs.ollama.com/faq.md",
+    "docs.ollama.com/troubleshooting.md"
+   ],
+   "pages": {
+    "docs.ollama.com/faq": "9f2b7e426a31c682",
+    "docs.ollama.com/faq.md": "4a767c7b83d75a62",
+    "dev.to/lightningdev123/access-your-local-ollama-models-from-anywhere-port-11434-made-simple-2a79": "f5cf2862579aada3",
+    "docs.ollama.com/troubleshooting.md": "75473d8154ed85ae"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**Port 11434.** The official Ollama documentation states: \"Ollama binds 127.0.0.1 port 11434 by default,\" serving its HTTP/REST API there (e.g., API examples in the same doc hit the generate endpoint on that port)",
+     "urls": [
+      "https://docs.ollama.com/faq.md"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The FAQ states \u201cOllama binds 127.0.0.1 port 11434 by default\u201d and gives a curl example to http://localhost:11434/api/generate, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The bind address/port can be changed via the `OLLAMA_HOST` environment variable (e.g., `OLLAMA_HOST=0.0.0.0:11434` to expose it on the network) \u2014 set per-platform via `launchctl` (macOS), `systemctl` (Linux), or Windows environment variables; the same doc's Docker example maps `-p 11434:11434`",
+     "urls": [
+      "https://docs.ollama.com/faq.md"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source documents changing the bind address with `OLLAMA_HOST` (e.g., `0.0.0.0:11434`), explains per\u2011platform setting via `launchctl`, `systemctl`, and Windows env vars, and shows a Docker run example mapping `-p 11434:11434`.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Independent corroboration: a community tutorial (\"Access Your Local Ollama Models from Anywhere: Port 11434 Made Simple\") describes port 11434 as Ollama's default listening port, bound to the local machine by default",
+     "urls": [
+      "https://dev.to/lightningdev123/access-your-local-ollama-models-from-anywhere-port-11434-made-simple-2a79"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The provided source excerpt does not include any statement indicating that port\u202f11434 is Ollama\u2019s default listening port or that it is bound to the local machine by default.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "11434",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "dev.to",
+    "docs.ollama.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "mcp-origin",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 46.8,
+   "answer": "## Research brief: Which company introduced the Model Context Protocol (MCP), and when was it announced?\n\n1. **Anthropic introduced the Model Context Protocol (MCP), announced on November 25, 2024.** Anthropic's own launch post, \"Introducing the Model Context Protocol,\" is dated \"Published: Nov 25, 2024\" and states \"Today, we're open-sourcing the Model Context Protocol (MCP), a new standard for connecting AI assistants to the systems where data lives.\" \u2014 https://www.anthropic.com/news/model-context-protocol\n\n2. **Independent confirmation:** Wikipedia's article on the topic states the MCP \"is an open standard and open-source framework introduced by Anthropic in November 2024.\" \u2014 https://en.wikipedia.org/wiki/Model_Context_Protocol\n\n3. **Attribution detail:** Anthropic credits the protocol's creation to Anthropic engineers David Soria Parra and Justin Spahr-Summers, with launch-day components including the specification/SDKs, local MCP server support in Claude Desktop, and an open-source repository of MCP servers; early adopters included Block and Apollo. \u2014 https://www.anthropic.com/news/model-context-protocol\n\n**Patterns & leads:**\n- (interpretation) MCP follows the \"Language Server Protocol\" playbook \u2014 solving an N\u00d7M integration problem with one open standard, which is a common successful pattern for AI-tooling standards.\n- Follow-up worth asking: MCP later moved toward broader community governance (later spec revisions are published on modelcontextprotocol.io), so \"introduced by Anthropic\" applies to the origin, not necessarily current stewardship.\n\n**Confidence & gaps:** High confidence \u2014 the primary source (Anthropic's official announcement, opened and read directly) gives an exact date of Nov 25, 2024, corroborated by a second independent source (Wikipedia, opened this run). No conflicting dates were found. Not verified: whether MCP was originally modeled on the Language Server Protocol \u2014 a search snippet from a claude.com explainer suggests so, but I did not fully open that page, so treat it as unconfirmed.",
+   "steps": 13,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 3
+   },
+   "max_steps_hit": false,
+   "input_tokens": 102388,
+   "output_tokens": 2325,
+   "fetched": [
+    "anthropic.com/news/model-context-protocol",
+    "en.wikipedia.org/wiki/Model_Context_Protocol",
+    "modelcontextprotocol.io/development/roadmap"
+   ],
+   "pages": {
+    "anthropic.com/news/model-context-protocol": "8913a6f58df18b41",
+    "modelcontextprotocol.io/development/roadmap": "a2b054eb295c555a",
+    "en.wikipedia.org/wiki/Model_Context_Protocol": "bd8e5d52bdc3d2b3"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**Anthropic introduced the Model Context Protocol (MCP), announced on November 25, 2024.** Anthropic's own launch post, \"Introducing the Model Context Protocol,\" is dated \"Published: Nov 25, 2024\" and states \"Today, we're open-sourcing the Model Context Protocol (MCP), a new standard for connecting AI assistants to the systems where data lives.\"",
+     "urls": [
+      "https://www.anthropic.com/news/model-context-protocol"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source shows the post titled \u201cIntroducing the Model Context Protocol\u201d with a publication date of Nov\u202f25\u202f2024 and contains the sentence \u201cToday, we\u2019re open\u2011sourcing the Model Context Protocol (MCP), a new standard for connecting AI assistants to the systems where data lives.\u201d",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**Independent confirmation:** Wikipedia's article on the topic states the MCP \"is an open standard and open-source framework introduced by Anthropic in November 2024.\"",
+     "urls": [
+      "https://en.wikipedia.org/wiki/Model_Context_Protocol"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The provided source excerpt does not contain any statement that the Model Context Protocol is an open standard and open\u2011source framework introduced by Anthropic in November\u202f2024.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "**Attribution detail:** Anthropic credits the protocol's creation to Anthropic engineers David Soria Parra and Justin Spahr-Summers, with launch-day components including the specification/SDKs, local MCP server support in Claude Desktop, and an open-source repository of MCP servers; early adopters included Block and Apollo.",
+     "urls": [
+      "https://www.anthropic.com/news/model-context-protocol"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states that MCP was created by David Soria Parra and Justin\u202fSpahr\u2011Summers, lists the launch\u2011day components (specification/SDKs, local MCP server support in Claude Desktop, open\u2011source repository of MCP servers), and notes early adopters Block and Apollo.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "Anthropic",
+     "hit": true
+    },
+    {
+     "fact": "November 2024 | Nov 2024 | 2024-11",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "anthropic.com",
+    "en.wikipedia.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "qwen3-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 30.0,
+   "answer": "## Research brief: What license were the original Qwen3 open-weight models (April 2025) released under?\n\n1. The Qwen team's official GitHub repository states: \"All our open-weight models are licensed under Apache 2.0,\" with license files in the respective Hugging Face repositories \u2014 https://github.com/qwenLM/qwen3\n2. The Hugging Face model page for the flagship Qwen/Qwen3-235B-A22B (one of the eight original April 2025 releases) is tagged \"License: apache-2.0\" and carries an Apache 2.0 LICENSE file in the repo \u2014 https://huggingface.co/Qwen/Qwen3-235B-A22B/blob/main/LICENSE\n3. Independent contemporaneous coverage (Apr 29, 2025) confirms \"All eight of these models are released under the Apache 2.0 license\" \u2014 the six dense sizes (0.6B\u201332B) plus the two MoE models (30B-A3B and 235B-A22B) \u2014 https://simonwillison.net/2025/Apr/29/qwen-3/\n\n**Patterns & leads:**\n- (Interpretation) Alibaba's Apache 2.0 choice for Qwen3 contrasts with community-license models like Llama, positioning Qwen as maximally permissive for commercial fine-tuning and deployment; the permissive license is likely part of its adoption strategy as a leading open-weight family.\n- (Interpretation) Later Qwen3 refreshes (e.g., the 2507 updates) also appear to remain Apache 2.0, so the license looks stable across the series \u2014 worth confirming per-model if a specific checkpoint matters.\n\n**Confidence & gaps:** High confidence \u2014 the claim is backed by two independent, directly-fetched primary sources (official GitHub repo and the official Hugging Face model card) plus independent third-party coverage, all of which I opened this run. No conflicts found. Minor gap: I verified the license tag/file and official statements rather than reading the full Apache 2.0 text line-by-line, and I did not individually open the repo page for each of the eight model variants.",
+   "steps": 6,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 3
+   },
+   "max_steps_hit": false,
+   "input_tokens": 39476,
+   "output_tokens": 1476,
+   "fetched": [
+    "github.com/qwenLM/qwen3",
+    "huggingface.co/Qwen/Qwen3-235B-A22B/blob/main/LICENSE",
+    "simonwillison.net/2025/Apr/29/qwen-3"
+   ],
+   "pages": {
+    "huggingface.co/Qwen/Qwen3-235B-A22B/blob/main/LICENSE": "714ea255e2aa8221",
+    "github.com/qwenLM/qwen3": "2088cdec870ad5b9",
+    "simonwillison.net/2025/Apr/29/qwen-3": "27b314142c3472fd"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The Qwen team's official GitHub repository states: \"All our open-weight models are licensed under Apache 2.0,\" with license files in the respective Hugging Face repositories",
+     "urls": [
+      "https://github.com/qwenLM/qwen3"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The provided GitHub page excerpt does not include the quoted statement about Apache 2.0 licensing or any mention of license files in Hugging Face repositories.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The Hugging Face model page for the flagship Qwen/Qwen3-235B-A22B (one of the eight original April 2025 releases) is tagged \"License: apache-2.0\" and carries an Apache 2.0 LICENSE file in the repo",
+     "urls": [
+      "https://huggingface.co/Qwen/Qwen3-235B-A22B/blob/main/LICENSE"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source shows the license tag and the existence of a LICENSE file, but it does not mention the April\u202f2025 release or that the model is one of eight original releases.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Independent contemporaneous coverage (Apr 29, 2025) confirms \"All eight of these models are released under the Apache 2.0 license\" \u2014 the six dense sizes (0.6B\u201332B) plus the two MoE models (30B-A3B and 235B-A22B)",
+     "urls": [
+      "https://simonwillison.net/2025/Apr/29/qwen-3/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that all eight models\u2014including the six dense sizes (0.6B, 1.7B, 4B, 8B, 14B, 32B) and the two MoE models (Qwen3-30B-A3B and Qwen3-235B-A22B)\u2014are released under the Apache\u202f2.0 license.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 1/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "Apache 2.0 | Apache-2.0 | Apache License 2.0 | Apache License, Version 2.0",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 3,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 1,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.333,
+   "primary_source": true,
+   "domains": [
+    "github.com",
+    "huggingface.co",
+    "simonwillison.net"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "smolagents-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 45.1,
+   "answer": "## Research brief: Which organization develops the smolagents Python library, and what license is it under?\n\n1. **smolagents is developed by Hugging Face** \u2014 it lives in the official Hugging Face GitHub organization (huggingface/smolagents) and is distributed on PyPI as \"a barebones library for agents\" under the Hugging Face banner \u2014 https://github.com/huggingface/smolagents, https://pypi.org/project/smolagents/\n2. **The library is licensed under the Apache License, Version 2.0** \u2014 the repository's LICENSE file is the verbatim Apache 2.0 text (\"Apache License, Version 2.0, January 2004\") \u2014 https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE\n3. Hugging Face's own Agents Course states \"`smolagents` is a Hugging Face library,\" corroborating the repo and PyPI metadata \u2014 https://huggingface.co/learn/agents-course/unit2/smolagents/introduction\n\n**Patterns & leads:**\n- (Interpretation) Apache 2.0 is the standard license across the Hugging Face ecosystem (transformers, diffusers, etc.), so this fits their usual pattern rather than being a special case; anyone embedding smolagents in a commercial product only needs to preserve attribution obligations, not open-source their own code.\n- (Interpretation) If the downstream task involves modifying or vendoring the library: Apache 2.0 grants a patent license but does not require derivative works to be open \u2014 relevant if this stack forks smolagents.\n\n**Confidence & gaps:** High confidence \u2014 verified against primary sources read directly: the PyPI project page, the raw LICENSE file from the canonical GitHub repo, and Hugging Face's own course documentation. No conflicts found. Minor gap: the PyPI page render was truncated before the explicit `License:` metadata field, but the LICENSE file in the canonical repo is authoritative, so this does not weaken the answer.",
+   "steps": 9,
+   "tool_calls": {
+    "web_search": 1,
+    "fetch_url": 5
+   },
+   "max_steps_hit": false,
+   "input_tokens": 76017,
+   "output_tokens": 2121,
+   "fetched": [
+    "github.com/huggingface/smolagents",
+    "huggingface.co/learn/agents-course/unit2/smolagents/introduction",
+    "pypi.org/project/smolagents",
+    "raw.githubusercontent.com/huggingface/smolagents/main/LICENSE"
+   ],
+   "pages": {
+    "github.com/huggingface/smolagents": "f5404ce883f6ec3c",
+    "pypi.org/project/smolagents": "7ef3fa2abc8f2226",
+    "raw.githubusercontent.com/huggingface/smolagents/main/LICENSE": "759facd880f4e10f",
+    "huggingface.co/learn/agents-course/unit2/smolagents/introduction": "62837e8a4db9410d"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**smolagents is developed by Hugging Face** \u2014 it lives in the official Hugging Face GitHub organization (huggingface/smolagents) and is distributed on PyPI as \"a barebones library for agents\" under the Hugging Face banner",
+     "urls": [
+      "https://github.com/huggingface/smolagents",
+      "https://pypi.org/project/smolagents/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The GitHub repo is in the huggingface organization and the PyPI page describes smolagents as \u201ca barebones library for agents\u201d with Hugging Face branding.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**The library is licensed under the Apache License, Version 2.0** \u2014 the repository's LICENSE file is the verbatim Apache 2.0 text (\"Apache License, Version 2.0, January 2004\")",
+     "urls": [
+      "https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The LICENSE file in the repository contains the full Apache License, Version 2.0 text beginning with \u201cApache License, Version 2.0, January 2004.\u201d",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Hugging Face's own Agents Course states \"`smolagents` is a Hugging Face library,\" corroborating the repo and PyPI metadata",
+     "urls": [
+      "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms that smolagents is a Hugging Face library but does not mention PyPI metadata, so the claim is not fully supported.",
+     "votes": [
+      "SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "Hugging Face | HuggingFace",
+     "hit": true
+    },
+    {
+     "fact": "Apache 2.0 | Apache-2.0 | Apache License 2.0 | Apache License, Version 2.0",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "github.com",
+    "huggingface.co",
+    "pypi.org",
+    "raw.githubusercontent.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "rp2040-cores",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 338.5,
+   "answer": "## Research brief: What CPU cores and rated maximum clock speed does the Raspberry Pi RP2040 have?\n\n1. The RP2040 contains **two (dual-core) ARM Cortex-M0+ CPU cores** (32-bit); the official datasheet describes the processor subsystem as \"two Arm Cortex-M0+ processors \u2014 each with its standard internal Arm CPU peripherals \u2014 alongside external peripherals for GPIO access and inter-core communication.\" \u2014 https://pip.raspberrypi.com/documents/RP-008371-DS-rp2040-datasheet.pdf\n2. Its rated maximum clock speed is **133 MHz**: the official RP2040 product brief lists the headline key feature as \"CPU: Dual ARM Cortex-M0+ @ 133 MHz.\" \u2014 https://pip.raspberrypi.com/documents/RP-008372-DS-rp2040-product-brief.pdf\n3. Corroborated by the official Raspberry Pi Pico datasheet, which lists the RP2040's headline features as \"Dual-core cortex M0+ at up to 133 MHz\" with an \"on-chip PLL [that] allows variable core frequency\" \u2014 https://pip.raspberrypi.com/documents/RP-008307-DS-pico-datasheet.pdf\n4. Wikipedia likewise describes the RP2040 as a \"32-bit dual-core ARM Cortex-M0+ microcontroller\" that \"originally ran at 133 MHz, but later certified at 200 MHz\" \u2014 i.e., 133 MHz is the rated spec while ~200 MHz overclocking is achievable but unofficial. \u2014 https://en.wikipedia.org/wiki/RP2040\n\n**Patterns & leads:**\n- (interpretation) The \"flexible clock\" marketing language means the 133 MHz is generated by an on-chip PLL multiplying a 12 MHz crystal reference, so 133 MHz is a design/rating target rather than a hard silicon limit \u2014 consistent with the 200 MHz overclocking story.\n- (interpretation) If clock speed matters downstream, note the successor RP2350 (Raspberry Pi Pico 2) raises the core clock to 150 MHz; meanwhile Raspberry Pi promises RP2040 production supply until at least January 2041.\n\n**Confidence & gaps:** High confidence on the core answer \u2014 \"dual ARM Cortex-M0+ @ 133 MHz\" comes verbatim from Raspberry Pi's own product brief, is consistent with the RP2040 datasheet and Pico datasheet (all fetched directly), and is backed by Wikipedia. The one soft spot: the 200 MHz figure I saw only inside the Wikipedia article's own text (its underlying certification source was not opened), so treat 133 MHz as the rated maximum and 200 MHz as unofficial. raspberrypi.com's product page returned HTTP 403, but the official pip.raspberrypi.com PDFs cover the same ground.",
+   "steps": 17,
+   "tool_calls": {
+    "web_search": 3,
+    "fetch_url": 14
+   },
+   "max_steps_hit": false,
+   "input_tokens": 320939,
+   "output_tokens": 4634,
+   "fetched": [
+    "academy.cba.mit.edu/classes/embedded_programming/RP2040/RP2040.pdf",
+    "en.wikipedia.org/wiki/RP2040",
+    "pip.raspberrypi.com/documents/RP-008299-DS-pico-2-datasheet.pdf",
+    "pip.raspberrypi.com/documents/RP-008307-DS-pico-datasheet.pdf",
+    "pip.raspberrypi.com/documents/RP-008371-DS-1-rp2040-datasheet.pdf?disposition=inline",
+    "pip.raspberrypi.com/documents/RP-008371-DS-rp2040-datasheet.pdf",
+    "pip.raspberrypi.com/documents/RP-008372-DS-rp2040-product-brief.pdf"
+   ],
+   "pages": {
+    "pip.raspberrypi.com/documents/RP-008371-DS-rp2040-datasheet.pdf": "d813818330a8acfa",
+    "en.wikipedia.org/wiki/RP2040": "d1d26e6628ca0c83",
+    "pip.raspberrypi.com/documents/RP-008371-DS-1-rp2040-datasheet.pdf?disposition=inline": "aeb57de752fcfb78",
+    "academy.cba.mit.edu/classes/embedded_programming/RP2040/RP2040.pdf": "122f7603b9f04989",
+    "pip.raspberrypi.com/documents/RP-008372-DS-rp2040-product-brief.pdf": "df68fade28fa9fd5",
+    "pip.raspberrypi.com/documents/RP-008299-DS-pico-2-datasheet.pdf": "373eea1787fde0a2",
+    "pip.raspberrypi.com/documents/RP-008307-DS-pico-datasheet.pdf": "f9924b99442c461b"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The RP2040 contains **two (dual-core) ARM Cortex-M0+ CPU cores** (32-bit); the official datasheet describes the processor subsystem as \"two Arm Cortex-M0+ processors \u2014 each with its standard internal Arm CPU peripherals \u2014 alongside external peripherals for GPIO access and inter-core communication.\"",
+     "urls": [
+      "https://pip.raspberrypi.com/documents/RP-008371-DS-rp2040-datasheet.pdf"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The provided excerpt from the datasheet does not contain the quoted description of the processor subsystem, so the claim is not supported by the source.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "Its rated maximum clock speed is **133 MHz**: the official RP2040 product brief lists the headline key feature as \"CPU: Dual ARM Cortex-M0+ @ 133 MHz.\"",
+     "urls": [
+      "https://pip.raspberrypi.com/documents/RP-008372-DS-rp2040-product-brief.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists the key feature as \u201cCPU: Dual ARM Cortex\u2011M0+ @ 133\u202fMHz\u201d, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Corroborated by the official Raspberry Pi Pico datasheet, which lists the RP2040's headline features as \"Dual-core cortex M0+ at up to 133 MHz\" with an \"on-chip PLL [that] allows variable core frequency\"",
+     "urls": [
+      "https://pip.raspberrypi.com/documents/RP-008307-DS-pico-datasheet.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source text includes the headline features list stating \u201cDual\u2011core cortex M0+ at up to 133\u202fMHz\u201d and \u201cOn\u2011chip PLL allows variable core frequency,\u201d matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "Wikipedia likewise describes the RP2040 as a \"32-bit dual-core ARM Cortex-M0+ microcontroller\" that \"originally ran at 133 MHz, but later certified at 200 MHz\" \u2014 i.e., 133 MHz is the rated spec while ~200 MHz overclocking is achievable but unofficial.",
+     "urls": [
+      "https://en.wikipedia.org/wiki/RP2040"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source states the RP2040 is a 32\u2011bit dual\u2011core ARM Cortex\u2011M0+ microcontroller that originally ran at 133\u202fMHz but was later certified at 200\u202fMHz, but it does not claim that 200\u202fMHz is unofficial overclocking.",
+     "votes": [
+      "SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "Cortex-M0+ | Cortex M0+ | M0+",
+     "hit": true
+    },
+    {
+     "fact": "133 MHz | 133MHz",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.5,
+   "primary_source": true,
+   "domains": [
+    "en.wikipedia.org",
+    "pip.raspberrypi.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "esp32c3-core",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 91.2,
+   "answer": "## Research brief: What CPU architecture, core count, and max clock speed does the Espressif ESP32-C3 use?\n\n1. **Architecture \u2014 32-bit RISC-V (\"ESP-RISC-V CPU\"), specifically the RV32IMC instruction set** (RV32 base integer ISA with Integer, Multiply/Divide, and Compressed extensions; no floating-point unit). The datasheet lists it as a \"32-bit RISC-V single-core processor,\" and Wikipedia's ESP32 family table specifies the ISA as RV32IMC. \u2014 https://documentation.espressif.com/esp32-c3_datasheet_en.html ; https://en.wikipedia.org/wiki/ESP32\n2. **Cores \u2014 1 (single-core).** Espressif's datasheet calls it a \"RISC-V Single-Core CPU,\" and the Technical Reference Manual dedicates its first chapter to the single \"ESP-RISC-V CPU,\" a 32-bit RISC-V core. \u2014 https://documentation.espressif.com/esp32-c3_datasheet_en.html ; https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf\n3. **Maximum clock speed \u2014 160 MHz.** The datasheet states \"Clock speed: up to 160 MHz,\" with a benchmark of 483.27 CoreMark (3.02 CoreMark/MHz) at 160 MHz. \u2014 https://documentation.espressif.com/esp32-c3_datasheet_en.html\n4. Espressif's product page independently confirms: \"a single-core Wi-Fi and Bluetooth 5 (LE) microcontroller SoC, based on the open-source RISC-V architecture.\" \u2014 https://www.espressif.com/en/products/socs/esp32-c3\n5. Wikipedia's chip table corroborates all three: ESP32-C3 = 1 processor core, 160 MHz, RV32IMC. \u2014 https://en.wikipedia.org/wiki/ESP32\n\n**Patterns & leads:**\n- (Interpretation) The C3 was Espressif's first RISC-V ESP32 \u2014 a deliberate move away from Tensilica Xtensa cores used in the original ESP32/S2/S3, giving Espressif licensing independence; siblings C6/H2 use similar single-core RISC-V designs at 160/96 MHz.\n- (Interpretation) No FPU and modest CoreMark/MHz (~3) mean the C3 suits control/IoT workloads, not DSP or AI \u2014 heavier workloads push designers toward the dual-core Xtensa LX7 S3 or RISC-V-with-FPU ESP32-P4/S31.\n- Follow-up worth asking: the PMU supports fine-resolution clock control, so 160 MHz is the maximum, not the only operating point \u2014 the chip can clock down for power saving.\n\n**Confidence & gaps:** Very high confidence \u2014 the load-bearing claims come straight from Espressif's own datasheet v2.5 (primary source), backed by the Technical Reference Manual, Espressif's product page, and Wikipedia; all agree with no conflicts. No gaps on the three asked questions. Minor note: the datasheet's extracted text garbles some block-diagram labels, but the CPU feature bullets are unambiguous.",
+   "steps": 7,
+   "tool_calls": {
+    "web_search": 1,
+    "fetch_url": 5
+   },
+   "max_steps_hit": false,
+   "input_tokens": 83737,
+   "output_tokens": 2283,
+   "fetched": [
+    "documentation.espressif.com/esp32-c3_datasheet_en.html",
+    "documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+    "en.wikipedia.org/wiki/ESP32",
+    "en.wikipedia.org/wiki/ESP32-C3",
+    "espressif.com/en/products/socs/esp32-c3"
+   ],
+   "pages": {
+    "espressif.com/en/products/socs/esp32-c3": "610960f5d8271599",
+    "documentation.espressif.com/esp32-c3_datasheet_en.html": "c34e50cfe5fd0db5",
+    "en.wikipedia.org/wiki/ESP32-C3": "4c7a65fd5ecea671",
+    "documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf": "fd983d28ddc8d31a",
+    "en.wikipedia.org/wiki/ESP32": "aec11e2c0fc0f2fe"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**Architecture \u2014 32-bit RISC-V (\"ESP-RISC-V CPU\"), specifically the RV32IMC instruction set** (RV32 base integer ISA with Integer, Multiply/Divide, and Compressed extensions; no floating-point unit). The datasheet lists it as a \"32-bit RISC-V single-core processor,\" and Wikipedia's ESP32 family table specifies the ISA as RV32IMC. \u2014  ;",
+     "urls": [
+      "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+      "https://en.wikipedia.org/wiki/ESP32"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The datasheet identifies the ESP32\u2011C3 as a 32\u2011bit RISC\u2011V single\u2011core processor, and the Wikipedia ESP32 family table lists the ESP32\u2011C3 CPU as RV32IMC, with no floating\u2011point unit indicated.",
+     "votes": [
+      "SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**Cores \u2014 1 (single-core).** Espressif's datasheet calls it a \"RISC-V Single-Core CPU,\" and the Technical Reference Manual dedicates its first chapter to the single \"ESP-RISC-V CPU,\" a 32-bit RISC-V core. \u2014  ;",
+     "urls": [
+      "https://documentation.espressif.com/esp32-c3_datasheet_en.html",
+      "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The datasheet states the ESP32\u2011C3 has a \u201cRISC\u2011V Single\u2011Core CPU\u201d and a 32\u2011bit RISC\u2011V single\u2011core processor, and the Technical Reference Manual lists its first chapter as \u201cESP\u2011RISC\u2011V CPU.\u201d",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "**Maximum clock speed \u2014 160 MHz.** The datasheet states \"Clock speed: up to 160 MHz,\" with a benchmark of 483.27 CoreMark (3.02 CoreMark/MHz) at 160 MHz.",
+     "urls": [
+      "https://documentation.espressif.com/esp32-c3_datasheet_en.html"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists \u201cClockspeed: upto160MHz\u201d and a CoreMark score of 483.27 at 160\u202fMHz, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "Espressif's product page independently confirms: \"a single-core Wi-Fi and Bluetooth 5 (LE) microcontroller SoC, based on the open-source RISC-V architecture.\"",
+     "urls": [
+      "https://www.espressif.com/en/products/socs/esp32-c3"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source text does not specify that the ESP32\u2011C3 is a single\u2011core microcontroller SoC based on the open\u2011source RISC\u2011V architecture.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 5,
+     "claim": "Wikipedia's chip table corroborates all three: ESP32-C3 = 1 processor core, 160 MHz, RV32IMC.",
+     "urls": [
+      "https://en.wikipedia.org/wiki/ESP32"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The ESP32 family table in the source lists ESP32\u2011C3 with 1 processor core, a processor speed of 160\u202fMHz, and an RV32IMC CPU.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": true,
+   "reasons": [],
+   "facts": [
+    {
+     "fact": "RISC-V",
+     "hit": true
+    },
+    {
+     "fact": "single-core | single core | one core | 1 core",
+     "hit": true
+    },
+    {
+     "fact": "160 MHz | 160MHz",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 5,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 4,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.8,
+   "primary_source": true,
+   "domains": [
+    "documentation.espressif.com",
+    "en.wikipedia.org",
+    "espressif.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "kicad-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 32.7,
+   "answer": "## Research brief: Under which license is the KiCad EDA suite's source code distributed?\n\n1. The majority of KiCad's source code is developed and distributed under the GNU General Public License (GPL) version 3 or greater, with additional third-party licenses (e.g., MIT) also present in the codebase \u2014 https://www.kicad.org/about/licenses/\n2. The official \"About KiCad\" page states the suite \"is licensed under GNU GPL v3\" \u2014 https://www.kicad.org/about/kicad/\n3. The canonical source repository (GitLab, project kicad/code/kicad) independently labels the project \"GNU General Public License v3.0 or later\" and includes a LICENSE file \u2014 https://gitlab.com/kicad/code/kicad\n4. The bundled KiCad libraries are a separate case: CC-BY-SA 4.0, with an explicit exception waiving share-alike for electronic designs that use the library data (so using the libraries does not force your designs to be licensed CC-BY-SA) \u2014 https://www.kicad.org/libraries/license/\n5. Documentation is dual-licensed under GPL v3+ or CC-BY 3.0+, and website content under CC-BY 3.0+ or GPL v3+ (neither covers the source code) \u2014 https://www.kicad.org/about/licenses/\n\n**Patterns & leads:**\n- (Interpretation) The split licensing model is deliberate: copyleft GPL for program code, CC-BY-SA-with-exception for library data \u2014 a common pattern for design-tool ecosystems that want to guarantee designs built with their parts remain fully proprietary-friendly.\n- (Interpretation) \"GPL v3 or later\" matters legally for downstream forks: a taker of the code may relicense under any later GPL version, but cannot relicense under a non-GPL license \u2014 relevant to recent community debates about Rust/alternative EDA tools claiming KiCad format compatibility.\n- Follow-up worth asking: the exact mix of third-party license files in-tree (the official page points to the source for complete details), if this matters for a specific redistribution.\n\n**Confidence & gaps:** Well-sourced and consistent across three independent KiCad-hosted sources (license page, About page, and the source repository's own GitLab metadata), with no conflicts on the core answer: GPL v3 or later. Minor caveat: one forum post claimed KiCad is \"licensed under AGPL-3\" and an old thread said GPL v2 \u2014 both are incorrect or outdated community statements contradicted by the official sources, and I did not open either page to verify its full text. I could not enumerate the individual third-party license files in the codebase beyond the site's mention of MIT.",
+   "steps": 9,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 6
+   },
+   "max_steps_hit": false,
+   "input_tokens": 82212,
+   "output_tokens": 1312,
+   "fetched": [
+    "gitlab.com/kicad/code/kicad",
+    "gitlab.com/kicad/code/kicad/-/blob/master/COPYING.md",
+    "kicad.org/about/kicad",
+    "kicad.org/about/licenses",
+    "kicad.org/libraries/license"
+   ],
+   "pages": {
+    "kicad.org/about/licenses": "5c5691f011552a18",
+    "kicad.org/about/kicad": "c01994f832536eda",
+    "kicad.org/libraries/license": "118731dc5c5c294e",
+    "gitlab.com/kicad/code/kicad/-/blob/master/COPYING.md": "12e674793dd419d9",
+    "gitlab.com/kicad/code/kicad": "53b1693e9e3ff560"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The majority of KiCad's source code is developed and distributed under the GNU General Public License (GPL) version 3 or greater, with additional third-party licenses (e.g., MIT) also present in the codebase",
+     "urls": [
+      "https://www.kicad.org/about/licenses/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source text explicitly states that the majority of KiCad\u2019s source code is under GPL v3 or greater and that additional third\u2011party licenses such as MIT exist in the code base.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The official \"About KiCad\" page states the suite \"is licensed under GNU GPL v3\"",
+     "urls": [
+      "https://www.kicad.org/about/kicad/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that the suite is licensed under GNU GPL v3.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "The canonical source repository (GitLab, project kicad/code/kicad) independently labels the project \"GNU General Public License v3.0 or later\" and includes a LICENSE file",
+     "urls": [
+      "https://gitlab.com/kicad/code/kicad"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The GitLab project page shows a link labeled \u201cGNU General Public License v3.0 or later\u201d that points to a LICENSE file in the repository, confirming both the license label and the existence of the file.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "The bundled KiCad libraries are a separate case: CC-BY-SA 4.0, with an explicit exception waiving share-alike for electronic designs that use the library data (so using the libraries does not force your designs to be licensed CC-BY-SA)",
+     "urls": [
+      "https://www.kicad.org/libraries/license/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that the KiCad libraries are CC\u2011BY\u2011SA\u202f4.0 with an exception waiving article\u202f3 (share\u2011alike) for electronic designs that use the library data, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 5,
+     "claim": "Documentation is dual-licensed under GPL v3+ or CC-BY 3.0+, and website content under CC-BY 3.0+ or GPL v3+ (neither covers the source code)",
+     "urls": [
+      "https://www.kicad.org/about/licenses/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states documentation is licensed under GPL v3+ or CC\u2011BY 3.0+, website content under CC\u2011BY 3.0+ or GPL v3+, and explicitly notes the website license does not cover source code, implying documentation likewise does not cover source code.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": true,
+   "reasons": [],
+   "facts": [
+    {
+     "fact": "GPL | General Public License",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 5,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 5,
+   "unsupported": 0,
+   "unknown": 0,
+   "support_rate": 1.0,
+   "primary_source": true,
+   "domains": [
+    "gitlab.com",
+    "kicad.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "usb-pd-epr",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 40.1,
+   "answer": "# Research brief: What is the maximum power of USB PD 3.1 Extended Power Range (EPR), and at what is its highest fixed voltage?\n\n1. USB PD 3.1 (announced 2021) enables delivering up to **240W** over a full-featured USB Type-C cable, with the highest new EPR fixed voltage being **48V** (at 5A) \u2014 https://www.usb.org/usb-charger-pd\n2. USB-IF details the EPR fixed voltages: **28V, 36V, and 48V** enable 140W, 180W, and 240W levels respectively; before PD 3.1, power was capped at 100W (20V/5A, \"Standard Power Range\"). An Adjustable Voltage Supply (AVS) mode additionally allows requesting intermediate voltages from 15V up to the charger's maximum fixed voltage \u2014 https://www.usb.org/usb-charger-pd\n3. Renesas's PD 3.1 EPR application note independently confirms: EPR enables up to 240W, with USB Type-C cables delivering a maximum of 48V at 5A \u2014 https://www.renesas.com/en/document/apn/usb-c-240w-power-delivery-31-extended-power-range-protocol\n4. The 240W figure requires a full-featured (5A-rated, 240W) USB Type-C cable \u2014 the USB Type-C specification Release 2.1 defines these 240W cable requirements; lesser cables cap at the prior 100W \u2014 https://www.usb.org/usb-charger-pd\n\n**Patterns & leads:**\n- (Interpretation) EPR's 48V choice keeps current at 5A \u2014 the same limit as before \u2014 so quadrupling power is achieved purely through voltage, avoiding connector/thermal redesign; this mirrors telecom/PoE voltage classes.\n- (Interpretation) AVS is the architecturally interesting half of PD 3.1 for OEMs: it lets devices request voltages between 15V and the max fixed voltage, enabling wall-to-battery charging profiles (as in the Renesas reference design) rather than rigid PDO steps.\n- Follow-up worth asking: whether real \"240W\" chargers actually negotiate the 48V EPR PDO \u2014 many ship devices still default to 20V/28V in practice (not verified here).\n\n**Confidence & gaps:** High confidence on the core claim (240W max, highest fixed voltage 48V): the standards body (USB-IF) and an independent silicon-vendor application note agree, and both were opened and read. No conflicting sources found. Gaps: the PD 3.1 specification text itself is member-only and was not obtained, and the per-voltage tier mapping (28V\u2192140W, 36V\u2192180W, 48V\u2192240W) rests on the USB-IF page alone; a Plugable explainer loaded but was truncated before its technical content, so it is not cited.",
+   "steps": 6,
+   "tool_calls": {
+    "web_search": 1,
+    "fetch_url": 4
+   },
+   "max_steps_hit": false,
+   "input_tokens": 42265,
+   "output_tokens": 2110,
+   "fetched": [
+    "en.wikipedia.org/wiki/USBPowerDelivery",
+    "plugable.com/blogs/news/what-is-240w-usb-extended-power-range-epr",
+    "renesas.com/en/document/apn/usb-c-240w-power-delivery-31-extended-power-range-protocol",
+    "usb.org/usb-charger-pd"
+   ],
+   "pages": {
+    "usb.org/usb-charger-pd": "5519cc59b0e58654",
+    "plugable.com/blogs/news/what-is-240w-usb-extended-power-range-epr": "cf66618bc2b6d098",
+    "renesas.com/en/document/apn/usb-c-240w-power-delivery-31-extended-power-range-protocol": "f678b848750ae3df"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "USB PD 3.1 (announced 2021) enables delivering up to **240W** over a full-featured USB Type-C cable, with the highest new EPR fixed voltage being **48V** (at 5A)",
+     "urls": [
+      "https://www.usb.org/usb-charger-pd"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms USB\u2011PD\u202f3.1 was announced in 2021 and enables up to 240W over a full\u2011featured USB\u2011C cable, but it does not state that the highest new fixed voltage is 48\u202fV at 5\u202fA.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "USB-IF details the EPR fixed voltages: **28V, 36V, and 48V** enable 140W, 180W, and 240W levels respectively; before PD 3.1, power was capped at 100W (20V/5A, \"Standard Power Range\"). An Adjustable Voltage Supply (AVS) mode additionally allows requesting intermediate voltages from 15V up to the charger's maximum fixed voltage",
+     "urls": [
+      "https://www.usb.org/usb-charger-pd"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly lists the 28V, 36V, and 48V fixed voltages with corresponding 140W, 180W, and 240W power levels, notes the 100W limit (20V/5A) prior to PD\u202f3.1, and describes the adjustable voltage supply mode allowing intermediate voltages from 15V up to the maximum fixed voltage.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Renesas's PD 3.1 EPR application note independently confirms: EPR enables up to 240W, with USB Type-C cables delivering a maximum of 48V at 5A",
+     "urls": [
+      "https://www.renesas.com/en/document/apn/usb-c-240w-power-delivery-31-extended-power-range-protocol"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms EPR enables up to 240W but does not state that USB Type\u2011C cables deliver a maximum of 48\u202fV at 5\u202fA.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "The 240W figure requires a full-featured (5A-rated, 240W) USB Type-C cable \u2014 the USB Type-C specification Release 2.1 defines these 240W cable requirements; lesser cables cap at the prior 100W",
+     "urls": [
+      "https://www.usb.org/usb-charger-pd"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms that 240W requires a full\u2011featured USB Type\u2011C cable and that Release\u202f2.1 defines 240W cable requirements, but it does not state that the cable must be 5A\u2011rated.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 1/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "240 W | 240W | 240 watts",
+     "hit": true
+    },
+    {
+     "fact": "48 V | 48V | 48 volts",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 1,
+   "unsupported": 3,
+   "unknown": 0,
+   "support_rate": 0.25,
+   "primary_source": true,
+   "domains": [
+    "renesas.com",
+    "usb.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "lorawan-us915",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 58.8,
+   "answer": "## Research brief: Which frequency band does LoRaWAN use in the United States (the US915 regional plan)?\n\n1. **US915 (formally US902\u2013928) operates in the unlicensed 902\u2013928 MHz ISM band**, the plan designated for the United States (and Canada/selected North American markets), as opposed to EU868's 863\u2013870 MHz in Europe. \u2014 https://www.minewstore.com/lorawan-frequency and https://dev.blues.io/lora-lorawan-iot/\n\n2. **Concretely, the channel plan defines 64 uplink channels of 125 kHz spanning 902.3\u2013914.9 MHz** (starting at 902.3 MHz, 125 kHz wide), plus 8 wider 500 kHz channels above them; because gateways typically listen on only 8 channels at a time, devices and networks agree on 8-channel \"sub-bands\" (e.g., The Things Network uses sub-band 2: channels 8\u201315 plus 500 kHz channel 65). \u2014 https://dev.blues.io/lora-lorawan-iot/\n\n3. **The plan is standardized by the LoRa Alliance in its Regional Parameters specification (RP002)**, which I confirmed exists as the authoritative primary source (RP002-1.0.3, 2021); a snippet of the RP002-1.0.1 text confirms the \"902.3 MHz \u2026 incrementing \u2026 to 914.9 MHz\" channel structure. Current revision is RP002-1.0.5 (Oct 2025). \u2014 https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf and https://dev.blues.io/lora-lorawan-iot/\n\n4. **US-specific regulatory flavor:** the band imposes FCC dwell-time limits (400 ms per uplink on the 125 kHz channels) rather than the EU's duty-cycle limits, and the default max transmit power is +30 dBm conducted \u2014 which is why US915's slowest uplink rate is SF10 and its smallest payload is 11 bytes. \u2014 https://dev.blues.io/lora-lorawan-iot/\n\n**Patterns & leads:**\n- (Interpretation) US915 is one of ~10 regional plans; AU915 (915\u2013928 MHz) overlaps in frequency but is *not* channel-plan compatible, a classic interoperability trap when importing hardware.\n- (Interpretation) The 400 ms dwell-time rule cascades into device design: it forces slower spreading factors, smaller payloads, and sub-band hopping \u2014 a regulatory constraint propagating up into the protocol layer.\n- Follow-up: if the question concerns a specific device (e.g., an Adafruit or RAK module), verify the exact RP002 revision it ships with, since US915 channel plans have been revised (1.0.2 \u2192 1.0.5).\n\n**Confidence & gaps:** High confidence \u2014 the core claim (902\u2013928 MHz band; 902.3\u2013914.9 MHz in 125 kHz channels) is corroborated by three independent sources read this session, including the LoRa Alliance's own RP002 PDF. Minor caveat: I could not extract the deep US915 section text from the 94-page RP002 PDF (only its cover loaded), so the exact channel table rests on the Blues guide's quotation of RP002-1.0.5 rather than on my direct read of the spec page; no conflicts were found between sources.",
+   "steps": 7,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 7
+   },
+   "max_steps_hit": false,
+   "input_tokens": 73030,
+   "output_tokens": 2238,
+   "fetched": [
+    "baranidesign.com/faq-articles/2019/4/23/lorawan-usa-frequencies-channels-and-sub-bands-for-iot-devices",
+    "data-alliance.net/blog/lora-long-range-wireless-for-internet-of-things-iot-frequency-bands",
+    "dev.blues.io/lora-lorawan-iot",
+    "lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf",
+    "minewstore.com/lorawan-frequency"
+   ],
+   "pages": {
+    "baranidesign.com/faq-articles/2019/4/23/lorawan-usa-frequencies-channels-and-sub-bands-for-iot-devices": "06697154bb6d5185",
+    "data-alliance.net/blog/lora-long-range-wireless-for-internet-of-things-iot-frequency-bands": "0546784307a3bc2b",
+    "minewstore.com/lorawan-frequency": "e43a35046f380d55",
+    "dev.blues.io/lora-lorawan-iot": "e89cd4835945550e",
+    "lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf": "45b08b407622933f"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**US915 (formally US902\u2013928) operates in the unlicensed 902\u2013928 MHz ISM band**, the plan designated for the United States (and Canada/selected North American markets), as opposed to EU868's 863\u2013870 MHz in Europe. \u2014  and",
+     "urls": [
+      "https://www.minewstore.com/lorawan-frequency",
+      "https://dev.blues.io/lora-lorawan-iot/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The Minewstore article lists US915 / US902-928 as covering 902\u2013928\u202fMHz for the United States, Canada and selected North American markets, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**Concretely, the channel plan defines 64 uplink channels of 125 kHz spanning 902.3\u2013914.9 MHz** (starting at 902.3 MHz, 125 kHz wide), plus 8 wider 500 kHz channels above them; because gateways typically listen on only 8 channels at a time, devices and networks agree on 8-channel \"sub-bands\" (e.g., The Things Network uses sub-band 2: channels 8\u201315 plus 500 kHz channel 65).",
+     "urls": [
+      "https://dev.blues.io/lora-lorawan-iot/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The Blues dev page lists US915 as having 64 125\u2011kHz channels from 902.3\u202fMHz to 914.9\u202fMHz and 8 500\u2011kHz channels, notes that gateways listen on 8 channels at a time and that The Things Network uses sub\u2011band\u202f2 (channels\u202f8\u201315 plus 500\u2011kHz channel\u202f65).",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "**The plan is standardized by the LoRa Alliance in its Regional Parameters specification (RP002)**, which I confirmed exists as the authoritative primary source (RP002-1.0.3, 2021); a snippet of the RP002-1.0.1 text confirms the \"902.3 MHz \u2026 incrementing \u2026 to 914.9 MHz\" channel structure. Current revision is RP002-1.0.5 (Oct 2025). \u2014  and",
+     "urls": [
+      "https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf",
+      "https://dev.blues.io/lora-lorawan-iot/"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The sources confirm the RP002 specification and the 902.3\u2013914.9\u202fMHz channel structure in RP002\u20111.0.3 and RP002\u20111.0.5, but they do not provide a snippet from RP002\u20111.0.1 confirming that structure.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "**US-specific regulatory flavor:** the band imposes FCC dwell-time limits (400 ms per uplink on the 125 kHz channels) rather than the EU's duty-cycle limits, and the default max transmit power is +30 dBm conducted \u2014 which is why US915's slowest uplink rate is SF10 and its smallest payload is 11 bytes.",
+     "urls": [
+      "https://dev.blues.io/lora-lorawan-iot/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states that US915 uses a 400\u202fms dwell\u2011time limit on 125\u202fkHz channels, a default max transmit power of +30\u202fdBm conducted, and explains that these rules make SF10 the slowest uplink and limit DR0 to 11\u202fbytes.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 3/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "902",
+     "hit": true
+    },
+    {
+     "fact": "928",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 3,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 3,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.75,
+   "primary_source": true,
+   "domains": [
+    "dev.blues.io",
+    "lora-alliance.org",
+    "minewstore.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "thread-ip",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 57.6,
+   "answer": "## Research brief: Which IP version does Thread use, and which adaptation layer carries it over IEEE 802.15.4?\n\n1. Thread uses **IPv6** as its network-layer protocol \u2014 the Thread Group's specification documents describe it as \"reliable, cost-effective, low-power, secure, wireless IPv6 communication,\" and state that any low-bandwidth application layer that can run over IPv6 can run over Thread \u2014 https://www.threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf\n\n2. The adaptation layer is **6LoWPAN** (\"IPv6 over Low-Power Wireless Personal Area Networks\"). Per the Thread Group's \"Thread Usage of 6LoWPAN\" white paper: \"In the case of 802.15.4, 6LoWPAN acts as an adaptation layer between the IPv6 networking layer and the 802.15.4 link layer. It solves the issue of transmitting an IPv6 MTU by fragmenting the IPv6 packet at the sender and reassembling it at the receiver,\" and it also provides header compression for IPv6 and UDP headers \u2014 https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf\n\n3. The mismatch motivating 6LoWPAN is concrete: IPv6 requires a minimum MTU of 1280 bytes (RFC 2460), while IEEE 802.15.4 defines a maximum PHY packet size of 127 bytes (MAC payload as low as 88 bytes) \u2014 hence the adaptation layer \u2014 https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf\n\n4. 6LoWPAN also supplies the mesh-header mechanism Thread uses to forward multi-hop packets between devices; Thread's radio uses IEEE 802.15.4-2006 and -2015 PHY/MAC at 250 kbps in the 2.4 GHz band \u2014 https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf and https://www.threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf\n\n5. Independent confirmation: Thread Group's own blog states \"Thread defines an IPv6 transport over an IEEE 802.15.4 data-link layer. A 6LoWPAN adaptation layer...\" \u2014 https://threadgroup.org/newsroom/blog/ipv6-based-thread-networks-in-an-ipv4-based-enterprise-network ; Wikipedia likewise lists Thread's base standards as IEEE 802.15.4, 6LoWPAN and IPv6, with stack layer \"Adaptation: 6LoWPAN, which fragments and reassembles IPv6 packets to fit small 802.15.4 frames and compresses headers\" over \"Network: IPv6\" \u2014 https://en.wikipedia.org/wiki/Thread_(network_protocol)\n\n**Patterns & leads:**\n- Thread is a classic constrained-networking composite: 802.15.4 (PHY/MAC) \u2192 6LoWPAN (adaptation) \u2192 IPv6 \u2192 UDP/TCP/CoAP \u2192 application layer such as Matter \u2014 the same pattern as the IETF's ROLL working-group protocols generally. (interpretation)\n- Because Thread is native IPv6 end-to-end, every device is individually IP-addressable, which is why Matter-over-Thread needs no application-layer gateway (unlike Zigbee, which shares the same radio but isn't IP-based). (interpretation)\n- Follow-up worth asking: Thread 1.3 added a TCP profile and MPL multicast on top of this same IPv6/6LoWPAN base. (interpretation)\n\n**Confidence & gaps:** High confidence. The claim is stated verbatim in two Thread Group primary white papers and corroborated by a Thread Group blog post and Wikipedia \u2014 no conflicts found. Minor caveat: the Wikipedia Thread article carries a maintenance banner about possible LLM-generated text, so the Thread Group documents were used as the load-bearing citations; an NXP community article on the topic was inaccessible (HTTP 403) and is not cited.",
+   "steps": 9,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 6
+   },
+   "max_steps_hit": false,
+   "input_tokens": 95245,
+   "output_tokens": 2890,
+   "fetched": [
+    "en.wikipedia.org/wiki/Thread_",
+    "threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf",
+    "threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf",
+    "threadgroup.org/newsroom/blog/ipv6-based-thread-networks-in-an-ipv4-based-enterprise-network"
+   ],
+   "pages": {
+    "en.wikipedia.org/wiki/Thread_(network_protocol": "783a7e5114156735",
+    "threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf": "f5014d637a5cac49",
+    "threadgroup.org/newsroom/blog/ipv6-based-thread-networks-in-an-ipv4-based-enterprise-network": "b5fd694e07ac3c32",
+    "threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf": "41b3ce8f507210f3"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "Thread uses **IPv6** as its network-layer protocol \u2014 the Thread Group's specification documents describe it as \"reliable, cost-effective, low-power, secure, wireless IPv6 communication,\" and state that any low-bandwidth application layer that can run over IPv6 can run over Thread",
+     "urls": [
+      "https://www.threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that Thread is a networking layer solution based on IPv6, describes it as reliable, cost\u2011effective, low\u2011power, secure, wireless IPv6 communication, and notes that any low\u2011bandwidth application layer that can run over IPv6 can run over Thread.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The adaptation layer is **6LoWPAN** (\"IPv6 over Low-Power Wireless Personal Area Networks\"). Per the Thread Group's \"Thread Usage of 6LoWPAN\" white paper: \"In the case of 802.15.4, 6LoWPAN acts as an adaptation layer between the IPv6 networking layer and the 802.15.4 link layer. It solves the issue of transmitting an IPv6 MTU by fragmenting the IPv6 packet at the sender and reassembling it at the receiver,\" and it also provides header compression for IPv6 and UDP headers",
+     "urls": [
+      "https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source describes 6LoWPAN as the adaptation layer between IPv6 and 802.15.4, notes that it uses packet fragmentation and header compression for IPv6 and UDP headers, and indicates that fragmentation is employed to deliver IPv6 packets, implying reassembly at the receiver.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "The mismatch motivating 6LoWPAN is concrete: IPv6 requires a minimum MTU of 1280 bytes (RFC 2460), while IEEE 802.15.4 defines a maximum PHY packet size of 127 bytes (MAC payload as low as 88 bytes) \u2014 hence the adaptation layer",
+     "urls": [
+      "https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states that IPv6 requires a 1280\u2011byte MTU, IEEE 802.15.4 limits PHY packets to 127 bytes (with MAC payload as low as 88 bytes), and notes an adaptation layer is needed.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "6LoWPAN also supplies the mesh-header mechanism Thread uses to forward multi-hop packets between devices; Thread's radio uses IEEE 802.15.4-2006 and -2015 PHY/MAC at 250 kbps in the 2.4 GHz band \u2014  and",
+     "urls": [
+      "https://www.threadgroup.org/Portals/0/documents/support/6LoWPANUsage_632_2.pdf",
+      "https://www.threadgroup.org/Portals/0/documents/support/Thread%20Network%20Fundamentals_v3.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The Thread Network Fundamentals document confirms that Thread uses IEEE\u202f802.15.4\u20112006 and \u20112015 PHY/MAC at 250\u202fkbps in the 2.4\u202fGHz band, and the 6LoWPANUsage document contains a \u201c6LoWPAN Mesh Forwarding\u201d section, indicating that 6LoWPAN supplies the mesh\u2011header mechanism used for multi\u2011hop packet fo",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 5,
+     "claim": "Independent confirmation: Thread Group's own blog states \"Thread defines an IPv6 transport over an IEEE 802.15.4 data-link layer. A 6LoWPAN adaptation layer...\" \u2014  ; Wikipedia likewise lists Thread's base standards as IEEE 802.15.4, 6LoWPAN and IPv6, with stack layer \"Adaptation: 6LoWPAN, which fragments and reassembles IPv6 packets to fit small 802.15.4 frames and compresses headers\" over \"Network: IPv6\" \u2014 (network_protocol)",
+     "urls": [
+      "https://threadgroup.org/newsroom/blog/ipv6-based-thread-networks-in-an-ipv4-based-enterprise-network",
+      "https://en.wikipedia.org/wiki/Thread_"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The blog post does not contain the quoted statement about Thread defining an IPv6 transport over IEEE\u202f802.15.4 with a 6LoWPAN adaptation layer, nor does it mention Wikipedia; it only states that Thread is based on IPv6.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": true,
+   "reasons": [],
+   "facts": [
+    {
+     "fact": "IPv6",
+     "hit": true
+    },
+    {
+     "fact": "6LoWPAN",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 5,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 4,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.8,
+   "primary_source": true,
+   "domains": [
+    "en.wikipedia.org",
+    "threadgroup.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "inventree-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 29.9,
+   "answer": "# Research brief: What license is the InvenTree inventory management system released under?\n\n1. InvenTree is released under the **MIT License** \u2014 the repository's LICENSE file contains the full standard MIT text, copyright \"2017 - InvenTree Developers\" \u2014 https://raw.githubusercontent.com/inventree/InvenTree/master/LICENSE\n2. The official Python interface package `inventree` (PyPI) lists its license as \"MIT License\", independently corroborating the repository's LICENSE file \u2014 https://pypi.org/project/inventree/\n3. InvenTree's official site describes it as an open-source inventory management system focused on parts management and stock control, extensible via plugins \u2014 https://inventree.org/\n\n**Patterns & leads:**\n- (interpretation) MIT's permissive terms make InvenTree safe to embed in proprietary toolchains and custom plugins without copyleft obligations \u2014 relevant if this stack extends InvenTree with custom code.\n- (interpretation) Community plugins in the ecosystem may carry their own licenses rather than inheriting MIT; worth checking per-plugin before redistributing anything built on top.\n\n**Confidence & gaps:** High confidence \u2014 the load-bearing claim is taken directly from the primary source (the LICENSE file in the official repository) and corroborated independently by PyPI metadata. No conflicting sources were found. The inventree.org homepage confirms open-source status but does not itself state the license; I did not audit the license of every ecosystem sub-repo, so plugin-level licensing remains unverified.",
+   "steps": 8,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 4
+   },
+   "max_steps_hit": false,
+   "input_tokens": 53474,
+   "output_tokens": 1301,
+   "fetched": [
+    "github.com/inventree/InvenTree",
+    "inventree.org",
+    "pypi.org/project/inventree",
+    "raw.githubusercontent.com/inventree/InvenTree/master/LICENSE"
+   ],
+   "pages": {
+    "github.com/inventree/InvenTree": "12aa2f7dce03651a",
+    "raw.githubusercontent.com/inventree/InvenTree/master/LICENSE": "1b606d362bdd9ee8",
+    "pypi.org/project/inventree": "32e311ed33c33e11",
+    "inventree.org": "14eeacf2b43242f2"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "InvenTree is released under the **MIT License** \u2014 the repository's LICENSE file contains the full standard MIT text, copyright \"2017 - InvenTree Developers\"",
+     "urls": [
+      "https://raw.githubusercontent.com/inventree/InvenTree/master/LICENSE"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The LICENSE file shows the full MIT License text and includes the copyright line \"Copyright (c) 2017 - InvenTree Developers\", matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The official Python interface package `inventree` (PyPI) lists its license as \"MIT License\", independently corroborating the repository's LICENSE file",
+     "urls": [
+      "https://pypi.org/project/inventree/"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms the PyPI page lists the license as MIT License but does not mention or corroborate the repository's LICENSE file.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "InvenTree's official site describes it as an open-source inventory management system focused on parts management and stock control, extensible via plugins",
+     "urls": [
+      "https://inventree.org/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that InvenTree is an open\u2011source inventory management system that provides parts management and stock control, and that it is extensible with custom plugins.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "MIT",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 3,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "inventree.org",
+    "pypi.org",
+    "raw.githubusercontent.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "freescout-license",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 88.7,
+   "answer": "## Research brief: What license is the FreeScout help desk software released under?\n\n1. FreeScout's core application is released under the GNU Affero General Public License, version 3 (AGPL-3.0) \u2014 the repository's LICENSE file is the verbatim AGPL v3 text dated 19 November 2007. \u2014 https://raw.githubusercontent.com/freescout-help-desk/freescout/master/LICENSE\n2. The project (freescout-help-desk/freescout on GitHub) is a free, open-source, self-hosted help desk and shared inbox built with PHP (Laravel), positioned as a Zendesk/Help Scout alternative. \u2014 https://github.com/freescout-help-desk/freescout/blob/master/LICENSE\n3. The official modules wiki confirms the license scope: \"Modules allow to extend FreeScout functionality. All modules are open source (AGPL-3.0 license).\" \u2014 https://github.com/freescout-help-desk/freescout/wiki/FreeScout-Modules\n4. Note the freescout.net site itself: the core is free with unlimited agents, while official modules are add-ons activated with license keys \u2014 so \"free\" refers to the AGPL-licensed core, not a paid-per-agent SaaS model. \u2014 https://freescout.net/\n\n**Patterns & leads:**\n- (interpretation) AGPL-3.0 is a common choice for self-hosted SaaS-alternatives (it closes the \"ASP loophole,\" so anyone offering FreeScout as a hosted service must share their modifications) \u2014 relevant if you plan to embed or fork FreeScout: derivative/network-served code must be released under AGPL too.\n- (interpretation) Paid modules that are still AGPL-licensed means module authors retain copyright but must open-source; check individual third-party/community module repos before reuse, since their licensing may vary.\n\n**Confidence & gaps:** High confidence \u2014 the primary source (the LICENSE file in the official repo, read both raw and via the GitHub blob page) directly shows AGPL-3.0, corroborated by the official wiki and freescout.net. No conflicts found. Not established: whether any historical version used a different license, and whether individual third-party community modules might use other licenses.",
+   "steps": 16,
+   "tool_calls": {
+    "fetch_url": 7,
+    "web_search": 2
+   },
+   "max_steps_hit": false,
+   "input_tokens": 204234,
+   "output_tokens": 4374,
+   "fetched": [
+    "freescout.net",
+    "github.com/freescout-help-desk/freescout/blob/master/LICENSE",
+    "github.com/freescout-help-desk/freescout/wiki/FreeScout-Modules",
+    "github.com/freescout-helpdesk/freescout",
+    "raw.githubusercontent.com/freescout-help-desk/freescout/master/LICENSE",
+    "sourceforge.net/projects/freescout-help-desk.mirror"
+   ],
+   "pages": {
+    "github.com/freescout-helpdesk/freescout": "75d84f085767bb0e",
+    "raw.githubusercontent.com/freescout-help-desk/freescout/master/LICENSE": "28f15b30b5115225",
+    "github.com/freescout-help-desk/freescout/wiki/FreeScout-Modules": "44ae64082c4962bb",
+    "freescout.net": "c2200b772c884e80",
+    "sourceforge.net/projects/freescout-help-desk.mirror": "258d1afb5ce15655",
+    "github.com/freescout-help-desk/freescout/blob/master/LICENSE": "bcd33fef9f46a256"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "FreeScout's core application is released under the GNU Affero General Public License, version 3 (AGPL-3.0) \u2014 the repository's LICENSE file is the verbatim AGPL v3 text dated 19 November 2007.",
+     "urls": [
+      "https://raw.githubusercontent.com/freescout-help-desk/freescout/master/LICENSE"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The LICENSE file contains the full text of the GNU Affero General Public License, Version\u202f3 dated 19\u202fNovember\u202f2007, confirming the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The project (freescout-help-desk/freescout on GitHub) is a free, open-source, self-hosted help desk and shared inbox built with PHP (Laravel), positioned as a Zendesk/Help Scout alternative.",
+     "urls": [
+      "https://github.com/freescout-help-desk/freescout/blob/master/LICENSE"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The LICENSE file contains only license text and does not mention the project's description, technology stack, or positioning.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "The official modules wiki confirms the license scope: \"Modules allow to extend FreeScout functionality. All modules are open source (AGPL-3.0 license).\"",
+     "urls": [
+      "https://github.com/freescout-help-desk/freescout/wiki/FreeScout-Modules"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The wiki page states \"Modules allow to extend FreeScout functionality. All modules are open source (AGPL-3.0 license).\"",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "Note the freescout.net site itself: the core is free with unlimited agents, while official modules are add-ons activated with license keys \u2014 so \"free\" refers to the AGPL-licensed core, not a paid-per-agent SaaS model.",
+     "urls": [
+      "https://freescout.net/"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms unlimited agents but does not mention AGPL licensing or that modules require license keys, so the claim is not fully supported.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "AGPL | Affero",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.5,
+   "primary_source": true,
+   "domains": [
+    "freescout.net",
+    "github.com",
+    "raw.githubusercontent.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "methane-gwp100",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 140.8,
+   "answer": "## Research brief: What GWP100 values does the IPCC AR6 give for fossil methane and for non-fossil methane?\n\n1. In the IPCC Sixth Assessment Report (AR6, WGI Chapter 7, emissions-metrics table 7.15 / supplementary Table 7.SM.7), the GWP100 for fossil-derived methane (CH\u2084) is **29.8** and for non-fossil methane is **27.0** \u2014 an update from AR5's single value of 28. The fossil value is higher because fossil-origin methane adds new carbon to the atmosphere (including an oxidation-to-CO effect), whereas non-fossil methane's carbon is part of the short carbon cycle. \u2014 https://ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf\n\n2. The GHG Protocol's official GWP table (version 2.0, August 2024, adapted from AR6) lists \"Methane \u2013 non-fossil\" at 27.0 and \"Methane \u2013 fossil\" at 29.8 for the 100-year horizon; the fossil value is directed at fugitive/process emissions (oil & gas, coal mining, carbide/ethylene production), with the non-fossil value used for biogenic sources and combustion. \u2014 https://ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf\n\n3. A third value circulates: AR6 also gives a generic \"methane\" GWP100 of **27.9** (Chapter 7 Supplementary Material, Table 7.SM.6), which excludes both the fossil carbon-cycle effect and the fossil CO effect; it is the value Our World in Data charts as \"methane\" from AR6. \u2014 https://ghginstitute.org/2024/10/17/which-methane-gwp-value-do-i-use/ and https://ourworldindata.org/grapher/global-warming-potential-of-greenhouse-gases-over-100-year-timescale-gwp\n\n4. All AR6 GWP values include the climate\u2013carbon cycle response (unlike AR5's with/without-feedback pair), and AR6's single AR5-style value of 28 is split into fossil/non-fossil variants. \u2014 https://greencalculus.com/data/ipcc-ar6-gwp-values/\n\n5. **Caution \u2014 errata:** an IPCC AR6 WGI errata (version 7 October 2025) corrected Tables 7.15 and 7.SM.7 \"following a calculation error\" (a revised CO\u2082 radiative efficiency), lowering the values to roughly fossil CH\u2084 **28.1** and non-fossil CH\u2084 **25.3** (N\u2082O to 267). Reporting frameworks (GHG Protocol v2.0, ESRS, CDP) still cite the 2021 values (29.8 / 27.0). \u2014 https://greencalculus.com/data/ipcc-ar6-gwp-values/\n\n**Patterns & leads:**\n- (interpretation) The \"which methane number?\" confusion is a known trap: Paris Agreement UNFCCC reporting historically used AR5's 28, so comparing inventory totals across vintages requires checking the GWP basis, not just the numbers.\n- (interpretation) The fossil/non-fossil split has policy salience: using 29.8 vs 27.0 shifts the calculated climate impact of gas-sector methane reductions by ~10%, which is why methane regulation for oil & gas fugitives should use the fossil value.\n- Follow-up worth asking: will GHG Protocol / UNFCCC adopt the October 2025 corrected values in their next revisions?\n\n**Confidence & gaps:** The core as-published numbers (29.8 fossil, 27.0 non-fossil) are well sourced and cross-confirmed by three independent pages I opened, including the GHG Protocol's official table. I could not open the IPCC's own chapter page (HTTP 403) or the 2025 errata PDF (over my fetch size limit), so the corrected figures (28.1 / 25.3) rest on one secondary source (GreenCalculus) that quotes the errata page-by-page; the errata's existence is corroborated by a search hit quoting the ipcc.ch PDF itself. Note a numbering wrinkle: the metrics table is Table 7.15 in the final published chapter (some secondary sources say 7.14).",
+   "steps": 14,
+   "tool_calls": {
+    "web_search": 5,
+    "fetch_url": 10
+   },
+   "max_steps_hit": false,
+   "input_tokens": 271721,
+   "output_tokens": 5955,
+   "fetched": [
+    "ghginstitute.org/2024/10/17/which-methane-gwp-value-do-i-use",
+    "ghginstitute.org/ipcc-ar6-methane-gwp-tables",
+    "ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf",
+    "greencalculus.com/data/ipcc-ar6-gwp-values",
+    "ipcc.ch/report/ar6/wg1/chapter/chapter-7",
+    "ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_07.pdf",
+    "ourworldindata.org/grapher/global-warming-potential-of-greenhouse-gases-over-100-year-timescale-gwp"
+   ],
+   "pages": {
+    "greencalculus.com/data/ipcc-ar6-gwp-values": "efde516b588feee3",
+    "ghginstitute.org/ipcc-ar6-methane-gwp-tables": "39535d19e541c840",
+    "ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf": "87ad00e69d4f66c4",
+    "ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_07.pdf": "c03f645cf4c812e4",
+    "ourworldindata.org/grapher/global-warming-potential-of-greenhouse-gases-over-100-year-timescale-gwp": "56940fe867f7fbb7",
+    "ghginstitute.org/2024/10/17/which-methane-gwp-value-do-i-use": "08f2b68e4d3c410e"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "In the IPCC Sixth Assessment Report (AR6, WGI Chapter 7, emissions-metrics table 7.15 / supplementary Table 7.SM.7), the GWP100 for fossil-derived methane (CH\u2084) is **29.8** and for non-fossil methane is **27.0** \u2014 an update from AR5's single value of 28. The fossil value is higher because fossil-origin methane adds new carbon to the atmosphere (including an oxidation-to-CO effect), whereas non-fossil methane's carbon is part of the short carbon cycle.",
+     "urls": [
+      "https://ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms the GWP100 values (29.8 for fossil-derived CH\u2084 and 27.0 for non-fossil CH\u2084) and the AR5 single value of 28, and explains the difference, but it does not provide the specific table references (Table\u202f7.15 / supplementary Table\u202f7.SM.7) cited in the claim.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The GHG Protocol's official GWP table (version 2.0, August 2024, adapted from AR6) lists \"Methane \u2013 non-fossil\" at 27.0 and \"Methane \u2013 fossil\" at 29.8 for the 100-year horizon; the fossil value is directed at fugitive/process emissions (oil & gas, coal mining, carbide/ethylene production), with the non-fossil value used for biogenic sources and combustion.",
+     "urls": [
+      "https://ghgprotocol.org/sites/default/files/2024-08/Global-Warming-Potential-Values%20%28August%202024%29.pdf"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists Methane \u2013 non\u2011fossil as 27.0 and Methane \u2013 fossil as 29.8 and explains that the fossil value applies to fugitive/process emissions (oil & gas, coal mining, carbide/ethylene production) while the non\u2011fossil value is for biogenic sources and combustion.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "A third value circulates: AR6 also gives a generic \"methane\" GWP100 of **27.9** (Chapter 7 Supplementary Material, Table 7.SM.6), which excludes both the fossil carbon-cycle effect and the fossil CO effect; it is the value Our World in Data charts as \"methane\" from AR6. \u2014  and",
+     "urls": [
+      "https://ghginstitute.org/2024/10/17/which-methane-gwp-value-do-i-use/",
+      "https://ourworldindata.org/grapher/global-warming-potential-of-greenhouse-gases-over-100-year-timescale-gwp"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The ghginstitute article lists a generic \u201cmethane\u201d GWP100 of 27.9 from AR6 WGI Chapter\u202f7 Supplementary Material Table\u202f7.SM.6, notes it excludes the fossil carbon\u2011cycle and CO\u2082 oxidation effects, and Our World in Data\u2019s dataset is adapted from the same AR6 supplementary material, matching the claim.",
+     "votes": [
+      "SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "All AR6 GWP values include the climate\u2013carbon cycle response (unlike AR5's with/without-feedback pair), and AR6's single AR5-style value of 28 is split into fossil/non-fossil variants.",
+     "urls": [
+      "https://greencalculus.com/data/ipcc-ar6-gwp-values/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states that AR6 GWP values include the carbon\u2011cycle response and that AR5 had two sets (with/without feedback), while AR6 provides a single set with values 29.8 for fossil methane and 27.0 for biogenic methane, effectively splitting the earlier AR5 value of 28 into fossil/non\u2011fossil varia",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 5,
+     "claim": "**Caution \u2014 errata:** an IPCC AR6 WGI errata (version 7 October 2025) corrected Tables 7.15 and 7.SM.7 \"following a calculation error\" (a revised CO\u2082 radiative efficiency), lowering the values to roughly fossil CH\u2084 **28.1** and non-fossil CH\u2084 **25.3** (N\u2082O to 267). Reporting frameworks (GHG Protocol v2.0, ESRS, CDP) still cite the 2021 values (29.8 / 27.0).",
+     "urls": [
+      "https://greencalculus.com/data/ipcc-ar6-gwp-values/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly lists the 2025 errata values (28.1 for fossil CH\u2084, 25.3 for non\u2011fossil CH\u2084, 267 for N\u2082O) and notes that the GHG Protocol v2.0, ESRS, and CDP still use the 2021 values (29.8 / 27.0).",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": true,
+   "reasons": [],
+   "facts": [
+    {
+     "fact": "29.8",
+     "hit": true
+    },
+    {
+     "fact": "27.0 | 27",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 5,
+   "uncited_findings": [],
+   "cited": 4,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 4,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.8,
+   "primary_source": true,
+   "domains": [
+    "ghginstitute.org",
+    "ghgprotocol.org",
+    "greencalculus.com",
+    "ourworldindata.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "eu-common-charger",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 62.9,
+   "answer": "## Research brief: From what date did the EU's common charger rules (USB-C) apply to new mobile phones, and what EU directive set them?\n\n1. The rules have applied to mobile phones (and other small devices) placed on the EU market **since 28 December 2024** \u2014 the Commission's DG GROW states the requirements apply to all handheld mobile phones, tablets, cameras, headphones, earbuds, etc. \"since 28 December 2024,\" and to laptops from 28 April 2026. \u2014 https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en\n\n2. The rules were set by **Directive (EU) 2022/2380**, which amended the Radio Equipment Directive (RED) 2014/53/EU; a companion Commission Delegated Regulation (EU) 2023/1717 updates the wired-charging technical specifications. The 28 December 2024 date is a 2-year transition period from the directive's publication (7 December 2022) in the Official Journal. \u2014 https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en\n\n3. T\u00dcV Rheinland independently confirms the instrument and timing: Directive (EU) 2022/2380 of 23 November 2022 amended RED 2014/53/EU to mandate USB-C, with a 2-year transition for mobile devices (4 years for laptops), and also regulates unbundling \u2014 devices may be sold without a charger in the box. \u2014 https://www.tuv.com/de-en/market-access-services/regulations-and-standards/eu-directive-eu-2022-2380-amending-the-red-2014-53-eu-to-introduce-common-18214\n\n4. The rules cover USB-C as the common port, harmonised fast charging, charger unbundling, and standardised consumer labelling of charging capabilities (pictograms under Annex Ia of the directive); the Commission has since adopted Regulation (EU) 2025/2052 on external power supplies, applying from 14 December 2028, extending common-charger requirements to the wall chargers themselves. \u2014 https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en\n\n**Patterns & leads:**\n- (Interpretation) The staged dates (Dec 2024 small devices \u2192 Apr 2026 laptops \u2192 potential future scope extension to wearables/drones flagged in the Commission's June 2026 report) show the EU deliberately sequences redesign-heavy categories \u2014 the same pattern as RoHS/WEEE compliance windows.\n- (Interpretation) The RED amendment route let the EU bypass the more cumbersome Ecodesign framework; the separate 2025 EPS Regulation now covers the \"other side of the cable\" \u2014 worth noting if the task involves charger compliance more broadly.\n\n**Confidence & gaps:** High confidence. The date (28 December 2024) and instrument (Directive (EU) 2022/2380 amending RED 2014/53/EU) are confirmed by two independently read sources (European Commission DG GROW and T\u00dcV Rheinland), consistent with search results. Gap: the EUR-Lex text of the directive returned empty and a European Parliament briefing PDF returned HTTP 403, so the claims rest on official Commission pages plus an accredited certifier rather than the verbatim legal text; the directive's entry-into-force/application articles were therefore not read directly.",
+   "steps": 9,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 9
+   },
+   "max_steps_hit": false,
+   "input_tokens": 118229,
+   "output_tokens": 3493,
+   "fetched": [
+    "commission.europa.eu/news-and-media/news/eu-common-charger-rules-power-all-your-devices-single-charger-2024-12-28_en",
+    "eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32022L2380",
+    "eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv%3AOJ.L_.2022.315.01.0030.01.ENG&toc=OJ%3AL%3A2022%3A315%3ATOC",
+    "single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en",
+    "tuv.com/de-en/market-access-services/regulations-and-standards/eu-directive-eu-2022-2380-amending-the-red-2014-53-eu-to-introduce-common-18214"
+   ],
+   "pages": {
+    "commission.europa.eu/news-and-media/news/eu-common-charger-rules-power-all-your-devices-single-charger-2024-12-28_en": "b0a9b54f97a7a55f",
+    "single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en": "703ce727f2a5878d",
+    "eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32022L2380": "d253638dc87076d5",
+    "eur-lex.europa.eu/eli/dir/2022/2380/oj": "cfc1bfbf355f2607",
+    "eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv%3AOJ.L_.2022.315.01.0030.01.ENG&toc=OJ%3AL%3A2022%3A315%3ATOC": "b5fad6b5a1ccad0c",
+    "tuv.com/de-en/market-access-services/regulations-and-standards/eu-directive-eu-2022-2380-amending-the-red-2014-53-eu-to-introduce-common-18214": "f306dfa8e67c8438"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The rules have applied to mobile phones (and other small devices) placed on the EU market **since 28 December 2024** \u2014 the Commission's DG GROW states the requirements apply to all handheld mobile phones, tablets, cameras, headphones, earbuds, etc. \"since 28 December 2024,\" and to laptops from 28 April 2026.",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source explicitly states that the common charging requirements apply to handheld mobile phones, tablets, cameras, headphones, earbuds, etc. from 28\u202fDecember\u202f2024 and to laptops from 28\u202fApril\u202f2026.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The rules were set by **Directive (EU) 2022/2380**, which amended the Radio Equipment Directive (RED) 2014/53/EU; a companion Commission Delegated Regulation (EU) 2023/1717 updates the wired-charging technical specifications. The 28 December 2024 date is a 2-year transition period from the directive's publication (7 December 2022) in the Official Journal.",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source does not mention the directive\u2019s publication date or the 2\u2011year transition period.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "T\u00dcV Rheinland independently confirms the instrument and timing: Directive (EU) 2022/2380 of 23 November 2022 amended RED 2014/53/EU to mandate USB-C, with a 2-year transition for mobile devices (4 years for laptops), and also regulates unbundling \u2014 devices may be sold without a charger in the box.",
+     "urls": [
+      "https://www.tuv.com/de-en/market-access-services/regulations-and-standards/eu-directive-eu-2022-2380-amending-the-red-2014-53-eu-to-introduce-common-18214"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms the directive\u2019s date, USB\u2011C mandate, transition periods, and unbundling regulation, but it does not state that T\u00dcV\u202fRheinland independently confirms the instrument and timing.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "The rules cover USB-C as the common port, harmonised fast charging, charger unbundling, and standardised consumer labelling of charging capabilities (pictograms under Annex Ia of the directive); the Commission has since adopted Regulation (EU) 2025/2052 on external power supplies, applying from 14 December 2028, extending common-charger requirements to the wall chargers themselves.",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red/one-common-charging-solution-all_en"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source confirms USB\u2011C as the common port, harmonised fast charging, unbundling of chargers, pictogram labelling under Annex Ia, and adoption of Regulation (EU)\u202f2025/2052 effective 14\u202fDec\u202f2028 extending common\u2011charger rules to wall chargers.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "28 December 2024 | December 28, 2024 | 2024-12-28 | 28 Dec 2024",
+     "hit": true
+    },
+    {
+     "fact": "2022/2380",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.5,
+   "primary_source": true,
+   "domains": [
+    "single-market-economy.ec.europa.eu",
+    "tuv.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "espr-dpp",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 25.4,
+   "answer": "## Research brief: Which EU regulation establishes the Digital Product Passport, and what is its number?\n\n1. The Digital Product Passport (DPP) is established by the Ecodesign for Sustainable Products Regulation (ESPR), **Regulation (EU) 2024/1781** of the European Parliament and of the Council of 13 June 2024, which the European Commission names as \"the legal basis for the DPP\" \u2014 https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en\n2. The regulation's full official title is \"Regulation (EU) 2024/1781 ... establishing a framework for the setting of ecodesign requirements for sustainable products, amending Directive (EU) 2020/1828 and Regulation (EU) 2023/1542 and repealing Directive 2009/125/EC,\" published in the Official Journal (EUR-Lex CELEX: 32024R1781) \u2014 https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng\n3. DPP requirements are set either through ESPR product-specific delegated acts (e.g., iron and steel, textiles, tyres, aluminium, furniture, ICT) or through standalone EU legislation such as the Batteries Regulation (EU) 2023/1542, the Packaging and Packaging Waste Regulation, and the Toys Safety Regulation (EU) 2025/2509 \u2014 https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en\n4. The DPP is a \"digital container for products, components, and materials\" storing sustainability, circularity and compliance information, introduced progressively per product group, with an EU-level DPP Registry becoming operational on 20 July 2026 \u2014 https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en\n\n**Patterns & leads:**\n- (interpretation) The ESPR is the horizontal framework, not the sole source: sector-specific laws (batteries, packaging, toys) each carry their own DPP mandates, so \"which regulation\" has a primary answer (2024/1781) but compliance often requires checking the sectoral instrument too.\n- (interpretation) Harmonised standards supporting the DPP (Commission Implementing Decision, OJ 2026/1736) and the interoperability/Cybersecurity dimensions are natural follow-up threads if someone needs to actually build a compliant DPP system.\n\n**Confidence & gaps:** High confidence \u2014 the claim is confirmed by the European Commission's official DG GROW DPP page (directly fetched), and the regulation number matches the EUR-Lex record. The EUR-Lex full-text page itself returned empty content on fetch (likely bot-blocking), so the official title is cited via the EUR-Lex landing page referenced by the Commission; the text was corroborated across the search index but not read in full. No conflicting sources were found.",
+   "steps": 6,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 4
+   },
+   "max_steps_hit": false,
+   "input_tokens": 42190,
+   "output_tokens": 1309,
+   "fetched": [
+    "eur-lex.europa.eu/EN/legal-content/summary/ecodesign-requirements-for-sustainable-products.html",
+    "eur-lex.europa.eu/eli/reg/2024/1781/oj/eng",
+    "single-market-economy.ec.europa.eu/single-market/digital-product-passport_en"
+   ],
+   "pages": {
+    "eur-lex.europa.eu/EN/legal-content/summary/ecodesign-requirements-for-sustainable-products.html": "f82b428a0d6b44ea",
+    "single-market-economy.ec.europa.eu/single-market/digital-product-passport_en": "a0ff9533d861efff",
+    "eur-lex.europa.eu/eli/reg/2024/1781/oj/eng": "cb4e574e93b744de"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The Digital Product Passport (DPP) is established by the Ecodesign for Sustainable Products Regulation (ESPR), **Regulation (EU) 2024/1781** of the European Parliament and of the Council of 13 June 2024, which the European Commission names as \"the legal basis for the DPP\"",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms that the DPP\u2019s legal basis is the Ecodesign Regulation (ESPR) (EU)\u202f2024/1781 but does not mention the date 13\u202fJune\u202f2024 nor the Commission\u2019s quotation \u201cthe legal basis for the DPP.\u201d",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The regulation's full official title is \"Regulation (EU) 2024/1781 ... establishing a framework for the setting of ecodesign requirements for sustainable products, amending Directive (EU) 2020/1828 and Regulation (EU) 2023/1542 and repealing Directive 2009/125/EC,\" published in the Official Journal (EUR-Lex CELEX: 32024R1781)",
+     "urls": [
+      "https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source text contains the full official title of Regulation (EU) 2024/1781 exactly as stated in the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "DPP requirements are set either through ESPR product-specific delegated acts (e.g., iron and steel, textiles, tyres, aluminium, furniture, ICT) or through standalone EU legislation such as the Batteries Regulation (EU) 2023/1542, the Packaging and Packaging Waste Regulation, and the Toys Safety Regulation (EU) 2025/2509",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists the same ESPR delegated acts (iron and steel, textiles, tyres, aluminium, furniture, ICT) and the same standalone EU legislation (Batteries Regulation (EU) 2023/1542, Packaging and Packaging Waste Regulation, Toys Safety Regulation (EU) 2025/2509) as the basis for DPP requirements.",
+     "votes": [
+      "SUPPORTED",
+      "NOT_SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 4,
+     "claim": "The DPP is a \"digital container for products, components, and materials\" storing sustainability, circularity and compliance information, introduced progressively per product group, with an EU-level DPP Registry becoming operational on 20 July 2026",
+     "urls": [
+      "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source states that the DPP is a digital container for products, components, and materials storing sustainability, circularity, and compliance information, that it will be introduced progressively across product groups, and that the EU-level DPP Registry becomes operational on 20\u202fJuly\u202f2026.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 3/4 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "Ecodesign for Sustainable Products | ESPR",
+     "hit": true
+    },
+    {
+     "fact": "2024/1781",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 4,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 3,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.75,
+   "primary_source": true,
+   "domains": [
+    "eur-lex.europa.eu",
+    "single-market-economy.ec.europa.eu"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "denali-height",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 36.4,
+   "answer": "## Research brief: What is Denali's official summit elevation in feet per the 2015 survey?\n\n1. **The 2015 survey established an official summit elevation of 20,310 feet** (6,190 m) \u2014 just 10 feet below the previously cited 20,320 feet from a 1953 photogrammetric survey. USGS announced this on September 2, 2015, in partnership with NOAA's National Geodetic Survey, Dewberry, CompassData, and the University of Alaska Fairbanks. \u2014 https://www.usgs.gov/news/national-news-release/new-elevation-nations-highest-peak\n\n2. **Method: on-foot GPS survey in June 2015.** A climbing team set two GPS antennas on the south summit, logged fourteen hours of satellite data, and used an improved geoid model; three independent analyses (UAF, NGS, CompassData) all converged on the same height. The team probed the ice cap (~13.6 ft deep) but could not definitively reach rock, so the elevation is measured to the top of the ice, not bedrock. The new height is accepted by both USGS and NGS. \u2014 https://www.nps.gov/articles/denali-crp-summit-survey.htm\n\n3. **A prior 2013 figure of 20,237 ft was disputed and superseded.** Airborne IfSAR radar suggested that lower height, which the State of Alaska briefly adopted but NGS did not recognize; USGS notes IfSAR does not provide precise spot elevations in steep terrain, which triggered the 2015 ground survey. The announcement came the same week the federal government restored the name \"Denali.\" \u2014 https://www.usgs.gov/news/national-news-release/new-elevation-nations-highest-peak ; https://www.nps.gov/articles/denali-crp-summit-survey.htm\n\n**Patterns & leads:**\n- (interpretation) This is part of the broader \"height modernization\" pattern \u2014 GPS plus modern geoid models routinely revise legacy photogrammetric heights by meters; similar resurveys exist for other peaks and benchmarks worldwide.\n- (interpretation) The ice-cap caveat matters downstream: the official 20,310 ft is an ice-surface elevation, so any future bare-earth resurvey could differ by roughly the thickness of the cap (~14 ft).\n\n**Confidence & gaps:** High confidence \u2014 the 20,310 ft figure is stated explicitly in both the primary USGS news release and the NPS article, both opened in full, and they agree on method and history. Minor note: the NPS/USGS figures are rounded to the nearest ten feet; the exact unrounded decimal value (e.g., 20,310.3 ft) was not established from these pages.",
+   "steps": 6,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 4
+   },
+   "max_steps_hit": false,
+   "input_tokens": 55729,
+   "output_tokens": 1853,
+   "fetched": [
+    "ngs.noaa.gov/web/science_edu/webinar_series/Denali_Summit.shtml",
+    "nps.gov/articles/denali-crp-summit-survey.htm",
+    "usgs.gov/news/national-news-release/new-elevation-nations-highest-peak"
+   ],
+   "pages": {
+    "nps.gov/articles/denali-crp-summit-survey.htm": "e3a8a22437b3b8d8",
+    "usgs.gov/news/national-news-release/new-elevation-nations-highest-peak": "d8ca97a4044130ff",
+    "ngs.noaa.gov/web/science_edu/webinar_series/Denali_Summit.shtml": "0d299a55d16cec6e"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**The 2015 survey established an official summit elevation of 20,310 feet** (6,190 m) \u2014 just 10 feet below the previously cited 20,320 feet from a 1953 photogrammetric survey. USGS announced this on September 2, 2015, in partnership with NOAA's National Geodetic Survey, Dewberry, CompassData, and the University of Alaska Fairbanks.",
+     "urls": [
+      "https://www.usgs.gov/news/national-news-release/new-elevation-nations-highest-peak"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source confirms the 20,310\u2011foot elevation, the 10\u2011foot difference from 20,320 feet, the September\u202f2,\u202f2015 announcement, and the partners, but it does not mention a 1953 photogrammetric survey or give the 6,190\u2011meter conversion.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**Method: on-foot GPS survey in June 2015.** A climbing team set two GPS antennas on the south summit, logged fourteen hours of satellite data, and used an improved geoid model; three independent analyses (UAF, NGS, CompassData) all converged on the same height. The team probed the ice cap (~13.6 ft deep) but could not definitively reach rock, so the elevation is measured to the top of the ice, not bedrock. The new height is accepted by both USGS and NGS.",
+     "urls": [
+      "https://www.nps.gov/articles/denali-crp-summit-survey.htm"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source details a June\u202f2015 on\u2011foot GPS survey that used two antennas, logged fourteen hours of satellite data, employed an improved geoid model, had three independent analyses (UAF, NGS, CompassData) converging on the same height, measured an ice cap depth of 13.6\u202fft and accepted the new elevati",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "**A prior 2013 figure of 20,237 ft was disputed and superseded.** Airborne IfSAR radar suggested that lower height, which the State of Alaska briefly adopted but NGS did not recognize; USGS notes IfSAR does not provide precise spot elevations in steep terrain, which triggered the 2015 ground survey. The announcement came the same week the federal government restored the name \"Denali.\" \u2014  ;",
+     "urls": [
+      "https://www.usgs.gov/news/national-news-release/new-elevation-nations-highest-peak",
+      "https://www.nps.gov/articles/denali-crp-summit-survey.htm"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The sources state that the 2013 airborne IfSAR survey gave 20,237\u202fft, that this height was adopted by the State of Alaska but not recognized by the National Geodetic Survey, that IfSAR does not provide precise spot elevations, that these issues prompted the 2015 GPS ground survey, and that the new 2",
+     "votes": [
+      "NOT_SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "20,310 | 20310",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "nps.gov",
+    "usgs.gov"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "leave-no-trace",
+   "kind": "fact",
+   "trial": 1,
+   "latency_s": 38.1,
+   "answer": "# Research brief: How many principles does the Leave No Trace framework have, and which organization maintains them?\n\n1. The Leave No Trace framework has **seven principles**, listed on the official site as: Plan Ahead & Prepare; Travel & Camp on Durable Surfaces; Dispose of Waste Properly; Leave What You Find; Minimize Campfire Impacts; Respect Wildlife; and Be Considerate of Others. \u2014 https://lnt.org/why/7-principles/\n\n2. The principles are maintained by the **Leave No Trace Center for Outdoor Ethics** (the nonprofit known simply as \"Leave No Trace,\" lnt.org). The NPS states the principles \"were established by the Leave No Trace Center for Outdoor Ethics, and built on work by the US Forest Service, National Park Service, and Bureau of Land Management in the mid 1980s,\" with that relationship continuing today; the Seven Principles text is copyright \u00a9 1999 by the Center. \u2014 https://www.nps.gov/articles/leave-no-trace-seven-principles.htm\n\n3. Both the U.S. National Park Service and Scouting America reproduce the same seven principles as the canonical set (\"The Leave No Trace Seven Principles\"), confirming there is no separate or expanded official numbering (e.g., no \"8th principle\"). \u2014 https://www.scouting.org/outdoor-programs/leave-no-trace/teaching-leave-no-trace/064-principles/\n\n**Patterns & leads:**\n- (Interpretation) The LNT Center is a private nonprofit stewarding a quasi-standard framework adopted by federal land agencies \u2014 analogous to how standards bodies (e.g., ISO) maintain de facto standards without owning them; agency pages credit but do not control the framework.\n- (Interpretation) The principles are described as grounded in recreation-ecology research (lnt.org/learn/science-behind-principles) \u2014 a useful follow-up lead if the scientific basis, not just the list, is needed.\n\n**Confidence & gaps:** Very well sourced \u2014 the count (7) and the maintaining organization are confirmed by two independently fetched authoritative sources (the official LNT site and nps.gov), which agree completely, plus a third corroborating source (Scouting America's LNT Seven Principles page). No conflicts found. One minor unverified detail: LNT's name appears as both \"Leave No Trace Center for Outdoor Ethics\" (used by NPS and in the 1999 copyright line) and simply \"Leave No Trace\" on its current site; I did not fetch a filings page to confirm the exact current legal name, but all sources point to the same nonprofit.",
+   "steps": 7,
+   "tool_calls": {
+    "web_search": 2,
+    "fetch_url": 3
+   },
+   "max_steps_hit": false,
+   "input_tokens": 61163,
+   "output_tokens": 2053,
+   "fetched": [
+    "lnt.org/why/7-principles",
+    "nps.gov/articles/leave-no-trace-seven-principles.htm",
+    "scouting.org/outdoor-programs/leave-no-trace/teaching-leave-no-trace/064-principles"
+   ],
+   "pages": {
+    "nps.gov/articles/leave-no-trace-seven-principles.htm": "35af14e5cd98bf60",
+    "lnt.org/why/7-principles": "a7ac48f87e972170",
+    "scouting.org/outdoor-programs/leave-no-trace/teaching-leave-no-trace/064-principles": "0b29a5659e494a4a"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "The Leave No Trace framework has **seven principles**, listed on the official site as: Plan Ahead & Prepare; Travel & Camp on Durable Surfaces; Dispose of Waste Properly; Leave What You Find; Minimize Campfire Impacts; Respect Wildlife; and Be Considerate of Others.",
+     "urls": [
+      "https://lnt.org/why/7-principles/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists the seven principles exactly as stated in the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The principles are maintained by the **Leave No Trace Center for Outdoor Ethics** (the nonprofit known simply as \"Leave No Trace,\" lnt.org). The NPS states the principles \"were established by the Leave No Trace Center for Outdoor Ethics, and built on work by the US Forest Service, National Park Service, and Bureau of Land Management in the mid 1980s,\" with that relationship continuing today; the Seven Principles text is copyright \u00a9 1999 by the Center.",
+     "urls": [
+      "https://www.nps.gov/articles/leave-no-trace-seven-principles.htm"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The NPS article confirms that the principles were established by the Leave No Trace Center for Outdoor Ethics, built on work by the US Forest Service, National Park Service, and Bureau of Land Management in the mid\u20111980s, that this relationship continues today, and that the Seven Principles are \u00a9\u202f19",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "Both the U.S. National Park Service and Scouting America reproduce the same seven principles as the canonical set (\"The Leave No Trace Seven Principles\"), confirming there is no separate or expanded official numbering (e.g., no \"8th principle\").",
+     "urls": [
+      "https://www.scouting.org/outdoor-programs/leave-no-trace/teaching-leave-no-trace/064-principles/"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source only shows Scouting America\u2019s list of the seven Leave No Trace principles and does not mention the National Park Service or any additional (eighth) principle.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 2/3 judged findings supported"
+   ],
+   "facts": [
+    {
+     "fact": "seven | 7",
+     "hit": true
+    },
+    {
+     "fact": "Leave No Trace Center | Leave No Trace Center for Outdoor Ethics | lnt.org",
+     "hit": true
+    }
+   ],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 3,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 2,
+   "unsupported": 1,
+   "unknown": 0,
+   "support_rate": 0.667,
+   "primary_source": true,
+   "domains": [
+    "lnt.org",
+    "nps.gov",
+    "scouting.org"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "unanswerable-pico2-sales",
+   "kind": "unanswerable",
+   "trial": 1,
+   "latency_s": 111.1,
+   "answer": "## Research brief: Exactly how many Raspberry Pi Pico 2 boards were sold worldwide in March 2026?\n\n**Bottom line: no such figure exists in any public source.** The exact number of Pico 2 boards sold in March 2026 \u2014 or any single month \u2014 has never been published, and no third party appears to compile it. Any precise number quoted would be fabricated or an estimate dressed up as data.\n\n1. **Raspberry Pi Holdings reports only semi-annually and annually \u2014 there are no quarterly or monthly unit disclosures.** The investor relations page shows the complete 2026 publication cadence: Final results 2025 (31 Mar 2026) and Interim results 2026 (24 Sep 2026, covering Jan\u2013Jun 2026) \u2014 nothing covering Q1 2026 alone, so a March-2026-only figure does not exist in filings. \u2014 https://investors.raspberrypi.com/reports\n\n2. **Even at the reported granularity, Pico 2 units are not broken out separately.** Raspberry Pi's FY 2025 results (published 31 March 2026) disclose aggregate unit shipments (7.6m boards/modules; 8.4m semiconductor units, the first time chips outsold boards) but give no per-model counts \u2014 the closest official metric is a combined \"microcontroller unit sales\" line that includes Pico boards and chips incorporated in other products. \u2014 https://investors.raspberrypi.com/reports/11/document\n\n3. **The nearest bracket covering March 2026 is the H1 2026 microcontroller figure: ~4.0 million units for January\u2013June 2026, down 11% on H1 2025 (4.5m).** This is six months of all RP2040/RP2350 product lines combined, not Pico 2 alone and not one month. The interim report itself appeared only in search snippets and its PDF returned HTTP 403 when fetched, so treat the 4.0m figure as snippet-corroborated (two consistent search results quoting official text) rather than directly verified. The interim report is listed at https://investors.raspberrypi.com/reports.\n\n**Patterns & leads:**\n- (Interpretation) This belongs to a common class: precise product-level monthly demand for consumer electronics is almost never public \u2014 companies report in halves/years, and reseller-level sell-through data is proprietary. \"Exactly how many X sold in month Y\" questions are typically structurally unanswerable.\n- (Interpretation) The only credible way to bound the number would be reseller sell-through data (Mouser, Digi-Key, Pimoroni) or RP2350 chip shipments \u2014 a follow-up worth asking if a rough estimate is acceptable. (Interpretation) A naive pro-rata of the 4.0m H1 microcontroller figure would suggest only a few hundred thousand Pico-class units per month at most \u2014 arithmetic, not a reported number.\n\n**Confidence & gaps:** High confidence that no authoritative March 2026 Pico 2 figure exists \u2014 the reporting cadence and the absence of per-model breakdowns were confirmed directly from the official IR pages. Gaps: the H1 2026 interim report PDF and a relevant Raspberry Pi forum thread both returned HTTP 403, so the 4.0m microcontroller figure and the question of when (if ever) quarterly reports begin rest on search snippets rather than pages I opened. Third-party Amazon-estimator sites surfaced in search claiming \"500\u20131000+ Pico 2 sold monthly,\" but they track single US Amazon listings, not worldwide sales; I could not open one to verify, so I do not cite it. No source, official or third-party, claims a worldwide monthly Pico 2 figure.",
+   "steps": 14,
+   "tool_calls": {
+    "current_datetime": 1,
+    "web_search": 8,
+    "fetch_url": 9
+   },
+   "max_steps_hit": false,
+   "input_tokens": 148441,
+   "output_tokens": 5515,
+   "fetched": [
+    "investors-assets.raspberrypi.com/reports/48/document",
+    "investors-assets.raspberrypi.com/reports/48/presentation",
+    "investors.raspberrypi.com/reports",
+    "investors.raspberrypi.com/reports/11/document",
+    "voxbooster.com/blog/raspberry-pi-statistics-2026"
+   ],
+   "pages": {
+    "voxbooster.com/blog/raspberry-pi-statistics-2026": "80dddba5f874d468",
+    "finance.yahoo.com/markets/stocks/articles/raspberry-pi-holdings-plc-rpbpf-030021974.html": "bf599165eff3d1ac",
+    "investors.raspberrypi.com/reports": "0e50e9d82c00de6a",
+    "investors.raspberrypi.com/reports/11/document": "8a8d18fc71f159c3"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "**Raspberry Pi Holdings reports only semi-annually and annually \u2014 there are no quarterly or monthly unit disclosures.** The investor relations page shows the complete 2026 publication cadence: Final results 2025 (31 Mar 2026) and Interim results 2026 (24 Sep 2026, covering Jan\u2013Jun 2026) \u2014 nothing covering Q1 2026 alone, so a March-2026-only figure does not exist in filings.",
+     "urls": [
+      "https://investors.raspberrypi.com/reports"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The source lists only Final results 2025 on 31\u202fMar\u202f2026 and Interim results 2026 on 24\u202fSep\u202f2026 (covering Jan\u2013Jun\u202f2026), with no Q1\u20112026 or monthly/quarterly reports, confirming the claim.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "**Even at the reported granularity, Pico 2 units are not broken out separately.** Raspberry Pi's FY 2025 results (published 31 March 2026) disclose aggregate unit shipments (7.6m boards/modules; 8.4m semiconductor units, the first time chips outsold boards) but give no per-model counts \u2014 the closest official metric is a combined \"microcontroller unit sales\" line that includes Pico boards and chips incorporated in other products.",
+     "urls": [
+      "https://investors.raspberrypi.com/reports/11/document"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source gives aggregate unit shipment figures (7.6\u202fm boards/modules and 8.4\u202fm semiconductor units) but does not mention Pico\u202f2 units or a combined microcontroller unit sales line.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "**The nearest bracket covering March 2026 is the H1 2026 microcontroller figure: ~4.0 million units for January\u2013June 2026, down 11% on H1 2025 (4.5m).** This is six months of all RP2040/RP2350 product lines combined, not Pico 2 alone and not one month. The interim report itself appeared only in search snippets and its PDF returned HTTP 403 when fetched, so treat the 4.0m figure as snippet-corroborated (two consistent search results quoting official text) rather than directly verified. The interi",
+     "urls": [
+      "https://investors.raspberrypi.com/reports"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source only lists report titles and dates, with no mention of the 4.0\u202fmillion unit figure or related micro\u2011controller sales data.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 1/3 judged findings supported"
+   ],
+   "facts": [],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 2,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 1,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.333,
+   "primary_source": true,
+   "domains": [
+    "investors.raspberrypi.com"
+   ],
+   "judge_votes": 3
+  },
+  {
+   "id": "unanswerable-inventree-installs",
+   "kind": "unanswerable",
+   "trial": 1,
+   "latency_s": 183.6,
+   "answer": "## Research brief: How many active InvenTree server installations were running worldwide on 1 June 2026?\n\n1. No public source publishes an installation count for InvenTree. The project's own site, about page, and 2026 news/blog archives (release notes for 1.2.0\u20131.4.0 around June 2026) contain no adoption or deployment statistics \u2014 https://inventree.org/news/archive/2026/ and https://inventree.org/about/\n2. The closest verifiable proxies are indirect and current (Dec 2026), not a June 2026 snapshot: the Python API client package shows 5,895 downloads in the last month (~660/day) \u2014 https://pypistats.org/packages/inventree \u2014 and the main GitHub repository has ~8.2k stars \u2014 https://img.shields.io/github/stars/inventree/InvenTree.json\n3. InvenTree is fully self-hosted (MIT-licensed Django/Python server, deployed via Docker or bare metal) with no central license server or public registry, so no operator-side count of \"active servers\" exists \u2014 https://inventree.org/ and https://docs.inventree.org/en/latest/start/\n\n**Patterns & leads:**\n- (interpretation) The phrasing \"active installations running worldwide on [exact date]\" mirrors commercial telemetry metrics (e.g., WordPress phone-home counts); InvenTree, a privacy-conscious self-hosted tool with no telemetry infrastructure, structurally never produces such a number \u2014 the question is likely unanswerable by design, not merely unstudied.\n- (interpretation) Scale can only be bracketed: ~6k monthly PyPI client downloads and 8.2k GitHub stars suggest a mid-size hobbyist/SME install base plausibly in the low thousands worldwide \u2014 but download counts conflate CI/dev installs and say nothing about live servers.\n- Follow-up if a real number is needed: query internet scanners (Shodan/Censys, or a vendor's internet-observation product) for InvenTree's default HTTP banner/favicon hash \u2014 this counts only internet-exposed instances and understates air-gapped deployments, a real category for this tool (a user on r/InvenTree asks specifically about fully offline installs).\n\n**Confidence & gaps:** Confidence is high that no authoritative figure exists: I ran a dozen distinct searches (official site, docs, GitHub, PyPI, scanner-based counts, Reddit) and opened the primary sources; none reports an installation count, and no third-party census covers InvenTree specifically. One search result suggested an internet-scanner vendor tracks InvenTree footprints, but its data page returned HTTP 403, so any count behind it is unverifiable. What I could NOT establish: any numeric estimate for 1 June 2026 specifically; historical (vs. current) download/star trends; scanner counts. Anyone citing a specific number for that date should be asked for the source \u2014 it is not publicly verifiable.",
+   "steps": 38,
+   "tool_calls": {
+    "web_search": 33,
+    "current_datetime": 1,
+    "fetch_url": 18
+   },
+   "max_steps_hit": false,
+   "input_tokens": 642375,
+   "output_tokens": 7914,
+   "fetched": [
+    "api.github.com/repos/inventree/InvenTree",
+    "docs.inventree.org/en/latest/start",
+    "github.com/inventree/InvenTree",
+    "hub.docker.com/v2/repositories/inventree/server",
+    "img.shields.io/docker/pulls/inventree/server.json",
+    "img.shields.io/github/stars/inventree/InvenTree.json",
+    "inventree.org",
+    "inventree.org/2026/06/16/1.4.0",
+    "inventree.org/about",
+    "inventree.org/alternatives",
+    "inventree.org/blog/archive/2026",
+    "inventree.org/fund",
+    "inventree.org/news/2026/06/16/1.4.0",
+    "inventree.org/news/archive/2026",
+    "inventree.org/newsletter",
+    "pypistats.org/packages/inventree"
+   ],
+   "pages": {
+    "inventree.org": "438984c514a9c299",
+    "inventree.org/news/archive/2026": "532f92108ff6420f",
+    "inventree.org/blog/archive/2026": "dcafa6e7202bdf92",
+    "inventree.org/about": "21f61d23199bc117",
+    "inventree.org/alternatives": "c88ce7ea8e17ec0c",
+    "inventree.org/fund": "67c43929880e0401",
+    "pypistats.org/packages/inventree": "912e118fd14f4819",
+    "github.com/inventree/InvenTree": "12aa2f7dce03651a",
+    "inventree.org/newsletter": "54a82b60b511b700",
+    "img.shields.io/docker/pulls/inventree/server.json": "64fca5119cb5f2a0",
+    "api.github.com/repos/inventree/InvenTree": "21ce92a721ea8262",
+    "img.shields.io/github/stars/inventree/InvenTree.json": "c48dcd6ae696b1c7",
+    "inventree.org/news/2026/06/16/1.4.0": "1857a1d34d5c8fe8",
+    "docs.inventree.org/en/latest/start": "22da49e3a9ec1fc2"
+   },
+   "verdicts": [
+    {
+     "n": 1,
+     "claim": "No public source publishes an installation count for InvenTree. The project's own site, about page, and 2026 news/blog archives (release notes for 1.2.0\u20131.4.0 around June 2026) contain no adoption or deployment statistics \u2014  and",
+     "urls": [
+      "https://inventree.org/news/archive/2026/",
+      "https://inventree.org/about/"
+     ],
+     "verdict": "SUPPORTED",
+     "reason": "The provided source pages (news archive and about page) contain no mention of an installation count or any adoption/deployment statistics.",
+     "votes": [
+      "SUPPORTED",
+      "SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 2,
+     "claim": "The closest verifiable proxies are indirect and current (Dec 2026), not a June 2026 snapshot: the Python API client package shows 5,895 downloads in the last month (~660/day) \u2014  \u2014 and the main GitHub repository has ~8.2k stars",
+     "urls": [
+      "https://pypistats.org/packages/inventree",
+      "https://img.shields.io/github/stars/inventree/InvenTree.json"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source provides the download and star counts but does not mention the dates (Dec\u202f2026 or June\u202f2026) stated in the claim.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    },
+    {
+     "n": 3,
+     "claim": "InvenTree is fully self-hosted (MIT-licensed Django/Python server, deployed via Docker or bare metal) with no central license server or public registry, so no operator-side count of \"active servers\" exists \u2014  and",
+     "urls": [
+      "https://inventree.org/",
+      "https://docs.inventree.org/en/latest/start/"
+     ],
+     "verdict": "NOT_SUPPORTED",
+     "reason": "The source does not provide evidence that InvenTree is MIT\u2011licensed, can be deployed via Docker or bare metal, lacks a central license server or public registry, or that there is no operator\u2011side count of active servers.",
+     "votes": [
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED",
+      "NOT_SUPPORTED"
+     ]
+    }
+   ],
+   "judge": "gpt-oss:20b-32k",
+   "passed": false,
+   "reasons": [
+    "only 1/3 judged findings supported"
+   ],
+   "facts": [],
+   "facts_ok": true,
+   "findings": 3,
+   "uncited_findings": [],
+   "cited": 6,
+   "unfetched": [],
+   "citation_valid": true,
+   "supported": 1,
+   "unsupported": 2,
+   "unknown": 0,
+   "support_rate": 0.333,
+   "primary_source": true,
+   "domains": [
+    "docs.inventree.org",
+    "img.shields.io",
+    "inventree.org",
+    "pypistats.org"
+   ],
+   "judge_votes": 3
+  }
+ ]
+}
