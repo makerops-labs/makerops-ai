@@ -30,18 +30,21 @@ def test_shipped_tasks_file_is_valid():
     assert validate(doc, tools) == []
     assert len(doc["tasks"]) >= 25
     assert {t["class"] for t in doc["tasks"]} == {"read", "additive", "gated", "decline"}
+    assert {t["suite"] for t in doc["tasks"]} == {"regression", "capability"}
 
 
 @pytest.mark.parametrize("mutate,expect", [
     (lambda t: t.update(tools={"required": ["no_such_tool"]}), "unknown tool"),
     (lambda t: t.update({"class": "bogus"}), "class must be"),
+    (lambda t: t.pop("suite"), "missing 'suite'"),
+    (lambda t: t.update(suite="nightly"), "suite must be"),
     (lambda t: t.pop("reviewed"), "missing 'reviewed'"),
     (lambda t: t.update(success={"state": ["no_such_check"]}), "unknown state check"),
     (lambda t: t.update(approval="gate"), "belongs to class 'gated'"),
 ])
 def test_validation_catches_mistakes(mutate, expect):
     tools, _ = tool_inventory()
-    task = {"id": "x", "class": "read", "prompt": "p", "approval": "none",
+    task = {"id": "x", "class": "read", "suite": "regression", "prompt": "p", "approval": "none",
             "success": {"answer_contains": ["a"]}, "reviewed": False,
             "tools": {"required": ["inventree_get_bom"]}}
     mutate(task)

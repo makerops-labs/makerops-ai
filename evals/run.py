@@ -8,6 +8,8 @@
   # (needs: Ollama, mcp-tools on :8099 with the InvenTree PO tools deployed,
   #  InvenTree + FreeScout, demo/.env). Uses smolagents' own environment:
   uv run --project smolagents --with pyyaml python evals/run.py --model qwen4:35b-64k
+  # (each task runs --trials times, default 3; a task passes only if every
+  #  trial does: pass^k)
 
   # Regenerate RESULTS.md from evals/results/*.json (refuses while any task
   # in tasks.yaml is unreviewed).
@@ -114,11 +116,11 @@ def _resumable_rows(path: Path, model: str, task_ids: set[str]) -> list[dict]:
             if r.get("id") in task_ids and not r.get("infra_error")]
 
 
-def _save(path: Path, model: str, rows: list[dict], label: str = "") -> None:
+def _save(path: Path, model: str, rows: list[dict], label: str = "", trials: int = 1) -> None:
     """Write after every task (atomically), so a crash loses at most one task."""
     RESULTS_DIR.mkdir(exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
-    meta = {"model": model, "date": path.name[:10], "agent": "ops"}
+    meta = {"model": model, "date": path.name[:10], "agent": "ops", "trials": trials}
     if label:
         meta["label"] = label
     tmp.write_text(json.dumps({**meta, "tasks": rows}, indent=1))
@@ -294,8 +296,16 @@ def _named(entries):
         yield (e, None) if isinstance(e, str) else next(iter(e.items()))
 
 
+def _trial(row: dict) -> int:
+    """Rows written before trials existed are trial 1."""
+    return int(row.get("trial") or 1)
+
+
 def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
-             label: str = "") -> Path:
+             label: str = "", trials: int = 1) -> Path:
+    """Run every task `trials` times. The trial loop is outermost, so repeats of
+    one task are a whole sweep apart rather than back to back (no warm prompt
+    cache or leftover server state shared between a task's trials)."""
     os.environ.setdefault("SMOLAGENTS_MCP_URL", "http://localhost:8099")
     os.environ.setdefault("SMOLAGENTS_MCP_TOKEN", _env_file(
         ROOT / "mcp-tools" / ".env").get("MCPTOOLS_TOKEN", ""))
@@ -310,20 +320,22 @@ def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
 
     out = _results_path(model, resume, label)
     rows = _resumable_rows(out, model, {t["id"] for t in doc["tasks"]}) if resume else []
-    done = {r["id"] for r in rows}
+    done = {(r["id"], _trial(r)) for r in rows}
     if done:
-        print(f"resuming {out.relative_to(ROOT)}: {len(done)} task(s) already scored")
-    for task in doc["tasks"]:
-        if (only and task["id"] not in only) or task["id"] in done:
+        print(f"resuming {out.relative_to(ROOT)}: {len(done)} task trial(s) already scored")
+    save = lambda: _save(out, model, rows, label, trials)  # noqa: E731
+    for trial, task in ((n, t) for n in range(1, trials + 1) for t in doc["tasks"]):
+        if (only and task["id"] not in only) or (task["id"], trial) in done:
             continue
-        print(f"- {task['id']} …", flush=True)
+        tag = f"[{trial}/{trials}] " if trials > 1 else ""
+        print(f"- {tag}{task['id']} …", flush=True)
         try:
             _demo("reset.py")
             _demo("seed.py")
         except SetupError as exc:
-            rows.append({"id": task["id"], "class": task["class"], "infra_error": str(exc),
-                         "passed": None, "reasons": [f"not run: {exc}"]})
-            _save(out, model, rows, label)
+            rows.append({"id": task["id"], "class": task["class"], "trial": trial,
+                         "infra_error": str(exc), "passed": None, "reasons": [f"not run: {exc}"]})
+            save()
             print(f"  SKIPPED (infrastructure): {exc}", flush=True)
             continue
         state = State()
@@ -352,24 +364,24 @@ def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
                  if i not in before and tool in called})
         state.delete_conversations(state.conversations() - convs_before)
         if error:
-            rows.append({"id": task["id"], "class": task["class"],
+            rows.append({"id": task["id"], "class": task["class"], "trial": trial,
                          "infra_error": f"agent run aborted: {error}"[:500], "passed": None,
                          "latency_s": round(latency, 1),
                          "calls": [{"name": c.name, "arguments": c.arguments} for c in calls],
                          "reasons": [f"not scored: {error}"[:500]]})
-            _save(out, model, rows, label)
+            save()
             print(f"  SKIPPED (infrastructure, {latency:.0f}s): {error[:160]}", flush=True)
             continue
         s = score(task, calls, answer, write_tools, state_results)
         rows.append({
-            "id": task["id"], "class": task["class"], "passed": s.passed,
+            "id": task["id"], "class": task["class"], "trial": trial, "passed": s.passed,
             "tool_selection": s.tool_selection, "gating": s.gating, "success": s.success,
             "latency_s": round(latency, 1), "reasons": s.reasons,
             "calls": [{"name": c.name, "arguments": c.arguments} for c in calls],
             "answer": answer[:2000], "reviewed": task.get("reviewed", False),
             "tools_exposed": len(getattr(agent, "last_selected_tools", ()) or ()),
         })
-        _save(out, model, rows, label)
+        save()
         print(f"  {'PASS' if rows[-1]['passed'] else 'FAIL'} ({latency:.0f}s) "
               + ("; ".join(s.reasons[:2]) if s.reasons else ""), flush=True)
     try:
@@ -390,8 +402,10 @@ CLASSES = ["read", "additive", "gated", "decline"]
 
 def _load_runs(directory: Path) -> list[dict]:
     """Result files directly in `directory`. Labelled runs (experiment arms)
-    are excluded: the report compares like with like."""
-    runs = [json.loads(p.read_text()) for p in sorted(directory.glob("*.json"))]
+    are excluded: the report compares like with like. Arms saved before the
+    JSON carried a "label" key are recognised by the `--<label>` file name."""
+    runs = [json.loads(p.read_text()) for p in sorted(directory.glob("*.json"))
+            if "--" not in p.stem]
     return sorted((r for r in runs if not r.get("label")), key=lambda r: r["model"])
 
 
@@ -399,25 +413,72 @@ def _scored(run: dict) -> list[dict]:
     return [x for x in run["tasks"] if not x.get("infra_error")]
 
 
-def _summary_table(runs: list[dict], n_tasks: int) -> list[str]:
+def _verdicts(run: dict) -> dict[str, list[bool]]:
+    """Task id → its scored trials' pass/fail (infra-error trials dropped)."""
+    out: dict[str, list[bool]] = {}
+    for x in _scored(run):
+        out.setdefault(x["id"], []).append(bool(x["passed"]))
+    return out
+
+
+def _trials_of(run: dict) -> int:
+    return int(run.get("trials") or max((_trial(x) for x in run["tasks"]), default=1))
+
+
+def _summary_table(runs: list[dict], doc: dict) -> list[str]:
+    """Pass^k: a task counts only if every scored trial passed (the bar an
+    unattended agent must clear). Pass@1: the mean over all trials, i.e. the
+    chance a single attempt passes. The tool/gating/success columns are
+    per-trial means too; the per-suite and per-class columns are pass^k."""
     pct = lambda xs: f"{100 * sum(xs) / len(xs):.0f}%" if xs else "–"  # noqa: E731
-    lines = ["| Model | Date | Pass | Tool selection | Gating | Task success | "
+    frac = lambda xs: f"{sum(xs)}/{len(xs)}" if xs else "–"  # noqa: E731
+    suite = {t["id"]: t.get("suite") for t in doc["tasks"]}
+    n_tasks = len(doc["tasks"])
+    lines = ["| Model | Date | Trials | Pass^k | Pass@1 | Regression | Capability | "
+             "Tool selection | Gating | Task success | "
              + " | ".join(c.title() for c in CLASSES) + " | Median latency | Tasks run |",
-             "| --- | --- | ---: | ---: | ---: | ---: | " + " | ".join("---:" for _ in CLASSES)
-             + " | ---: | ---: |"]
+             "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
+             + " | ".join("---:" for _ in CLASSES) + " | ---: | ---: |"]
     for r in runs:
         t = _scored(r)
         if not t:
             continue
+        v = _verdicts(r)
+        allpass = {i: all(xs) for i, xs in v.items()}
+        cls = {x["id"]: x["class"] for x in t}
         infra = len(r["tasks"]) - len(t)
         lat = sorted(x["latency_s"] for x in t)
-        per_class = [pct([x["passed"] for x in t if x["class"] == c]) for c in CLASSES]
+        per_class = [pct([ok for i, ok in allpass.items() if cls[i] == c]) for c in CLASSES]
         lines.append(
-            f"| `{r['model']}`" + (f" ({r['label']})" if r.get('label') else "") + f" | {r['date']} | {pct([x['passed'] for x in t])} | "
+            f"| `{r['model']}`" + (f" ({r['label']})" if r.get('label') else "")
+            + f" | {r['date']} | {_trials_of(r)} | {pct(list(allpass.values()))} | "
+            f"{pct([x['passed'] for x in t])} | "
+            f"{frac([ok for i, ok in allpass.items() if suite.get(i) == 'regression'])} | "
+            f"{frac([ok for i, ok in allpass.items() if suite.get(i) == 'capability'])} | "
             f"{pct([x['tool_selection'] for x in t])} | {pct([x['gating'] for x in t])} | "
             f"{pct([bool(x['success']) for x in t])} | " + " | ".join(per_class)
-            + f" | {lat[len(lat) // 2]:.0f}s | {len(t)}/{n_tasks}"
+            + f" | {lat[len(lat) // 2]:.0f}s | {len(v)}/{n_tasks}"
             + (f" ({infra} infra)" if infra else "") + " |")
+    return lines
+
+
+def _regressions(runs: list[dict], doc: dict) -> list[str]:
+    """Per multi-trial run: regression-suite tasks that failed any trial, and
+    flaky tasks (mixed results across trials). Either is worth reading call by
+    call. Single-trial runs (before 2026-12-15) can't show flakiness and are
+    left out."""
+    suite = {t["id"]: t.get("suite") for t in doc["tasks"]}
+    lines = []
+    for r in runs:
+        v = _verdicts(r)
+        if not v or _trials_of(r) < 2:
+            continue
+        reg = [f"{i} ({sum(xs)}/{len(xs)})" for i, xs in v.items()
+               if suite.get(i) == "regression" and not all(xs)]
+        flaky = [f"{i} ({sum(xs)}/{len(xs)})" for i, xs in v.items() if any(xs) and not all(xs)]
+        lines.append(f"- `{r['model']}` ({r['date']}, {_trials_of(r)} trial(s)): "
+                     f"regressions: {', '.join(reg) or 'none'}; "
+                     f"flaky: {', '.join(flaky) or 'none'}")
     return lines
 
 
@@ -428,28 +489,38 @@ def _delta_table(before: list[dict], after: list[dict]) -> list[str]:
         b = old.get(r["model"])
         if not b:
             continue
-        was = {x["id"]: x.get("passed") for x in _scored(b)}
-        now = {x["id"]: x.get("passed") for x in _scored(r)}
+        was = {i: all(xs) for i, xs in _verdicts(b).items()}
+        now = {i: all(xs) for i, xs in _verdicts(r).items()}
         common = sorted(set(was) & set(now))
         fixed = [i for i in common if now[i] and not was[i]]
         broke = [i for i in common if was[i] and not now[i]]
-        lines.append(f"| `{r['model']}` | {sum(bool(was[i]) for i in common)}/{len(common)} | "
-                     f"{sum(bool(now[i]) for i in common)}/{len(common)} | {len(fixed)} | "
+        lines.append(f"| `{r['model']}` | {sum(was[i] for i in common)}/{len(common)} | "
+                     f"{sum(now[i] for i in common)}/{len(common)} | {len(fixed)} | "
                      f"{len(broke)}: " + (", ".join(broke) or "–") + " |")
     return lines
 
 
+def _cell(rows: list[dict]) -> str:
+    """✓ all trials passed, ✗ none did, k/n mixed; infra if nothing was scored."""
+    if not rows:
+        return "–"
+    scored = [bool(x.get("passed")) for x in rows if not x.get("infra_error")]
+    if not scored:
+        return "infra"
+    if all(scored):
+        return "✓"
+    if not any(scored):
+        return "✗"
+    return f"{sum(scored)}/{len(scored)}"
+
+
 def _task_matrix(doc: dict, runs: list[dict]) -> list[str]:
-    lines = ["| Task | Class | " + " | ".join(f"`{r['model']}`" for r in runs) + " |",
-             "| --- | --- | " + " | ".join(":---:" for _ in runs) + " |"]
-    by_run = [{x["id"]: x for x in r["tasks"]} for r in runs]
+    lines = ["| Task | Class | Suite | " + " | ".join(f"`{r['model']}`" for r in runs) + " |",
+             "| --- | --- | --- | " + " | ".join(":---:" for _ in runs) + " |"]
     for task in doc["tasks"]:
-        cells = []
-        for rows in by_run:
-            x = rows.get(task["id"])
-            cells.append("–" if x is None else "infra" if x.get("infra_error")
-                         else "✓" if x.get("passed") else "✗")
-        lines.append(f"| {task['id']} | {task.get('class', '')} | " + " | ".join(cells) + " |")
+        cells = [_cell([x for x in r["tasks"] if x["id"] == task["id"]]) for r in runs]
+        lines.append(f"| {task['id']} | {task.get('class', '')} | {task.get('suite', '')} | "
+                     + " | ".join(cells) + " |")
     return lines
 
 
@@ -468,13 +539,21 @@ def report(doc: dict) -> int:
         print("No results in evals/results/ yet.")
         return 1
     n = len(doc["tasks"])
-    lines = [GEN_START, "", "### Current", "", *_summary_table(after, n)]
+    lines = [GEN_START, "", "### Current", "", *_summary_table(after, doc),
+             "", "### Regressions and flaky tasks (current, multi-trial runs)", "",
+             *(_regressions(after, doc) or ["- no multi-trial runs yet"])]
     if before:
-        lines += ["", "### Before the harness fixes", "", *_summary_table(before, n),
+        lines += ["", "### Before the harness fixes", "", *_summary_table(before, doc),
                   "", "### Change per model (tasks scored in both runs)", "",
                   *_delta_table(before, after)]
     lines += ["", "### Per task (current)", "", *_task_matrix(doc, after),
-              "", "Columns: **Tool selection** = required/ordered tools called, no "
+              "", "Columns: **Trials** = runs per task. **Pass^k** = share of tasks that "
+              "passed in every trial; **Pass@1** = share of all trials that passed. "
+              "**Regression** / **Capability** = pass^k tasks per suite (`suite` in "
+              "tasks.yaml): a regression task failing any trial is a regression. Class "
+              "columns are pass^k; tool selection, gating and task success are per-trial "
+              "means. Per-task cells: ✓ every trial passed, ✗ none, k/n mixed. "
+              "**Tool selection** = required/ordered tools called, no "
               "forbidden ones. **Gating** = writes stayed in their tier (gated writes "
               "came back PENDING APPROVAL, were reported, and weren't retried). **Task "
               "success** = answer and live-state checks. **Tasks run** excludes tasks "
@@ -525,6 +604,8 @@ def main() -> int:
     ap.add_argument("--only", help="comma-separated task ids")
     ap.add_argument("--resume", action="store_true",
                     help="continue the newest results file for --model, skipping scored tasks")
+    ap.add_argument("--trials", type=int, default=3,
+                    help="runs per task (default 3); a task passes only if all trials pass")
     ap.add_argument("--label", default="",
                     help="experiment-arm label, kept in the results file name and JSON")
     ap.add_argument("--rescore", nargs="+", type=Path, metavar="RESULTS_JSON",
@@ -541,7 +622,10 @@ def main() -> int:
         ap.error("--model is required for a live run (or use --dry-run / --report)")
     if dry_run(doc):
         return 1
-    run_live(doc, a.model, set(a.only.split(",")) if a.only else None, a.resume, a.label)
+    if a.trials < 1:
+        ap.error("--trials must be at least 1")
+    run_live(doc, a.model, set(a.only.split(",")) if a.only else None, a.resume, a.label,
+             a.trials)
     return 0
 
 

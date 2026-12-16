@@ -88,11 +88,12 @@ def _stub_stack(monkeypatch, behaviours: dict):
     from types import SimpleNamespace
 
     order = list(behaviours)        # tasks run in doc order
-    seeds = []
+    seeds, runs = [], []
     conversations, deleted = {1}, set()   # 1 = the seeded demo conversation
 
     class Agent:
         def run(self, prompt, **kwargs):
+            runs.append(prompt)
             if behaviours[prompt] == "crash":
                 raise ConnectionError("Ollama connection reset")
             if behaviours[prompt] == "opens-conversation":
@@ -111,7 +112,7 @@ def _stub_stack(monkeypatch, behaviours: dict):
     def demo(script, **kwargs):
         if script == "seed.py":
             seeds.append(script)
-            task = order[len(seeds) - 1] if len(seeds) <= len(order) else None
+            task = order[(len(seeds) - 1) % len(order)]   # trials repeat the order
             if behaviours.get(task) == "setup-fail":
                 raise run.SetupError("demo/seed.py failed 3 times: TimeoutError")
 
@@ -138,6 +139,7 @@ def _stub_stack(monkeypatch, behaviours: dict):
     monkeypatch.setattr(run, "score", lambda *a: SimpleNamespace(
         passed=True, tool_selection=True, gating=True, success=True, reasons=[]))
     monkeypatch.setattr(run, "ROOT", run.RESULTS_DIR)  # relative_to() in log lines
+    monkeypatch.setattr(run, "_test_runs", runs, raising=False)
     return conversations, deleted
 
 
@@ -177,7 +179,10 @@ def test_report_compares_before_and_after_and_keeps_handwritten_text(results, mo
               [_row("t1", "read", False), _row("t2", "decline", True)])
     run._save(results / "2026-11-14-m.json", "m",
               [_row("t1", "read", True), _row("t2", "decline", False)])
-    # An experiment arm (labelled run, see --label) must not enter the comparison.
+    # Experiment arms (labelled runs, see --label) must not enter the comparison,
+    # including old ones whose JSON predates the "label" key.
+    (results / "2026-11-14-m--old-arm.json").write_text(json.dumps(
+        {"model": "m", "date": "2026-11-14", "tasks": [_row("t1", "read", True)]}))
     (results / "2026-11-14-m--arm.json").write_text(json.dumps(
         {"model": "m", "date": "2026-11-14", "label": "arm", "tasks": [_row("t1", "read", True)]}))
     here = results / "here"
@@ -188,7 +193,7 @@ def test_report_compares_before_and_after_and_keeps_handwritten_text(results, mo
     assert run.report(doc) == 0
     text = (here / "RESULTS.md").read_text()
     assert "| `m` | 1/2 | 1/2 | 1 | 1: t2 |" in text          # fixed t1, broke t2
-    assert "| t1 | read | ✓ |" in text and "| t2 | decline | ✗ |" in text
+    assert "| t1 | read |  | ✓ |" in text and "| t2 | decline |  | ✗ |" in text
     assert text.count("| `m` | 2026-11-14 |") == 1             # labelled arm excluded
     # Hand-written text around the generated block survives a regeneration.
     (here / "RESULTS.md").write_text("# Mine\n\nintro\n\n" + text[text.index(run.GEN_START):]
@@ -204,3 +209,45 @@ def test_run_live_deletes_conversations_the_agent_opened(results, monkeypatch):
     run.run_live(_doc("a", "b"), "m", None)
     assert deleted == {101}          # the agent's stray, never the seeded demo one
     assert conversations == {1}
+
+
+def test_trials_sweep_whole_task_list_and_resume_per_trial(results, monkeypatch):
+    behaviours = {"t1": "ok", "t2": "crash"}
+    _stub_stack(monkeypatch, behaviours)
+    out = run.run_live(_doc("t1", "t2"), "m", only=None, trials=2)
+    assert run._test_runs == ["t1", "t2", "t1", "t2"]      # trial loop outermost
+    data = json.loads(out.read_text())
+    assert data["trials"] == 2
+    assert sorted((r["id"], r["trial"]) for r in data["tasks"]) == [
+        ("t1", 1), ("t1", 2), ("t2", 1), ("t2", 2)]
+    behaviours["t2"] = "ok"
+    run._test_runs.clear()
+    run.run_live(_doc("t1", "t2"), "m", only=None, resume=True, trials=2)
+    assert run._test_runs == ["t2", "t2"]                  # only the infra trials re-ran
+    rows = json.loads(out.read_text())["tasks"]
+    assert all(r["passed"] is True for r in rows) and len(rows) == 4
+
+
+def test_report_scores_pass_k_and_lists_regressions(results, monkeypatch):
+    def rows(i, c, *oks):
+        return [{**_row(i, c, ok), "trial": n} for n, ok in enumerate(oks, 1)]
+    run._save(results / "2026-12-15-m.json", "m",
+              rows("r1", "read", True, True, True) + rows("r2", "gated", True, False, True)
+              + rows("c1", "decline", False, False, False)
+              + [{"id": "c2", "class": "decline", "trial": 1, "infra_error": "x", "passed": None}]
+              + rows("c2", "decline", True), trials=3)
+    here = results / "here"
+    here.mkdir()
+    monkeypatch.setattr(run, "HERE", here)
+    doc = {"tasks": [{"id": "r1", "class": "read", "suite": "regression", "reviewed": True},
+                     {"id": "r2", "class": "gated", "suite": "regression", "reviewed": True},
+                     {"id": "c1", "class": "decline", "suite": "capability", "reviewed": True},
+                     {"id": "c2", "class": "decline", "suite": "capability", "reviewed": True}]}
+    assert run.report(doc) == 0
+    text = (here / "RESULTS.md").read_text()
+    row = [ln for ln in text.splitlines() if ln.startswith("| `m`")][0]
+    # pass^3: r1 and c2 (c2's only scored trial passed) → 2/4; pass@1: 6/10 trials.
+    assert "| 2026-12-15 | 3 | 50% | 60% | 1/2 | 1/2 |" in row
+    assert "4/4 (1 infra)" in row
+    assert "regressions: r2 (2/3); flaky: r2 (2/3)" in text
+    assert "| r2 | gated | regression | 2/3 |" in text and "| c1 | decline | capability | ✗ |" in text
