@@ -26,8 +26,8 @@ import httpx
 from smolagents.memory import ActionStep, PlanningStep
 from smolagents.utils import AgentMaxStepsError
 
-from . import config
-from .telemetry import job_trace
+from . import config, health
+from .telemetry import annotate_current_span, job_trace
 from .thoughts import strip_thoughts
 from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
 
@@ -91,6 +91,8 @@ def _notify(event: str, job: dict) -> None:
                "summary": job.get("report", {}).get("summary",
                                                     job.get("error") or ""),
                "inbox_url": f"{config.MCP_TOOLS_PUBLIC_URL}/inbox"}
+    if (job.get("health") or {}).get("flags"):
+        payload["health_flags"] = job["health"]["flags"]
     try:
         httpx.post(config.NOTIFY_WEBHOOK, json=payload, timeout=10)
     except httpx.HTTPError as exc:
@@ -2029,6 +2031,9 @@ def _run_job(agents: dict, job: dict) -> None:
             agent.step_callbacks.register(ActionStep, _heartbeat)
             agent.step_callbacks.register(PlanningStep, _heartbeat)
             agent._jobs_heartbeat = True
+        # Health checks see every step of this agent and its sub-agents.
+        health.register(agent)
+        health.set_top(agent)
 
     if is_debate:
         _run_debate_turn(agent, job, workspace)
@@ -2159,6 +2164,28 @@ def _taint_key(job: dict) -> str:
     return f"job:{job['id']}"
 
 
+def _record_health(job_id: str, signals: health.JobHealth) -> None:
+    """Deterministic post-run checks (agents/health.py): store the signals
+    and flags on the job record and its trace, and send ONE job.flagged
+    webhook when anything looks wrong. Never changes the job's status and
+    never raises."""
+    try:
+        job = _load(_job_path(job_id))
+        if not job:
+            return
+        flags = health.evaluate(job, signals)
+        job["health"] = {"flags": flags, **signals.as_dict()}
+        _save(job)
+        annotate_current_span({"makerops.health.flags": flags,
+                               "makerops.health.tool_calls": signals.tool_calls,
+                               "makerops.health.steps": signals.steps})
+        if flags:
+            print(f"[health] job {job_id} flagged: {health.describe(flags)}")
+            _notify("job.flagged", job)
+    except Exception:  # noqa: BLE001 — health checks must never kill the worker
+        print(f"[health] recording failed for {job_id}:\n{traceback.format_exc()}")
+
+
 def _worker_loop() -> None:
     _jobs_dir.mkdir(parents=True, exist_ok=True)
     _debates_dir.mkdir(parents=True, exist_ok=True)
@@ -2192,8 +2219,12 @@ def _worker_loop() -> None:
                 # One key groups both: injection taint (mcp-tools) and the
                 # trace session in Phoenix (a whole engagement together).
                 session_key = _taint_key(current)
-                with taint_scope(session_key), job_trace(current, session_key):
-                    _run_job(agents, current)
+                with taint_scope(session_key), job_trace(current, session_key), \
+                        health.collect() as signals:
+                    try:
+                        _run_job(agents, current)
+                    finally:
+                        _record_health(current["id"], signals)
         except Exception:  # noqa: BLE001 — the worker must survive anything
             print(f"[jobs] worker loop error:\n{traceback.format_exc()}")
         time.sleep(_POLL_S)

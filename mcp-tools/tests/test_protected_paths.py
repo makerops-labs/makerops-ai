@@ -25,6 +25,7 @@ def repo(tmp_path, monkeypatch):
     "smolagents/agents/jobs.py",
     "mcp-tools/tools/taint.py",
     "smolagents/agents/telemetry.py",
+    "smolagents/agents/health.py",
     "phoenix/docker-compose.yml",
     "redeploy/main.py",
     ".github/workflows/ci.yml",

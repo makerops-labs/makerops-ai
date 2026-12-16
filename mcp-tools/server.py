@@ -273,6 +273,18 @@ async def resolve_action(request: Request):
     return RedirectResponse("/approvals", status_code=303)
 
 
+# Plain-language text for the worker's per-job health flags
+# (smolagents/agents/health.py — keep the two in step).
+_HEALTH_FLAG_TEXT = {
+    "no_tool_calls": "reported completed without calling any tool — check the result is real",
+    "output_truncated": "a model reply was cut off at its token limit",
+    "subagent_forced_answer": ("a sub-agent ran out of steps; its forced answer skipped "
+                               "the final-answer checks (citations included)"),
+    "step_budget_hit": "the agent ran out of steps in at least one segment",
+    "many_step_errors": "at least half of the steps raised errors",
+}
+
+
 def _job_card(job: dict) -> str:
     brief = job.get("brief", {})
     report = job.get("report") or {}
@@ -288,6 +300,12 @@ def _job_card(job: dict) -> str:
                         for a in report.get("attention", []) or [])
     questions = "".join(f"<li>❓ {html.escape(str(q))}</li>"
                         for q in report.get("questions", []) or [])
+    health = job.get("health") or {}
+    health_flags = "".join(
+        f"<li>⚑ health check: {html.escape(_HEALTH_FLAG_TEXT.get(str(f), str(f)))}</li>"
+        for f in health.get("flags", []) or [])
+    health_meta = (f" · {health.get('steps', 0)} steps, {health.get('tool_calls', 0)} tool calls"
+                   if health else "")
     synopsis_path = jobs_store.JOBS_DIR / job["id"] / "workspace" / "synopsis.md"
     synopsis = ""
     if synopsis_path.is_file():
@@ -305,12 +323,13 @@ def _job_card(job: dict) -> str:
           — {html.escape(brief.get('objective', '(no objective)')[:140])}
           <span class="badge">{html.escape(job['id'])}</span></h3>
       <div class="meta">created {job.get('created_at')} · finished {job.get('finished_at') or '—'}
-          · segments {job.get('segments', 1)} · source {html.escape(str(job.get('source', '')))}
+          · segments {job.get('segments', 1)}{health_meta} · source {html.escape(str(job.get('source', '')))}
           {f"· continues {html.escape(str(job.get('parent_job_id')))}" if job.get('parent_job_id') else ''}</div>
       {f"<p>{html.escape(str(report.get('summary', ''))[:800])}</p>" if report.get('summary') else ''}
       {f"<ul class='dlv'>{deliverables}</ul>" if deliverables else ''}
       {f"<ul class='dlv'>{attention}</ul>" if attention else ''}
       {f"<ul class='dlv'>{questions}</ul>" if questions else ''}
+      {f"<ul class='dlv'>{health_flags}</ul>" if health_flags else ''}
       {synopsis}
       <details><summary class="meta">raw report + log tail</summary><pre>{raw}</pre></details>
     </div>"""

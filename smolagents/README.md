@@ -241,7 +241,23 @@ at a time — single-GPU model residency), and owns every status transition
 failed`; mcp-tools only creates `queued` records). Reports land in the task
 inbox at `mcp.localhost/inbox`; `SMOLAGENTS_NOTIFY_WEBHOOK` (n8n) fires on
 `job.completed` / `job.needs_clarification` / `job.needs_attention` /
-`job.failed`.
+`job.failed`, plus one `job.flagged` when a health check trips (below).
+
+**Per-job health checks** (`agents/health.py`): agents self-report their
+status, so after every job the worker also checks what the run actually did
+and records it as `job["health"]` (steps, tool calls per tool, step errors,
+tokens, max-steps hits) plus flags:
+`no_tool_calls` (a manager/devteam/hardware job reported completed without
+calling any tool), `output_truncated` (a model reply hit its token limit),
+`subagent_forced_answer` (a sub-agent such as the researcher ran out of
+steps, so its forced answer skipped `final_answer_checks`, citation gates
+included), `step_budget_hit`, `many_step_errors`. Flags never change a job's
+status; they show in `agent_job_status`/`agent_job_result`, the history
+lines, the inbox card, the job's Phoenix trace (`makerops.health.*`
+attributes) and the `job.flagged` webhook (`health_flags` in the payload).
+The collector is a step callback on every agent in the tree — sub-agents run
+in the CodeAgent's executor thread, which is why it is a process-wide slot
+rather than a ContextVar.
 
 **Segmented execution:** long jobs stay inside a bounded context. The
 manager keeps `jobs/<id>/workspace/synopsis.md` (goal, key facts,
