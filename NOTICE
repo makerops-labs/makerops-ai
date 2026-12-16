@@ -43,3 +43,8 @@ TRELLIS (microsoft/TRELLIS-image-large, used by the trellis service)
 https://github.com/microsoft/TRELLIS
 License: MIT
 https://github.com/microsoft/TRELLIS/blob/main/LICENSE
+
+Arize Phoenix (arizephoenix/phoenix image, used by the phoenix service)
+https://github.com/Arize-ai/phoenix
+License: Elastic License 2.0
+https://github.com/Arize-ai/phoenix/blob/main/LICENSE

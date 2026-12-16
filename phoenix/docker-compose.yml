@@ -1,0 +1,46 @@
+# phoenix — Arize Phoenix LLM/agent trace viewer and OTLP collector
+# Project name: phoenix  (managed by start.sh / stop.sh)
+#
+# Exposes:
+#   6006/tcp — web UI + OTLP HTTP collector (/v1/traces)
+#
+# Consumed by ai/smolagents (OTEL_EXPORTER_OTLP_TRACES_ENDPOINT + PHOENIX_API_KEY). No GPU required.
+# gRPC (4317) is deliberately not published.
+#
+# UI: http://localhost:6006
+
+services:
+  phoenix:
+    image: arizephoenix/phoenix:version-23.0.0-nonroot
+    container_name: phoenix
+    # Image user is uid 65532; run as the invoking host user so the ./data
+    # bind mount (created by start.sh) is writable.
+    user: "${PHOENIX_UID:-1000}:${PHOENIX_GID:-1000}"
+    # WSL2 quirk: the host resolver is unreachable from bridge networks.
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    mem_limit: 1g
+    environment:
+      PHOENIX_WORKING_DIR: /data
+      PHOENIX_SQL_DATABASE_URL: sqlite:////data/phoenix.db
+      PHOENIX_ENABLE_AUTH: "True"
+      PHOENIX_SECRET: "${PHOENIX_SECRET}"
+      PHOENIX_ADMIN_SECRET: "${PHOENIX_ADMIN_SECRET}"
+      PHOENIX_DEFAULT_ADMIN_INITIAL_PASSWORD: "${PHOENIX_DEFAULT_ADMIN_INITIAL_PASSWORD}"
+      PHOENIX_DEFAULT_RETENTION_POLICY_DAYS: "${PHOENIX_DEFAULT_RETENTION_POLICY_DAYS:-30}"
+      # No phone-home.
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      PHOENIX_ROOT_URL: "${PHOENIX_ROOT_URL:-http://phoenix.localhost}"
+    volumes:
+      - ./data:/data
+    ports:
+      - "${PHOENIX_PORT_HOST:-6006}:6006"
+    # The image has no sh/curl — exec-form python only.
+    healthcheck:
+      test: ["CMD", "python3.13", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:6006/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped

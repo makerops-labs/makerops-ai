@@ -24,6 +24,8 @@ def repo(tmp_path, monkeypatch):
     "smolagents/agents/citations.py",
     "smolagents/agents/jobs.py",
     "mcp-tools/tools/taint.py",
+    "smolagents/agents/telemetry.py",
+    "phoenix/docker-compose.yml",
     "redeploy/main.py",
     ".github/workflows/ci.yml",
     "PROTECTED_PATHS",

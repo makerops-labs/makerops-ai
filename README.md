@@ -104,6 +104,7 @@ and those causes were fixed in separate, tested PRs.
 | [Open WebUI](https://openwebui.com) | [8080](http://localhost:8080) | Chat UI — conversation history, RAG, multi-model support, voice |
 | [smolagents](https://github.com/huggingface/smolagents) | [8090](http://localhost:8090) | Agent workspace — planning, research, coding, ops, and audit agents with a Gradio UI |
 | [SearXNG](https://github.com/searxng/searxng) | [8098](http://localhost:8098) | Private metasearch — web-search backend for Open WebUI and mcp-tools |
+| [Phoenix](phoenix/) | [6006](http://localhost:6006) | Trace viewer + OTLP collector (Arize Phoenix) — smolagents manager/worker/LLM/tool traces; auth on, local only |
 | MCP Tools | [8099](http://localhost:8099/healthz) | Shared MCP tool server — read/write tools for the business stack with human write-approvals |
 | [n8n-mcp](n8n-mcp/) | [8104](http://localhost:8104/health) | MCP server for agentic n8n workflow management (czlonkowski/n8n-mcp) — wraps the makerops-core n8n public API with node schemas, templates, and validation. Feeds the "n8n Architect" preset (direct) and the `n8n_builder` persona (via an mcp-tools `n8nmcp` proxy domain). Destructive tools disabled in-process; no approval gate on this path |
 | [Speech](speech/) | [8093](http://localhost:8093) TTS | Kokoro text-to-speech, CPU-only (speech-to-text is Open WebUI's built-in local Whisper) |

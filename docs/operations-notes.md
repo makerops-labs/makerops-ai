@@ -42,8 +42,9 @@ Hard-won specifics — check here before deep-diving (core-side basics like
 - **Don't commit runtime state**: `.env` and `data/` are gitignored
   everywhere; committed config must not live in a `config/` dir (that glob
   is ignored).
-- **Logs**: `docker compose -p <project> logs -f`; agent traces can go to an
-  OTLP collector via `OTEL_EXPORTER_OTLP_ENDPOINT` (smolagents `.env`).
+- **Logs**: `docker compose -p <project> logs -f`; agent traces go to
+  [Phoenix](../phoenix/README.md) (`phoenix/start.sh`, then `smolagents/start.sh`
+  wires `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` + `PHOENIX_API_KEY`).
 - **Never commit this repo's content into makerops-core** — see
   [CLAUDE.md](../CLAUDE.md) and the README's
   [Local integration](../README.md#local-integration-with-makerops-core) section.
