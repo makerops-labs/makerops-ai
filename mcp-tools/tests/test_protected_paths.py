@@ -22,6 +22,8 @@ def repo(tmp_path, monkeypatch):
     "mcp-tools/tools/policy.py",
     "mcp-tools/server.py",
     "smolagents/agents/citations.py",
+    "smolagents/agents/jobs.py",
+    "mcp-tools/tools/taint.py",
     "redeploy/main.py",
     ".github/workflows/ci.yml",
     "PROTECTED_PATHS",

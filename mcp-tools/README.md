@@ -100,7 +100,9 @@ Every write tool routes through a tiered policy:
 - **Notify tier** — additive changes (new documents, issues, parts, draft
   replies, draft purchase orders, images, diagrams, agents) execute immediately; a change summary is
   appended to the audit log and POSTed to `APPROVAL_NOTIFY_WEBHOOK` so you can
-  review at your leisure.
+  review at your leisure. Exception: in an agent job that has read untrusted
+  content they are held like gated writes — see "Prompt-injection defense"
+  below.
 - **Gate tier** — held as a pending action you must approve in the web UI at
   `/approvals` before it executes. Gated by default: overwrites of documents
   or issues **you** created (or previously approved — tracked in a provenance
@@ -139,6 +141,30 @@ WebUI tool connections take it as their Bearer key; `evals/run.py` reads it
 from this `.env`.
 
 Apply `.env` changes with `docker compose -p mcp-tools up -d` (recreate).
+
+### Prompt-injection defense (tainted jobs)
+
+Agent jobs run unattended with private data and write tools, so reading
+untrusted text is the one ingredient left to control (Meta's "Rule of Two").
+The smolagents worker names each job on every MCP call
+(`X-MakerOps-Taint-Key`: the job id, or the devteam/hardware/debate session
+so the mark carries across phases — worker code, never a tool argument).
+
+- **Marking:** `tools/taint.py`'s middleware marks the job tainted when it
+  calls a source tool: `web_search`, `fetch_url`, `x_search_recent`,
+  FreeScout conversation reads, Outline document reads, `project_read_file`/
+  `project_grep`, `agent_job_result`. Marks persist under `data/taint/`
+  (30 days) and are audited as `taint.marked`.
+- **Gating:** in a tainted job every notify-tier write is held for approval
+  (summary tagged "this job read untrusted content"), except the job's
+  scratch space in `TAINT_LOCAL_WRITES` (project file writes and status, speech,
+  drawio, trellis). `project_run_command` is held too — its sandbox has
+  network access. n8n-mcp writes (no approval path) are refused.
+- **Labelling:** web search, page fetch and X results arrive wrapped in
+  `<<<UNTRUSTED CONTENT …>>>` markers (heuristic hygiene; the gating is the
+  defense).
+- **Untracked:** calls without the header — Open WebUI chats, the Gradio
+  chat UI, `evals/run.py` — behave as before; a human is watching those.
 
 ### Notifications
 

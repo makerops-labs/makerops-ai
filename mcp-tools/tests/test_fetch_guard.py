@@ -65,7 +65,8 @@ def _serve(monkeypatch, handler):
 def test_public_page_is_fetched(monkeypatch):
     _serve(monkeypatch, lambda req: httpx.Response(
         200, text="hello", headers={"content-type": "text/plain"}))
-    assert web.fetch_url("https://example.com/a.txt") == "hello"
+    out = web.fetch_url("https://example.com/a.txt")
+    assert "\nhello\n" in out and out.startswith("<<<UNTRUSTED CONTENT from https://example.com/a.txt")
 
 
 def test_redirect_into_lan_is_refused(monkeypatch):

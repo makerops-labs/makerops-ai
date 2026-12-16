@@ -28,7 +28,7 @@ from smolagents.utils import AgentMaxStepsError
 
 from . import config
 from .thoughts import strip_thoughts
-from .tools import get_domain_tools, reset_tools, tools_session_alive
+from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
 
 _POLL_S = 2.0
 _LOG_TAIL_CHARS = 2000
@@ -2147,6 +2147,17 @@ def _fail_job_no_tools(job: dict) -> None:
         _mark_hardware_stuck(job, {"status": "failed"})
 
 
+def _taint_key(job: dict) -> str:
+    """The key mcp-tools tracks prompt-injection taint under: the engagement
+    session for devteam/hardware/debate turns (so a mark carries into later
+    phases, which read earlier phases' output), else the job itself."""
+    for kind in ("devteam", "hardware", "debate"):
+        info = job.get(kind)
+        if isinstance(info, dict) and info.get("session_id"):
+            return f"{kind}:{info['session_id']}"
+    return f"job:{job['id']}"
+
+
 def _worker_loop() -> None:
     _jobs_dir.mkdir(parents=True, exist_ok=True)
     _debates_dir.mkdir(parents=True, exist_ok=True)
@@ -2177,7 +2188,8 @@ def _worker_loop() -> None:
                         _fail_job_no_tools(current)
                         continue
                     agents = _build_agents()
-                _run_job(agents, current)
+                with taint_scope(_taint_key(current)):
+                    _run_job(agents, current)
         except Exception:  # noqa: BLE001 — the worker must survive anything
             print(f"[jobs] worker loop error:\n{traceback.format_exc()}")
         time.sleep(_POLL_S)

@@ -27,7 +27,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from tools import (available_domains, skipped_domains, config, devteam_store,
-                   jobs_store, policy)
+                   jobs_store, policy, taint)
 from tools.docs_tree import DocsTree
 
 # ── Compose the MCP apps ───────────────────────────────────────────────────────
@@ -73,11 +73,15 @@ async def current_datetime() -> str:
 # any agent can browse the docs and check the clock regardless of which
 # domains it carries. Name matches smolagents' local current_datetime tool
 # (agents/tools.py), whose append is guarded against the duplicate.
-for sub in domains.values():
+for name, sub in domains.items():
     sub.tool(tools_help)
     sub.tool(current_datetime)
+    # Prompt-injection defense: marks a worker job tainted when it reads
+    # untrusted content; policy.apply_policy then gates its non-local writes.
+    sub.add_middleware(taint.TaintMiddleware(name))
 
 composed = FastMCP("makerops-tools")
+composed.add_middleware(taint.TaintMiddleware())  # the all-domains endpoint too
 composed.tool(tools_help)  # local registration wins over the mounted copies
 composed.tool(current_datetime)
 for sub in domains.values():
