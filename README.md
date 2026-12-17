@@ -126,7 +126,7 @@ phased upgrades and trims described in
   workspace-model preset (Research Assistant, Ops Assistant, Coding
   Assistant, …) rather than a bare model — presets carry the right system
   prompt, tool scope, and baseline context. Attach an image to any
-  qwen3.8:27b-64k chat for vision (Studio preset); use the mic/speaker buttons once speech
+  plain qwen3.8:27b-64k chat for vision; use the mic/speaker buttons once speech
   is wired.
 - **Agents** at <http://localhost:8090> (or `agents.localhost`): give the
   manager a task; it delegates to web_researcher / coder / ops / auditor.

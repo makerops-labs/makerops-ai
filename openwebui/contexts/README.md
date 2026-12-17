@@ -82,7 +82,7 @@ domain endpoint also carries a `current_datetime` tool (alongside
 | [Knowledge Curator](knowledge-curator.md) | qwen4-35b-64k | outline, web, approvals |
 | [Inventory Manager](inventory-manager.md) | qwen4-35b-64k | inventree, approvals, web |
 | [Coding Assistant](coding-assistant.md) | qwen4-35b-64k | web |
-| [Studio](studio.md) | qwen3.8:27b-64k | drawio, trellis, web |
+| [Studio](studio.md) | qwen4-35b-64k | drawio, trellis, web |
 | [Code Auditor](code-auditor.md) | gpt-oss:20b | web |
 | [General Auditor](general-auditor.md) | gpt-oss:20b | web |
 | [Hardware Builder](hardware-builder.md) | qwen4-35b-64k | hardware, project, web |
