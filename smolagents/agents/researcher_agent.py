@@ -15,6 +15,7 @@ from . import config
 from .citations import check_citations_fetched
 from .context import with_baseline
 from .model import get_model
+from .reader import make_read_document
 from .thoughts import THINK_FIRST
 from .tools import get_domains_tools
 
@@ -67,9 +68,15 @@ _RESEARCHER_SYSTEM = (
     "unverified. Before writing the brief, check each finding against "
     "the text fetch_url returned for its URL; if the passage was cut off "
     "by max_chars, fetch the page again with a larger max_chars (20000 at "
-    "most; every page you read stays in your context). If the passage is "
-    "still not there, fetch a more specific page (a section or subpage) or "
-    "move the claim to Confidence & gaps. Always "
+    "most; every page you read stays in your context). For a LONG document "
+    "(a standard, datasheet, specification, manual or long PDF) whose "
+    "passage is not in the first 20000 characters, use read_document(url, "
+    "question) instead, ONCE per document, with the document's own terms "
+    "in the question: it returns verbatim quotes you can cite with that "
+    "URL. If they do not answer it, the document does not: go to another "
+    "source. Otherwise fetch a more "
+    "specific page (a section or subpage) or move the claim to Confidence & "
+    "gaps. Always "
     "write the numbered findings, even for a one-fact answer or when the "
     "answer is that the information is not public. "
     "Depth belongs in your exploration, not your "
@@ -86,6 +93,9 @@ _RESEARCHER_SYSTEM = (
 
 def build_researcher_agent() -> ToolCallingAgent:
     tools = get_domains_tools("web") or [WebSearchTool(), VisitWebpageTool()]
+    fetch = next((t for t in tools if getattr(t, "name", "") == "fetch_url"), None)
+    if fetch is not None:   # read_document pages through mcp-tools' fetch_url
+        tools = [*tools, make_read_document(fetch, config.RESEARCHER_MODEL_ID or None)]
     return ToolCallingAgent(
         tools=tools,
         model=get_model("general", model_id=config.RESEARCHER_MODEL_ID or None),
