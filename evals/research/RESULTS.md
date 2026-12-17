@@ -98,6 +98,85 @@ The scorer's "not public" phrase list gained "no authoritative" and "is
 unknown". With those phrases, the InvenTree honeypot brief scores as
 answered honestly. Before the change, the scorer missed its wording.
 
+## Arm: page-only claims in the researcher prompt
+
+The fetch filter above stayed on, and the model and the 20 questions were
+unchanged. The researcher prompt now says:
+- each finding is checked against its page, so one claim per finding, worded
+  as the page words it;
+- no details from memory or snippets go into a cited finding;
+- check each finding against the fetched text before writing, and fetch the
+  page again larger if the passage was cut off;
+- always write numbered findings.
+
+The run used 3 trials and the same judge. Results are in
+`results/2026-12-16-qwen4_35b-64k--pageonly.json`.
+
+**Claim support rose from about 62% to 78%, and passing briefs nearly
+tripled.**
+
+| Check | Baseline (1 trial) | Fetch filter (1 trial) | Page-only prompt (3 trials) |
+| --- | ---: | ---: | ---: |
+| Supported findings | 48/75 (64%) | 37/64 (58%) | 188/242 (78%) |
+| Briefs passing every check, per trial | 4 of 20 | 4 of 20 | 12, 11, 11 of 20 |
+| Expected fact or honest "not public" | 20/20 | 20/20 | 56/57 |
+| Primary source cited | 20/20 | 19/20 | 50/57 |
+| Briefs with no numbered findings | 0 | 2 | 2 |
+| Runs that crashed on context overflow | 0 | 0 | 3 of 60 |
+
+The three trials agree with each other: 80%, 76% and 78% support. The gain
+is larger than the judge's noise.
+
+**New failure: context overflow.** The "fetch again with a larger
+`max_chars`" instruction has no ceiling. The agent asked for up to 120,000
+characters, and 3 of 60 runs exceeded the model's 64k-token context and
+crashed. Two were methane-gwp100 and one was usb-pd-epr; one request reached
+320k tokens. The harness logs these as infrastructure errors, but they are
+agent failures. Counting them as failures, 34 of 60 briefs passed (57%).
+The ceiling follow-up below fixes this.
+
+**Primary sources dropped slightly (50/57).** The agent now cites only pages
+that state the claim. Large official specs (LoRaWAN, Thread, USB PD) often
+don't show the passage within what it fetched, so it cites a secondary page
+that does.
+
+### Follow-up: 20,000-character fetch ceiling
+
+`fetch_url` now clamps `max_chars` at 20,000 on the server
+(`FETCH_MAX_CHARS`). At the ceiling, its truncation note tells the agent to
+fetch a more specific page instead. The prompt says "20000 at most". Same
+model, questions, judge and 3 trials. Results are in
+`results/2026-12-16-qwen4_35b-64k--pagecap.json`.
+
+**The overflows are gone, and support rose to 84%.**
+
+| Check | Page-only prompt | Page-only + 20k ceiling |
+| --- | ---: | ---: |
+| Supported findings | 188/242 (78%) | 243/290 (84%) |
+| Briefs passing every check, per trial | 12, 11, 11 of 20 | 13, 16, 7 of 20 |
+| Briefs passing, counting crashes as failures | 34/60 (57%) | 36/60 (60%) |
+| Expected fact or honest "not public" | 50/51 | 53/54 |
+| Primary source cited | 50/57 | 53/60 |
+| Briefs with no numbered findings | 5 | 3 |
+| Runs that crashed on context overflow | 3 | 0 |
+| Runs that hit the 40-step limit | 0 | 3 |
+
+The table counts runs a little differently from the one above. It counts
+every run that produced an answer, so overflowed runs count as failures.
+
+**Trial 3 was weak (7/20), and the cause is visible.** All three step-limit
+runs are in that trial: lorawan-us915, methane-gwp100 and
+unanswerable-pico2-sales. Each made 24–42 fetches looking for a passage it
+could not find within 20,000 characters. A forced max-steps answer skips the
+citation gate, and one of them wrongly claimed its tools were unavailable.
+The other two trials show what the prompt does when the search ends: 13 and
+16 of 20 passed.
+
+**What's next:** long official documents (specs, IPCC chapters) need a way to
+read past 20,000 characters without loading all of the text into the
+agent's context. That is the paged `read_document` reader, measured as its
+own arm.
+
 ## Judge notes
 
 - **Noise.** Even with three votes per finding, two judgings of the same

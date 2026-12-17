@@ -80,6 +80,15 @@ def test_truncation_applies_after_extraction(monkeypatch):
     _serve(monkeypatch, PAGE)
     out = web.fetch_url("https://example.com/mcp", max_chars=200)
     assert "[truncated at 200 chars" in out
+    assert "up to" in out    # below the ceiling: the agent may ask for more
+
+
+def test_max_chars_is_capped(monkeypatch):
+    from tools import config
+    monkeypatch.setattr(config, "FETCH_MAX_CHARS", 150)
+    _serve(monkeypatch, PAGE)
+    out = web.fetch_url("https://example.com/mcp", max_chars=120000)
+    assert "[truncated at 150 chars; this is fetch_url's ceiling" in out
 
 
 def test_compact_drops_layout_noise_but_keeps_table_structure():
