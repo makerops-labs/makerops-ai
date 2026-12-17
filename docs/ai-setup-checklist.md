@@ -12,17 +12,13 @@ phase is independently useful, so you can stop at any point and come back.
   ```bash
   ../makerops-core/ai/ollama/start.sh
   # Leads
-  docker exec ollama ollama pull qwen3.5:9b           # general + vision (~6.6 GB)
-  # 64K-context variant used by agents and Hermes
-  printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 64000\n' | \
-    docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.5:9b-64k -f /tmp/Modelfile'
   # General / agents / default-chat lead (2026-12-12): Qwen4-35B-A3B on the
   # llama.cpp router (makerops-core ai/llamacpp, :8110), not Ollama. GGUF
   # (ggml-org Q4_K_M, 32.9 GB) goes in ~/models/gguf/qwen4-35b; router preset
   # id `qwen4-35b-64k`, n-cpu-moe 20. Set SMOLAGENTS_LLAMACPP_MODELS=
   # qwen4:35b-64k in smolagents/.env, and add an Open WebUI
   # OpenAI connection to http://host.docker.internal:8110/v1 (key `no-key`).
-  # Coding reviewer / debate-adjacent (dense; former hardware specialist + n8n
+  # Vision lead + coding/general reviewer / debate-adjacent (dense; former hardware specialist + n8n
   # builder pin, replaced by qwen4:35b-64k on 2026-12-14).
   # Only the 64K derivative is used: its reasoning overruns Ollama's 4k default.
   # FROM inherits the base Modelfile, including its MTP draft (draft_num_predict 4).

@@ -71,7 +71,7 @@ reviewer pool) pulled before agents can run:
 ```bash
 cd ../../makerops-core/ai/ollama && ./start.sh
 # The general/coding lead is qwen4:35b-64k on llama.cpp (see docs/ai-setup-checklist.md §1), not Ollama.
-docker exec ollama ollama pull qwen3.5:9b        # vision lead / light presets (~6.6 GB)
+docker exec ollama ollama pull qwen3.8:27b       # vision lead / reviewer; needs the -64k derivative (checklist §1) (~17 GB)
 # Coding reviewer (dense; former pinned specialist) and cross-lineage reviewer:
 docker exec ollama ollama pull qwen3.8:27b       # ~17 GB (then create the -64k derivative, see docs/ai-setup-checklist.md)
 docker exec ollama ollama pull gpt-oss:20b       # ~13 GB
