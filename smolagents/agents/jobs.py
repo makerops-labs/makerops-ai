@@ -26,7 +26,7 @@ import httpx
 from smolagents.memory import ActionStep, PlanningStep
 from smolagents.utils import AgentMaxStepsError
 
-from . import config, health
+from . import config, guard, health
 from .telemetry import annotate_current_span, job_trace
 from .thoughts import strip_thoughts
 from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
@@ -692,7 +692,8 @@ def _run_raw_persona(spec: dict, task: str) -> str:
     best = ""
     for _ in range(2):
         resp = client.chat.completions.create(model=model_name,
-                                              messages=messages)
+                                              messages=messages,
+                                              max_tokens=config.MAX_OUTPUT_TOKENS)
         text = _clean_round_text(resp.choices[0].message.content or "")
         if len(text) >= 200:
             best = text
@@ -1916,12 +1917,29 @@ def _run_report_segments(agent, job: dict, workspace: Path, format_task,
             else:
                 report = _parse_report(agent, answer, salvage_task)
         except Exception as exc:  # noqa: BLE001 — a failed run must land in the record
-            job.update(status="failed", finished_at=_now(),
-                       error=f"{type(exc).__name__}: {exc}")
-            print(f"[jobs] job {job['id']} failed:\n{traceback.format_exc()}")
-            _save(job)
-            _notify("job.failed", job)
-            return None
+            stop = guard.stop_of(exc, agent)
+            if stop is None:
+                job.update(status="failed", finished_at=_now(),
+                           error=f"{type(exc).__name__}: {exc}")
+                print(f"[jobs] job {job['id']} failed:\n{traceback.format_exc()}")
+                _save(job)
+                _notify("job.failed", job)
+                return None
+            # The run guard stopped a loop or a runaway run: that is a
+            # result for a human to look at, not a crash and never a
+            # "completed". Keep whatever progress the synopsis holds.
+            print(f"[jobs] job {job['id']} stopped by the run guard: {stop.message}")
+            synopsis = workspace / "synopsis.md"
+            report = {
+                "status": "needs_attention",
+                "summary": (f"Stopped by the run guard ({stop.reason}): {stop.message}"
+                            + ("\n\nProgress so far:\n" + synopsis.read_text()
+                               if synopsis.is_file() else "")),
+                "attention": [f"The run guard stopped this job ({stop.reason}). Review "
+                              "the trace, then re-dispatch with a narrower task or a "
+                              "different approach."],
+            }
+            job["guard_stop"] = stop.reason
 
         # A segment that hit max_steps produces whatever final answer the
         # model managed; continuation is only honored below the segment cap.
@@ -2034,6 +2052,9 @@ def _run_job(agents: dict, job: dict) -> None:
         # Health checks see every step of this agent and its sub-agents.
         health.register(agent)
         health.set_top(agent)
+        # Loop / budget stops. Installed after the heartbeat and health
+        # callbacks because a stop raises out of the callback chain.
+        guard.install(agent)
 
     if is_debate:
         _run_debate_turn(agent, job, workspace)

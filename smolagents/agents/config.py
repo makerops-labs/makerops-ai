@@ -32,6 +32,22 @@ GENERAL_MODEL_ID = os.environ.get("SMOLAGENTS_GENERAL_MODEL_ID", "qwen4:35b-64k"
 MODEL_TIMEOUT_S = float(os.environ.get("SMOLAGENTS_MODEL_TIMEOUT_S", "1800"))
 MODEL_MAX_RETRIES = int(os.environ.get("SMOLAGENTS_MODEL_MAX_RETRIES", "1"))
 
+# Per-call output cap (thinking tokens included). Without one, a model that
+# loops inside a single generation runs until the context fills or the
+# 30-minute timeout fires; a 2026 study saw 26B-31B models do exactly that
+# (arXiv 2606.13705). A cut is visible: health.py flags finish_reason=length.
+MAX_OUTPUT_TOKENS = int(os.environ.get("SMOLAGENTS_MAX_OUTPUT_TOKENS", "32768"))
+
+# Run guard (agents/guard.py), checked after every step of every agent run.
+# LOOP_REPEAT_STOP identical tool calls (same tool, same arguments) stop the
+# run; the call before that gets a warning appended to its observation.
+# The token budget sums input+output tokens over one run's steps (input
+# grows with context, so this is a runaway catch, not a tuning knob); the
+# wall clock is per run (a job segment, or one sub-agent call). 0 disables.
+LOOP_REPEAT_STOP = max(2, int(os.environ.get("SMOLAGENTS_LOOP_REPEAT_STOP", "3")))
+RUN_TOKEN_BUDGET = int(os.environ.get("SMOLAGENTS_RUN_TOKEN_BUDGET", "2000000"))
+RUN_WALL_CLOCK_S = float(os.environ.get("SMOLAGENTS_RUN_WALL_CLOCK_S", "3600"))
+
 # A running job whose last step heartbeat is older than this triggers ONE
 # job.stalled webhook (per job) from the watchdog thread in jobs.py. The
 # watchdog never kills the job — Python threads can't be interrupted, and

@@ -279,7 +279,8 @@ def make_read_document(fetch_tool, model_id: str | None = None):
     def ask(messages):
         client, name = raw_client(model_id or config.RESEARCHER_MODEL_ID
                                   or config.GENERAL_MODEL_ID)
-        resp = client.chat.completions.create(model=name, messages=messages, temperature=0.2)
+        resp = client.chat.completions.create(model=name, messages=messages, temperature=0.2,
+                                              max_tokens=config.MAX_OUTPUT_TOKENS)
         return resp.choices[0].message.content or ""
 
     def fetch(url, max_chars, start):

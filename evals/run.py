@@ -317,6 +317,8 @@ def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
     agent_config.GENERAL_MODEL_ID = model     # get_model() reads it at call time
     _, write_tools = tool_inventory()
     agent = build_ops_agent()
+    from agents import guard
+    guard.install(agent)      # loop / budget stops, as in the worker
 
     out = _results_path(model, resume, label)
     rows = _resumable_rows(out, model, {t["id"] for t in doc["tasks"]}) if resume else []
@@ -353,6 +355,9 @@ def run_live(doc: dict, model: str, only: set[str] | None, resume: bool = False,
             # exception escaping run() is the stack failing (Ollama killed,
             # connection lost), so it is an infra error, retried on --resume.
             answer, error = "", f"{type(exc).__name__}: {exc}"
+            stop = _guard_stop(exc, agent)
+            if stop is not None:  # the agent looped or ran away: its failure, not the stack's
+                answer, error = f"[stopped by the run guard: {stop.message}]", None
         latency = time.monotonic() - t0
         calls = _capture(agent)
         state_results = {name: state.check(name, arg, calls)
@@ -627,6 +632,12 @@ def main() -> int:
     run_live(doc, a.model, set(a.only.split(",")) if a.only else None, a.resume, a.label,
              a.trials)
     return 0
+
+
+def _guard_stop(exc, agent):
+    """The run guard's stop behind a failed run, if any (agents/guard.py)."""
+    from agents import guard
+    return guard.stop_of(exc, agent)
 
 
 if __name__ == "__main__":

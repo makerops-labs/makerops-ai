@@ -188,6 +188,8 @@ def run_live(doc: dict, model: str, only: set[str] | None, trials: int = 1,
 
     agent_config.RESEARCHER_MODEL_ID = model
     agent = build_researcher_agent()
+    from agents import guard
+    guard.install(agent)      # loop / budget stops, as in the worker
     pages: list[tuple[str, str, int | None]] = []
     _record_fetches(agent, pages)
 
@@ -207,6 +209,9 @@ def run_live(doc: dict, model: str, only: set[str] | None, trials: int = 1,
             answer, error = str(agent.run(task["question"], reset=True)), None
         except Exception as exc:  # noqa: BLE001 — the stack failing, not the model
             answer, error = "", f"{type(exc).__name__}: {exc}"
+            stop = _guard_stop(exc, agent)
+            if stop is not None:  # the agent looped or ran away: its failure, not the stack's
+                answer, error = f"[stopped by the run guard: {stop.message}]", None
         latency = round(time.monotonic() - t0, 1)
         row = {"id": task["id"], "kind": task["kind"], "trial": trial, "latency_s": latency}
         if error:
@@ -532,6 +537,12 @@ def main() -> int:
     run_live(doc, a.model, set(a.only.split(",")) if a.only else None, a.trials,
              a.resume, a.label)
     return 0
+
+
+def _guard_stop(exc, agent):
+    """The run guard's stop behind a failed run, if any (agents/guard.py)."""
+    from agents import guard
+    return guard.stop_of(exc, agent)
 
 
 if __name__ == "__main__":

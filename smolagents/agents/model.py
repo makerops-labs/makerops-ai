@@ -53,4 +53,6 @@ def get_model(role: Role = "general", model_id: str | None = None) -> OpenAIServ
         # (2026-11-27: 2-5 runaways per ops-eval run, 0 with the field omitted).
         # Omitting it matches what Ollama has always done.
         tool_choice=REMOVE_PARAMETER,
+        # Per-call output ceiling (see config.MAX_OUTPUT_TOKENS).
+        max_tokens=config.MAX_OUTPUT_TOKENS,
     )
