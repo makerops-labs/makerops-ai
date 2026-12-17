@@ -25,7 +25,7 @@ import re
 # Scheme required — bare domains in prose are not checkable citations.
 _URL_RE = re.compile(r"https?://[^\s<>()\[\]\"'`]+")
 
-_FETCH_TOOL_NAMES = {"fetch_url", "visit_webpage"}
+_FETCH_TOOL_NAMES = {"fetch_url", "visit_webpage", "read_document"}
 
 
 def _normalize(url: str) -> str:

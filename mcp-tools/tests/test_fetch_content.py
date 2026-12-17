@@ -25,8 +25,17 @@ def public_dns(monkeypatch):
 
 
 def _serve(monkeypatch, html):
-    monkeypatch.setattr(web, "_TRANSPORT", httpx.MockTransport(lambda req: httpx.Response(
-        200, text=html, headers={"content-type": "text/html; charset=utf-8"})))
+    """Serve `html` for every request; returns a request counter. Clears the
+    page cache so each test downloads afresh."""
+    calls = {"n": 0}
+
+    def handler(req):
+        calls["n"] += 1
+        return httpx.Response(200, text=html, headers={"content-type": "text/html; charset=utf-8"})
+
+    monkeypatch.setattr(web, "_PAGE_CACHE", {})
+    monkeypatch.setattr(web, "_TRANSPORT", httpx.MockTransport(handler))
+    return calls
 
 
 def test_main_content_drops_navigation_and_leads_with_the_article(monkeypatch):
@@ -79,8 +88,8 @@ def test_extraction_failure_falls_back(monkeypatch):
 def test_truncation_applies_after_extraction(monkeypatch):
     _serve(monkeypatch, PAGE)
     out = web.fetch_url("https://example.com/mcp", max_chars=200)
-    assert "[truncated at 200 chars" in out
-    assert "up to" in out    # below the ceiling: the agent may ask for more
+    assert "[truncated at 200 of" in out
+    assert "up to" in out and "start=200" in out   # below the ceiling: more is available
 
 
 def test_max_chars_is_capped(monkeypatch):
@@ -88,7 +97,16 @@ def test_max_chars_is_capped(monkeypatch):
     monkeypatch.setattr(config, "FETCH_MAX_CHARS", 150)
     _serve(monkeypatch, PAGE)
     out = web.fetch_url("https://example.com/mcp", max_chars=120000)
-    assert "[truncated at 150 chars; this is fetch_url's ceiling" in out
+    assert "[truncated at 150 of" in out and "start=150" in out
+
+
+def test_start_pages_through_one_download(monkeypatch):
+    calls = _serve(monkeypatch, PAGE)
+    first = web.fetch_url("https://example.com/mcp", max_chars=100)
+    second = web.fetch_url("https://example.com/mcp", max_chars=100, start=100)
+    assert "start=100" in first
+    assert "[chars 100–200 of" in second
+    assert calls["n"] == 1      # the second part came from the page cache
 
 
 def test_compact_drops_layout_noise_but_keeps_table_structure():
@@ -108,3 +126,13 @@ def test_text_formats_are_not_compacted(monkeypatch):
     monkeypatch.setattr(web, "_TRANSPORT", httpx.MockTransport(lambda req: httpx.Response(
         200, text=xml, headers={"content-type": "application/xml"})))
     assert "\n\n\n\n  <a>  1  </a>" in web.fetch_url("https://example.com/a.xml")
+
+
+def test_empty_challenge_page_is_an_error(monkeypatch):
+    # EUR-Lex answers automated clients with HTTP 202 and an empty body.
+    monkeypatch.setattr(web, "_PAGE_CACHE", {})
+    monkeypatch.setattr(web, "_TRANSPORT", httpx.MockTransport(
+        lambda req: httpx.Response(202, content=b"", headers={"content-type": "text/html"})))
+    out = web.fetch_url("https://eur-lex.example/doc")
+    assert out.startswith("ERROR: https://eur-lex.example/doc returned no readable text (HTTP 202")
+    assert web._PAGE_CACHE == {}

@@ -87,6 +87,15 @@ static baseline block ([openwebui/contexts/_baseline.md](../openwebui/contexts/_
   and layout noise (empty table cells, padding, blank-line runs) is removed.
 - **JSON/XML/CSV and source code:** returned as-is, because their structure
   is the content.
+- **Size and paging:** `max_chars` is capped at 20,000 (`FETCH_MAX_CHARS`),
+  because every page the agent reads stays in its 64k-token context.
+  `start=<offset>` returns the next part of a long document; the
+  truncation note gives the offset. A download is cached for 10 minutes,
+  so paging fetches it only once. smolagents' `read_document` tool pages
+  through long documents this way with tool-less readers
+  (`smolagents/agents/reader.py`). A page with no readable text, such as
+  a bot challenge returning HTTP 202 with an empty body, comes back as an
+  ERROR.
 
 Why: on a typical site, a whole-page conversion spends its first thousands
 of characters on the menu. The 2026-12-16 research eval found the

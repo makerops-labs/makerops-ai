@@ -136,6 +136,14 @@ def _record_fetches(agent, pages: list) -> None:
     if tool is None:
         raise SetupError("researcher has no fetch_url tool: is the mcp-tools web domain up? "
                          "(it silently falls back to built-in tools otherwise)")
+    _hook(tool, pages)
+    # read_document pages through fetch_url, so its parts are recorded by the
+    # hook above; its own result (the checked quotes) is recorded too.
+    if agent.tools.get("read_document") is not None:
+        _hook(agent.tools["read_document"], pages)
+
+
+def _hook(tool, pages: list) -> None:
     original = tool.forward
 
     def forward(*args, **kwargs):
@@ -206,11 +214,21 @@ def run_live(doc: dict, model: str, only: set[str] | None, trials: int = 1,
             print(f"  SKIPPED (infrastructure): {error[:160]}", flush=True)
         else:
             row.update(answer=answer[:6000], **_run_facts(agent))
-            stored = {}
-            for url, text, _ in pages:           # last good copy of each URL wins
+            # Everything the agent saw from a URL, in order: fetch_url parts
+            # (several when it paged with start= or read_document) and
+            # read_document's quotes. Repeats of the same text are kept once.
+            seen: dict[str, list[str]] = {}
+            for url, text, _ in pages:
                 if text.strip() and not text.lstrip().startswith("ERROR"):
-                    stored[citations._normalize(url)] = _store_page(text)
-            row["pages"] = stored
+                    texts = seen.setdefault(citations._normalize(url), [])
+                    if text not in texts:
+                        texts.append(text)
+            # read_document's checked quotes go first: the judge reads at most
+            # judge.MAX_SOURCE_CHARS, and a long document's parts would push
+            # quotes from deep in it past that.
+            quotes_first = lambda t: "read_document: " not in t[:400]  # noqa: E731
+            row["pages"] = {u: _store_page("\n\n".join(sorted(t, key=quotes_first)))
+                            for u, t in seen.items()}
             # How much of each page the agent chose to read (fetch_url's
             # max_chars; None = the tool default, 8000).
             row["fetches"] = [{"url": u, "max_chars": m, "chars": len(t)} for u, t, m in pages]

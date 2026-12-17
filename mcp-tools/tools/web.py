@@ -7,6 +7,7 @@ import posixpath
 import re
 import socket
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import unquote, urlparse, urlsplit
 
@@ -234,19 +235,22 @@ def _check_request(request: httpx.Request) -> None:
 _TRANSPORT: httpx.BaseTransport | None = None  # tests substitute a MockTransport
 
 
-@mcp.tool
-def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
-    """Fetch a URL and return its content as reviewable text. Web pages come
-    back as their main content in markdown (article, README, product text),
-    with navigation, menus and footers removed (when too little content is
-    found, the whole page comes back instead); set full_page=True when you
-    need the whole page, e.g. a site's navigation or an index of links.
-    JSON/XML/CSV/source code come back as-is, and documents like
-    PDF/docx/xlsx/pptx as extracted text. Images and executables are never
-    rendered or run — only their metadata is reported. Only public internet
-    addresses can be fetched: LAN, localhost and other private addresses are
-    refused, including via redirects. max_chars is capped at 20,000 (set by
-    FETCH_MAX_CHARS); for a longer document, fetch a more specific page."""
+# Recently fetched pages, so paging through one document with `start`
+# downloads and extracts it once. Keyed by (url, full_page); short-lived and
+# small, because pages change and each entry can be large.
+_PAGE_CACHE: dict[tuple[str, bool], tuple[float, str, str]] = {}
+_PAGE_CACHE_TTL_S = 600
+_PAGE_CACHE_MAX = 16
+
+
+def _load_text(url: str, full_page: bool) -> tuple[str | None, str, str]:
+    """(final, text, note): `final` is a complete answer (an error, an image's
+    metadata, a binary file report) to return as-is; otherwise `text` is the
+    page's reviewable text and `note` the extraction header."""
+    key = (url, full_page)
+    hit = _PAGE_CACHE.get(key)
+    if hit and time.monotonic() - hit[0] < _PAGE_CACHE_TTL_S:
+        return None, hit[1], hit[2]
     try:
         with httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0),
                           follow_redirects=True, transport=_TRANSPORT,
@@ -254,7 +258,7 @@ def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
                           headers={"User-Agent": "makerops-mcp-tools/0.1"}) as client, \
                 client.stream("GET", url) as resp:
             if resp.status_code >= 400:
-                return f"ERROR: {url} returned HTTP {resp.status_code}."
+                return f"ERROR: {url} returned HTTP {resp.status_code}.", "", ""
             content_type = resp.headers.get("content-type", "")
             declared_len = resp.headers.get("content-length")
             chunks, total = [], 0
@@ -263,16 +267,16 @@ def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
                 if total > config.FETCH_MAX_DOWNLOAD_BYTES:
                     return (f"ERROR: download exceeds the "
                             f"{config.FETCH_MAX_DOWNLOAD_BYTES // (1024 * 1024)} MB "
-                            f"limit (declared size: {declared_len or 'unknown'}).")
+                            f"limit (declared size: {declared_len or 'unknown'})."), "", ""
                 chunks.append(chunk)
             body = b"".join(chunks)
     except FetchBlocked as exc:
         return (f"ERROR: refused to fetch {url}: {exc}. fetch_url only reaches "
-                f"public internet addresses.")
+                f"public internet addresses."), "", ""
     except httpx.ConnectError as exc:
-        return f"ERROR: could not connect to {url}: {exc}"
+        return f"ERROR: could not connect to {url}: {exc}", "", ""
     except httpx.HTTPError as exc:
-        return f"ERROR: fetching {url} failed: {exc}"
+        return f"ERROR: fetching {url} failed: {exc}", "", ""
 
     kind, ext = _detect_kind(content_type, url, body[:4096])
     note = ""
@@ -287,26 +291,61 @@ def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
         text, note = _extract_document(body, ext)
         text = _compact(text)
     elif kind == "image":
-        return _image_metadata(url, body, content_type)
+        return _image_metadata(url, body, content_type), "", ""
     else:
         is_exe = body[:4] == b"\x7fELF" or body[:2] == b"MZ"
         return (f"BINARY FILE (not reviewed as text, never executed): {url}\n"
                 f"- declared type: {content_type or 'unknown'}\n"
                 f"- detected: {'executable' if is_exe else 'unknown binary'}\n"
-                f"- size: {len(body)} bytes")
+                f"- size: {len(body)} bytes"), "", ""
 
     if text.startswith("ERROR:"):
-        return text
+        return text, "", ""
+    if not text.strip():
+        # e.g. EUR-Lex answers bots with HTTP 202 and an empty body (a
+        # JavaScript challenge): say so instead of returning an empty page.
+        return (f"ERROR: {url} returned no readable text (HTTP {resp.status_code}, "
+                f"{len(body):,} bytes); the site may block automated reading or need "
+                f"JavaScript. Try another copy of the document or another source."), "", ""
     text = "\n".join(line.rstrip() for line in text.splitlines())
+    if len(_PAGE_CACHE) >= _PAGE_CACHE_MAX:
+        _PAGE_CACHE.pop(min(_PAGE_CACHE, key=lambda k: _PAGE_CACHE[k][0]))
+    _PAGE_CACHE[key] = (time.monotonic(), text, note)
+    return None, text, note
+
+
+@mcp.tool
+def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False,
+              start: int = 0) -> str:
+    """Fetch a URL and return its content as reviewable text. Web pages come
+    back as their main content in markdown (article, README, product text),
+    with navigation, menus and footers removed (when too little content is
+    found, the whole page comes back instead); set full_page=True when you
+    need the whole page, e.g. a site's navigation or an index of links.
+    JSON/XML/CSV/source code come back as-is, and documents like
+    PDF/docx/xlsx/pptx as extracted text. Images and executables are never
+    rendered or run — only their metadata is reported. Only public internet
+    addresses can be fetched: LAN, localhost and other private addresses are
+    refused, including via redirects. max_chars is capped at 20,000 (set by
+    FETCH_MAX_CHARS). start: character offset to read from, for paging
+    through a long document (the truncation note gives the next offset)."""
+    final, text, note = _load_text(url, full_page)
+    if final is not None:
+        return final
     limit = max(1, min(max_chars, config.FETCH_MAX_CHARS))
-    if len(text) > limit:
+    start = max(0, min(start, len(text)))
+    end = min(len(text), start + limit)
+    part = text[start:end]
+    if start:
+        part = f"[chars {start:,}–{end:,} of {len(text):,}]\n" + part
+    if end < len(text):
         if limit < config.FETCH_MAX_CHARS:
-            hint = f"re-fetch with a larger max_chars (up to {config.FETCH_MAX_CHARS}) for more"
+            hint = (f"re-fetch with a larger max_chars (up to {config.FETCH_MAX_CHARS}), "
+                    f"or start={end} for the next part")
         else:
-            hint = ("this is fetch_url's ceiling; for the rest, fetch a more specific "
-                    "page (a section, subpage or chapter)")
-        text = text[:limit] + f"\n... [truncated at {limit} chars; {hint}]"
-    return taint.wrap_untrusted(url, (note + text) if note else text)
+            hint = f"for the next part, fetch again with start={end}"
+        part += f"\n... [truncated at {end:,} of {len(text):,} chars; {hint}]"
+    return taint.wrap_untrusted(url, (note + part) if note and not start else part)
 
 
 def _extract_document(body: bytes, ext: str) -> tuple[str, str]:

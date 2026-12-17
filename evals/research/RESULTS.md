@@ -177,6 +177,67 @@ read past 20,000 characters without loading all of the text into the
 agent's context. That is the paged `read_document` reader, measured as its
 own arm.
 
+## Arm: `read_document`, a paged reader for long documents
+
+The fetch ceiling left one failure: the passage the agent needs sits past
+the first 20,000 characters of a long official document (a datasheet, a
+spec, an IPCC chapter). `read_document(url, question)` reads such a
+document with a team of tool-less readers, one 12,000-character part each:
+
+- In a long document, only the 15 parts that best match the question's
+  terms are read, out of up to 2.4 million characters.
+- Each reader gets the question plus what earlier parts found.
+- Each returns at most 3 verbatim quotes and a one-line finding.
+- Code drops any quote that is not in the text.
+
+The agent gets the findings and the checked quotes, a few hundred tokens,
+wrapped as untrusted content. `fetch_url` gained a `start` offset and a
+10-minute page cache, so a document is downloaded once per read.
+
+Same model, prompt (plus one sentence about the tool), questions, judge
+and 3 trials. Results are in `results/2026-12-17-qwen4_35b-64k--readdoc.json`
+(first version) and `--readdoc2.json` (the version in this PR).
+
+**The first version made long-document answers worse; the second fixed
+that.**
+
+| Check | Prompt + ceiling | Reader v1 | Reader v2 |
+| --- | ---: | ---: | ---: |
+| Briefs passing, all 20 questions | 36/60 | 36/60 | **44/60** |
+| Supported findings | 243/290 (84%) | 229/275 (83%) | **254/289 (88%)** |
+| Expected fact or honest "not public" | 53/54 | 53/54 | **54/54** |
+| Primary source cited | 53/60 | 47/60 | **57/60** |
+| Runs that hit the 40-step limit | 3 | 4 | **0** |
+| Briefs with no numbered findings | 3 | 3 | **0** |
+| Passing, 9 long-document questions | 14/27 | 10/27 | **20/27** |
+| Passing, 11 short-answer questions | 22/33 | 26/33 | 24/33 |
+| Median run time, long-document questions | 103 s | 166 s | **77 s** |
+
+v2 passes per trial were 14, 17 and 13 of 20. The biggest single gain is
+methane-gwp100, which went from 0/3 to 3/3. On the short-answer questions,
+22, 26 and 24 are all within noise of each other: the tool is rarely called
+there.
+
+**Why v1 failed:**
+
+1. It read from the top and stopped at 180,000 characters, so it saw 13% of
+   the 1.36-million-character RP2040 datasheet.
+2. Its readers returned 30 or more loosely related quotes per document.
+3. Each reader rewrote the running notes, so the last reader's "values not
+   found" erased an earlier part's find.
+4. EUR-Lex answers bots with HTTP 202 and an empty body, which `fetch_url`
+   returned as an empty page.
+5. The agent re-read the same document up to three times.
+
+v2 fixes these in order:
+
+1. Part selection by the question's terms.
+2. A cap of 3 quotes per part and 12 in total.
+3. A findings list that only grows.
+4. An error from `fetch_url` for pages with no readable text.
+5. A third read of a URL within 10 minutes returns the earlier result with
+   a note to go elsewhere.
+
 ## Judge notes
 
 - **Noise.** Even with three votes per finding, two judgings of the same

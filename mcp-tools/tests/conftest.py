@@ -86,3 +86,10 @@ def notifications(monkeypatch):
     sent: list[tuple[str, dict]] = []
     monkeypatch.setattr(policy, "_notify", lambda event, payload: sent.append((event, payload)))
     return sent
+
+
+@pytest.fixture(autouse=True)
+def _fresh_page_cache(monkeypatch):
+    """fetch_url caches pages for paging; no test may see another's page."""
+    from tools import web
+    monkeypatch.setattr(web, "_PAGE_CACHE", {})
