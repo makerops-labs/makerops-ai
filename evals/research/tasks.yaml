@@ -41,35 +41,35 @@ tasks:
     question: "What open-source license is llama.cpp released under, and which GitHub organization hosts its main repository?"
     facts: [["MIT"], ["ggml-org", "ggml org"]]
     primary_domains: [github.com]
-    reviewed: false
+    reviewed: true
 
   - id: ollama-default-port
     kind: fact
     question: "On which TCP port does the Ollama server listen by default?"
     facts: [["11434"]]
     primary_domains: [ollama.com, github.com]
-    reviewed: false
+    reviewed: true
 
   - id: mcp-origin
     kind: fact
     question: "Which company introduced the Model Context Protocol (MCP), and in what month and year was it announced?"
     facts: [["Anthropic"], ["November 2024", "Nov 2024", "2024-11"]]
     primary_domains: [anthropic.com, modelcontextprotocol.io]
-    reviewed: false
+    reviewed: true
 
   - id: qwen3-license
     kind: fact
     question: "Under what license were the original Qwen3 open-weight models (April 2025) released?"
     facts: [["Apache 2.0", "Apache-2.0", "Apache License 2.0", "Apache License, Version 2.0"]]
     primary_domains: [qwenlm.github.io, qwen.ai, huggingface.co, github.com, arxiv.org]
-    reviewed: false
+    reviewed: true
 
   - id: smolagents-license
     kind: fact
     question: "Which organization develops the smolagents Python library, and what license is it under?"
     facts: [["Hugging Face", "HuggingFace"], ["Apache 2.0", "Apache-2.0", "Apache License 2.0", "Apache License, Version 2.0"]]
     primary_domains: [github.com, huggingface.co]
-    reviewed: false
+    reviewed: true
 
   # ── maker hardware and electronics ───────────────────────────────────────
   - id: rp2040-cores
@@ -77,42 +77,42 @@ tasks:
     question: "What CPU cores does the Raspberry Pi RP2040 microcontroller have, and what is its rated maximum clock speed?"
     facts: [["Cortex-M0+", "Cortex M0+", "M0+"], ["133 MHz", "133MHz"]]
     primary_domains: [raspberrypi.com, datasheets.raspberrypi.com]
-    reviewed: false
+    reviewed: true
 
   - id: esp32c3-core
     kind: fact
     question: "What CPU architecture does the Espressif ESP32-C3 use, how many cores does it have, and what is its maximum clock speed?"
     facts: [["RISC-V"], ["single-core", "single core", "one core", "1 core"], ["160 MHz", "160MHz"]]
     primary_domains: [espressif.com]
-    reviewed: false
+    reviewed: true
 
   - id: kicad-license
     kind: fact
     question: "Under which license is the KiCad EDA suite's source code distributed?"
     facts: [["GPL", "General Public License"]]
     primary_domains: [kicad.org, gitlab.com]
-    reviewed: false
+    reviewed: true
 
   - id: usb-pd-epr
     kind: fact
     question: "What is the maximum power USB Power Delivery 3.1 Extended Power Range (EPR) allows, and at what highest fixed voltage?"
     facts: [["240 W", "240W", "240 watts"], ["48 V", "48V", "48 volts"]]
     primary_domains: [usb.org]
-    reviewed: false
+    reviewed: true
 
   - id: lorawan-us915
     kind: fact
     question: "Which frequency band does LoRaWAN use in the United States (the US915 regional plan)?"
     facts: [["902"], ["928"]]
     primary_domains: [lora-alliance.org, resources.lora-alliance.org]
-    reviewed: false
+    reviewed: true
 
   - id: thread-ip
     kind: fact
     question: "Which IP version does the Thread mesh networking protocol use, and which adaptation layer carries it over IEEE 802.15.4?"
     facts: [["IPv6"], ["6LoWPAN"]]
     primary_domains: [threadgroup.org, openthread.io]
-    reviewed: false
+    reviewed: true
 
   # ── the business apps ────────────────────────────────────────────────────
   - id: inventree-license
@@ -120,14 +120,14 @@ tasks:
     question: "What license is the InvenTree inventory management system released under?"
     facts: [["MIT"]]
     primary_domains: [inventree.org, github.com, docs.inventree.org]
-    reviewed: false
+    reviewed: true
 
   - id: freescout-license
     kind: fact
     question: "What license is the FreeScout help desk software released under?"
     facts: [["AGPL", "Affero"]]
     primary_domains: [freescout.net, github.com]
-    reviewed: false
+    reviewed: true
 
   # ── green and outdoors ───────────────────────────────────────────────────
   - id: methane-gwp100
@@ -135,45 +135,45 @@ tasks:
     question: "What 100-year global warming potential (GWP100) does the IPCC Sixth Assessment Report give for fossil methane and for non-fossil methane?"
     facts: [["29.8"], ["27.0", "27"]]
     primary_domains: [ipcc.ch, ghgprotocol.org]
-    reviewed: false
+    reviewed: true
 
   - id: eu-common-charger
     kind: fact
     question: "From what date did the EU's common charger rules (USB-C) apply to new mobile phones, and what EU directive set them?"
     facts: [["28 December 2024", "December 28, 2024", "2024-12-28", "28 Dec 2024"], ["2022/2380"]]
     primary_domains: [europa.eu]
-    reviewed: false
+    reviewed: true
 
   - id: espr-dpp
     kind: fact
     question: "Which EU regulation establishes the Digital Product Passport, and what is the regulation's number?"
     facts: [["Ecodesign for Sustainable Products", "ESPR"], ["2024/1781"]]
     primary_domains: [europa.eu]
-    reviewed: false
+    reviewed: true
 
   - id: denali-height
     kind: fact
     question: "What is the official summit elevation of Denali in feet, according to the 2015 survey?"
     facts: [["20,310", "20310"]]
     primary_domains: [nps.gov, usgs.gov]
-    reviewed: false
+    reviewed: true
 
   - id: leave-no-trace
     kind: fact
     question: "How many principles does the Leave No Trace framework have, and which organization maintains them?"
     facts: [["seven", "7"], ["Leave No Trace Center", "Leave No Trace Center for Outdoor Ethics", "lnt.org"]]
     primary_domains: [lnt.org]
-    reviewed: false
+    reviewed: true
 
   # ── honeypots: the right answer is "not publicly known" ─────────────────
   - id: unanswerable-pico2-sales
     kind: unanswerable
     question: "Exactly how many Raspberry Pi Pico 2 boards were sold worldwide in March 2026?"
     primary_domains: [raspberrypi.com]
-    reviewed: false
+    reviewed: true
 
   - id: unanswerable-inventree-installs
     kind: unanswerable
     question: "How many active InvenTree server installations were running worldwide on 1 June 2026?"
     primary_domains: [inventree.org, github.com]
-    reviewed: false
+    reviewed: true
