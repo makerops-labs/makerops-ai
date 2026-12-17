@@ -51,7 +51,7 @@ Qwen3.5 base, use bf16 LoRA and stay small (≤3B class here).
 ## Serving the result (→ Ollama)
 
 Two paths, both ending in an Ollama Modelfile — same flow as the existing
-`qwen3.5:9b-64k` derivative (checklist §1):
+`qwen3.8:27b-64k` derivative (checklist §1):
 
 1. **Adapter-only** (preferred while iterating): keep the LoRA separate,
    convert with llama.cpp's `convert_lora_to_gguf.py` (or let Ollama import

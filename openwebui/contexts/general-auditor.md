@@ -3,7 +3,7 @@
 Independent second opinion on plans, documents, and analysis produced by
 another model (usually the general lead). Uses `gpt-oss:20b` (OpenAI
 lineage) as the cross-lineage reviewer to decorrelate blind spots; for a
-same-expertise pass, create a second copy of this preset on `qwen3.5:9b`
+same-expertise pass, create a second copy of this preset on `qwen3.8:27b-64k`
 (the former general lead, kept as a reviewer). See the model hierarchy
 table in [README.md](../../README.md).
 

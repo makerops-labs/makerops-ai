@@ -3,8 +3,9 @@
 Visual output: diagrams via draw.io and image-to-3D models via TRELLIS.
 Image generation (text-to-image) is not available.
 
-- **Base model:** `qwen3.5:9b` (natively multimodal — attach an image to the
-  chat and it can critique it)
+- **Base model:** `qwen3.8:27b-64k` (natively multimodal — attach an image to
+  the chat and it can critique it; ~7.8 tok/s, so image chats are slower than
+  they were on the retired qwen3.5:9b)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/drawio/`,
   `.../mcp/trellis/`
 

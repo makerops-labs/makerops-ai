@@ -126,7 +126,7 @@ phased upgrades and trims described in
   workspace-model preset (Research Assistant, Ops Assistant, Coding
   Assistant, …) rather than a bare model — presets carry the right system
   prompt, tool scope, and baseline context. Attach an image to any
-  qwen3.5 chat for vision; use the mic/speaker buttons once speech
+  qwen3.8:27b-64k chat for vision (Studio preset); use the mic/speaker buttons once speech
   is wired.
 - **Agents** at <http://localhost:8090> (or `agents.localhost`): give the
   manager a task; it delegates to web_researcher / coder / ops / auditor.
@@ -434,7 +434,7 @@ The complete, ordered walkthrough is
 bottom; each phase is independently useful. In outline:
 
 1. Start Ollama (in makerops-core) and pull the models from the hierarchy
-   table ([docs/model-stack.md](docs/model-stack.md)), including the `qwen3.5:9b-64k` derivative (checklist §1).
+   table ([docs/model-stack.md](docs/model-stack.md)), including the `qwen3.8:27b-64k` derivative (checklist §1).
 2. Start SearXNG, then mcp-tools (note the approvals URL+token it prints),
    then Open WebUI / smolagents / speech. Each `start.sh` creates `.env`
    from `.env.example` on first run.

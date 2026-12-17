@@ -40,12 +40,11 @@ engineer phases, hardware/KiCad specialist and n8n_builder — it beats
 `qwen3.8:27b-64k` on DeepSWE 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6 and
 decodes ~50 vs ~7.8 tok/s (one resident model; the trellis stop-first RAM
 gotcha now applies to agent jobs too; qwen3.6:35b retired 2026-12-15),
-`qwen3.8:27b-64k` coding reviewer (old lead; natively multimodal, but no preset or agent uses it for vision;
+`qwen3.8:27b-64k` coding reviewer + general reviewer + vision lead (old lead; natively multimodal, Studio preset; ~7.8 tok/s;
 for qwen3.8:27b the `-64k` derivative is required, not
 the bare tag — its reasoning exhausts Ollama's 4k default context before
-producing output, observed 2026-08-28), `qwen3.5:9b` vision +
-light presets (former
-general lead, now also a general reviewer), `qwen3-embedding:0.6b` RAG.
+producing output, observed 2026-08-28), light presets run on `qwen4:35b-64k`
+(qwen3.5 retired 2026-12-17), `qwen3-embedding:0.6b` RAG.
 Switch leads on benchmark evidence (no local A/B gate); old lead becomes a
 reviewer. On a switch update: `SMOLAGENTS_*_MODEL_ID` env vars,
 `openwebui/contexts/*.md` base models, the docs/model-stack.md table. The debate system
@@ -291,7 +290,7 @@ docs/model-stack.md.
 
 ## Dependencies on makerops-core (sibling checkout `../makerops-core`)
 
-- **Ollama** (11434) serves all models; the `qwen3.5:9b-64k` derivative is
+- **Ollama** (11434) serves all models; the `qwen3.8:27b-64k` derivative is
   created via Modelfile (checklist §1).
 - **name-proxy** integration is drop-in only: copy `proxy/local-ai.conf.template`,
   `proxy/local-services.json`, `proxy/icons/ → html/local-icons/` into core

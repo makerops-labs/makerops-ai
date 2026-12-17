@@ -59,10 +59,10 @@ def _model_list(env_var: str, default: str) -> list[str]:
 # Researcher preset — see docs/model-stack.md's 2026-08-28 note).
 CODING_REVIEW_MODEL_IDS = _model_list("SMOLAGENTS_CODING_REVIEW_MODEL_IDS",
                                       "qwen3.8:27b-64k,gpt-oss:20b")
-# qwen3.5:9b is the former general lead, kept as a reviewer per the
-# lead-switch convention (old lead becomes a reviewer).
+# qwen3.8:27b-64k (former general lead; qwen3.5 retired 2026-12-17) is kept as
+# a reviewer per the lead-switch convention (old lead becomes a reviewer).
 GENERAL_REVIEW_MODEL_IDS = _model_list("SMOLAGENTS_GENERAL_REVIEW_MODEL_IDS",
-                                       "qwen3.5:9b,gpt-oss:20b")
+                                       "qwen3.8:27b-64k,gpt-oss:20b")
 
 DATA_DIR = os.environ.get("SMOLAGENTS_DATA_DIR", "./data")
 MAX_STEPS = int(os.environ.get("SMOLAGENTS_MAX_STEPS", "12"))

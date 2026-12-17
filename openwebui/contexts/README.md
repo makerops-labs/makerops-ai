@@ -43,7 +43,7 @@ tuning you do in the UI.
    - **System prompt**: paste from the preset file.
    - **Tools**: tick the connections listed in the preset.
    - **Advanced params → Function calling: Native** (recommended for the
-     qwen3.5/qwen4 leads; revert to Default if tool calls get unreliable
+     qwen4 leads; revert to Default if tool calls get unreliable
      on a given base model).
    - **Capabilities: turn OFF Web Search, Builtin Tools, Code Interpreter,
      Image Generation, and Terminal.** These are OpenWebUI's own native
@@ -82,7 +82,7 @@ domain endpoint also carries a `current_datetime` tool (alongside
 | [Knowledge Curator](knowledge-curator.md) | qwen4-35b-64k | outline, web, approvals |
 | [Inventory Manager](inventory-manager.md) | qwen4-35b-64k | inventree, approvals, web |
 | [Coding Assistant](coding-assistant.md) | qwen4-35b-64k | web |
-| [Studio](studio.md) | qwen3.5:9b | drawio, trellis, web |
+| [Studio](studio.md) | qwen3.8:27b-64k | drawio, trellis, web |
 | [Code Auditor](code-auditor.md) | gpt-oss:20b | web |
 | [General Auditor](general-auditor.md) | gpt-oss:20b | web |
 | [Hardware Builder](hardware-builder.md) | qwen4-35b-64k | hardware, project, web |

@@ -22,9 +22,13 @@ Choose **Custom Endpoint** and enter:
 | --- | --- |
 | Base URL | `http://localhost:11434/v1` |
 | API key | `no-key` (Ollama ignores it, but a value is required) |
-| Model | `qwen3.5:9b-64k` |
+| Model | `qwen3.8:27b-64k` |
 
 Settings persist in `~/.hermes/config.yaml`.
+
+> Note (2026-12-17): the profile used `qwen3.5:9b-64k` until qwen3.5 was
+> retired from the stack. An existing `~/.hermes/config.yaml` must be
+> re-pointed.
 
 ### Model requirements
 
@@ -32,13 +36,9 @@ Hermes needs a tool-calling model with a **context window of at least 64K**.
 Ollama's default context is far smaller, which is why the stack ships a
 derived model (created in [ai-setup-checklist.md](ai-setup-checklist.md)):
 
-```bash
-printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 64000\n' | \
-  docker exec -i ollama sh -c 'cat > /tmp/Modelfile && ollama create qwen3.5:9b-64k -f /tmp/Modelfile'
-```
-
-`qwen3.5:9b-64k` supports native tool calling and stays quick enough for an
-interactive host-level agent. The general-domain lead is now
+`qwen3.8:27b-64k` supports native tool calling and a 64K context. It decodes
+at about 7.8 tokens/s on this rig, so Hermes is slower than it was on the
+retired 9b. The general-domain lead is now
 `qwen4:35b-64k` (see the model hierarchy table in
 [docs/model-stack.md](model-stack.md)) — use it here instead if answer quality matters
 more than latency, minding the stop-trellis-first RAM gotcha.

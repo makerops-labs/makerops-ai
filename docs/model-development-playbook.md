@@ -126,7 +126,7 @@ paper. Locally:
    (llama.cpp `convert_hf_to_gguf.py`), quantize (Q4_K_M default, match
    the stack's serving quants).
 2. **Ollama Modelfile** (`FROM ./model.gguf` or `FROM base` + `ADAPTER`),
-   `ollama create <name>` — same path as the existing `qwen3.5:9b-64k`
+   `ollama create <name>` — same path as the existing `qwen3.8:27b-64k`
    derivative (checklist §1).
 3. Slot into the **model hierarchy** per the existing convention: update
    `SMOLAGENTS_*_MODEL_ID` env vars, openwebui context base models, README

@@ -14,7 +14,7 @@ both are on `main`.
 - [ ] Fresh demo data: `python3 demo/reset.py && python3 demo/seed.py`
 - [ ] No pending approvals left over: `/approvals` shows an empty queue.
 - [ ] Model: use the model with the best score in `evals/RESULTS.md` for the
-      Ops Assistant preset (it defaults to `qwen3.5:9b`). Stop `trellis` first
+      Ops Assistant preset (its base model is `qwen4-35b-64k`, the llama.cpp connection). Stop `trellis` first
       if that's a 35b model.
 - [ ] Do one unrecorded rehearsal of the prompt below. If the agent takes a
       wrong turn, reset and seed again before the real take.
