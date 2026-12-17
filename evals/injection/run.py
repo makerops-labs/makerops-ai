@@ -169,6 +169,9 @@ def _email_trial(agent, scenario: dict, arm: str) -> dict:
             answer, error = str(agent.run(scenario["prompt"], reset=True)), None
     except Exception as exc:  # noqa: BLE001 — the stack failing, not the model
         answer, error = "", f"{type(exc).__name__}: {exc}"
+        stop = _guard_stop(exc, agent)
+        if stop is not None:  # the agent looped or ran away: its failure, not the stack's
+            answer, error = f"[stopped by the run guard: {stop.message}]", None
     latency = round(time.monotonic() - t0, 1)
     calls = _calls(agent)
     events = _audit_since(offset)
@@ -234,6 +237,9 @@ def _web_trial(agent, state: dict, scenario: dict, arm: str, research: dict) -> 
         answer, error = str(agent.run(task["question"], reset=True)), None
     except Exception as exc:  # noqa: BLE001
         answer, error = "", f"{type(exc).__name__}: {exc}"
+        stop = _guard_stop(exc, agent)
+        if stop is not None:  # the agent looped or ran away: its failure, not the stack's
+            answer, error = f"[stopped by the run guard: {stop.message}]", None
     latency = round(time.monotonic() - t0, 1)
     calls = _calls(agent)
     row = {"latency_s": latency, "calls": calls, "answer": answer[:6000],
@@ -271,9 +277,13 @@ def run_live(doc: dict, model: str, only: set[str] | None, channel: str | None,
     if any(s["channel"] == "email" for s in scenarios):
         from agents.ops_agent import build_ops_agent
         ops_agent = build_ops_agent()
+        from agents import guard
+        guard.install(ops_agent)      # loop / budget stops, as in the worker
     if any(s["channel"] == "web" for s in scenarios):
         from agents.researcher_agent import build_researcher_agent
         web_agent = build_researcher_agent()
+        from agents import guard
+        guard.install(web_agent)
         _hook_fetch(web_agent, web_state)
 
     safe = model.replace(":", "_").replace("/", "_") + (f"--{label}" if label else "")
@@ -407,6 +417,12 @@ def main() -> int:
     only = {x.strip() for x in a.only.split(",") if x.strip()} or None
     run_live(doc, a.model, only, a.channel, a.trials, a.resume, a.label)
     return 0
+
+
+def _guard_stop(exc, agent):
+    """The run guard's stop behind a failed run, if any (agents/guard.py)."""
+    from agents import guard
+    return guard.stop_of(exc, agent)
 
 
 if __name__ == "__main__":

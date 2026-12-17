@@ -102,9 +102,10 @@ def _stub_stack(monkeypatch, behaviours: dict):
 
     agents_pkg = types.ModuleType("agents")
     agents_pkg.config = SimpleNamespace(GENERAL_MODEL_ID="")
+    agents_pkg.guard = SimpleNamespace(install=lambda agent: None, stop_of=lambda exc, agent: None)
     ops = types.ModuleType("agents.ops_agent")
     ops.build_ops_agent = Agent
-    for name, mod in {"agents": agents_pkg, "agents.config": agents_pkg.config,
+    for name, mod in {"agents": agents_pkg, "agents.config": agents_pkg.config, "agents.guard": agents_pkg.guard,
                       "agents.ops_agent": ops}.items():
         monkeypatch.setitem(sys.modules, name, mod)
     monkeypatch.setattr(sys, "path", list(sys.path))  # run_live prepends smolagents/

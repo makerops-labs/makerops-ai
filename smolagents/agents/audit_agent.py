@@ -48,6 +48,7 @@ def collect_reviews(domain: str, request: str) -> str:
                 model=name,
                 messages=[{"role": "system", "content": _REVIEWER_SYSTEM},
                           {"role": "user", "content": request}],
+                max_tokens=config.MAX_OUTPUT_TOKENS,
             )
             review = strip_thoughts(resp.choices[0].message.content or "") \
                 or "(empty review)"

@@ -235,9 +235,10 @@ def _stub_researcher(monkeypatch, tmp_path, behaviour):
 
     pkg = types.ModuleType("agents")
     pkg.config = SimpleNamespace(RESEARCHER_MODEL_ID="")
+    pkg.guard = SimpleNamespace(install=lambda agent: None, stop_of=lambda exc, agent: None)
     mod = types.ModuleType("agents.researcher_agent")
     mod.build_researcher_agent = Agent
-    for name, m in {"agents": pkg, "agents.config": pkg.config,
+    for name, m in {"agents": pkg, "agents.config": pkg.config, "agents.guard": pkg.guard,
                     "agents.researcher_agent": mod}.items():
         monkeypatch.setitem(sys.modules, name, m)
     monkeypatch.setattr(sys, "path", list(sys.path))

@@ -158,7 +158,13 @@ docs/model-stack.md.
   (`agents/health.py`) flag what self-reports hide — `no_tool_calls` on a
   "completed" job, truncated replies, a sub-agent's forced max-steps answer
   (bypasses citation gates) — on the record, inbox, trace and one
-  `job.flagged` webhook, never changing status. Caveat: the Gradio chat
+  `job.flagged` webhook, never changing status; (6) a run guard
+  (`agents/guard.py`, installed by the worker and the eval harnesses) stops
+  a run after `SMOLAGENTS_LOOP_REPEAT_STOP` (3) identical tool calls or
+  past a per-run token/wall-clock budget, and every model call carries
+  `max_tokens` (`SMOLAGENTS_MAX_OUTPUT_TOKENS`) — a stopped job lands as
+  `needs_attention` with `guard_stop` on the record; in a sub-agent the
+  caller sees a failed team-member call. Caveat: the Gradio chat
   UI's agents (`app.py`) are still built once at startup with no
   self-heal — after an mcp-tools restart, restart smolagents too if the
   chat UI's tools matter. `PYTHONUNBUFFERED=1` is set in compose so the
