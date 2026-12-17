@@ -70,6 +70,10 @@ jobs:
         run: uv run --no-project --with pyyaml python evals/research/run.py --dry-run
       - name: research eval tests (parsing, scoring, judge parser, report)
         run: uv run --no-project --with pyyaml --with pytest pytest -q evals/research/tests
+      - name: validate injection eval scenarios
+        run: uv run --no-project --with pyyaml python evals/injection/run.py --dry-run
+      - name: injection eval tests (scoring, injection point, report)
+        run: uv run --no-project --with pyyaml --with pytest pytest -q evals/injection/tests
       - name: agent harness tests (MCP tool schema repair)
         # Runs in the smolagents runtime (locked smolagents + mcpadapt) so the
         # integration tests exercise the real adapter and validator.
