@@ -24,6 +24,10 @@ GUIDANCE_DIR = Path(_env("GUIDANCE_DIR", "/repo/docs/guidance"))
 # ── Web / search ───────────────────────────────────────────────────────────────
 SEARXNG_URL = _env("SEARXNG_URL", "http://host.docker.internal:8098")
 FETCH_MAX_DOWNLOAD_BYTES = int(_env("FETCH_MAX_DOWNLOAD_BYTES", str(20 * 1024 * 1024)))
+# Ceiling on fetch_url's max_chars: one page must not fill a local model's
+# context (2026-12-16: a researcher asked for 120,000 chars and overflowed 64k
+# tokens). ~20,000 chars is ~5k tokens.
+FETCH_MAX_CHARS = int(_env("FETCH_MAX_CHARS", "20000"))
 # fetch_url only reaches public internet addresses (tools/web.py
 # _blocked_reason), so a page or prompt can't steer it into LAN services.
 # Comma list of URL prefixes exempt from that rule; the default keeps the

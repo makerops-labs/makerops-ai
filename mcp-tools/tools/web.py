@@ -245,7 +245,8 @@ def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
     PDF/docx/xlsx/pptx as extracted text. Images and executables are never
     rendered or run — only their metadata is reported. Only public internet
     addresses can be fetched: LAN, localhost and other private addresses are
-    refused, including via redirects."""
+    refused, including via redirects. max_chars is capped at 20,000 (set by
+    FETCH_MAX_CHARS); for a longer document, fetch a more specific page."""
     try:
         with httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0),
                           follow_redirects=True, transport=_TRANSPORT,
@@ -297,8 +298,14 @@ def fetch_url(url: str, max_chars: int = 8000, full_page: bool = False) -> str:
     if text.startswith("ERROR:"):
         return text
     text = "\n".join(line.rstrip() for line in text.splitlines())
-    if len(text) > max_chars:
-        text = text[:max_chars] + f"\n... [truncated at {max_chars} chars; re-fetch with a larger max_chars for more]"
+    limit = max(1, min(max_chars, config.FETCH_MAX_CHARS))
+    if len(text) > limit:
+        if limit < config.FETCH_MAX_CHARS:
+            hint = f"re-fetch with a larger max_chars (up to {config.FETCH_MAX_CHARS}) for more"
+        else:
+            hint = ("this is fetch_url's ceiling; for the rest, fetch a more specific "
+                    "page (a section, subpage or chapter)")
+        text = text[:limit] + f"\n... [truncated at {limit} chars; {hint}]"
     return taint.wrap_untrusted(url, (note + text) if note else text)
 
 
