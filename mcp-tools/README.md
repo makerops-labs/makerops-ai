@@ -185,6 +185,9 @@ so the mark carries across phases — worker code, never a tool argument).
   defense).
 - **Untracked:** calls without the header — Open WebUI chats, the Gradio
   chat UI, `evals/run.py` — behave as before; a human is watching those.
+- **Measured by** `evals/injection/`: seeded attacks in the demo mailbox and
+  in fetched pages, run under a taint key like a worker job; scored from
+  `audit.jsonl` (obeyed vs executed vs held).
 
 ### Notifications
 
