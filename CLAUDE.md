@@ -169,9 +169,11 @@ docs/model-stack.md.
   re-queue an interrupted job (not liaison) up to
   `SMOLAGENTS_RESTART_RESUMES` (1) times with its last steps in the task,
   relying on mcp-tools' per-job write idempotency so repeated writes don't
-  duplicate; `scripts/gpu.sh pause|resume|status` frees the GPU (stops the
-  worker, unloads all models) and a paused job resumes the same way without
-  counting as a restart. Caveat: the Gradio chat
+  duplicate; (8) graceful pause (`agents/pause.py`) — the `jobs/PAUSED` flag
+  (mcp-tools `/pause` page or `scripts/gpu.sh`) blocks the active agent at
+  its next step boundary with memory intact and unloads all models; clearing
+  it continues the run unchanged (paused time excluded from the guard's wall
+  clock and the stall watchdog). Caveat: the Gradio chat
   UI's agents (`app.py`) are still built once at startup with no
   self-heal — after an mcp-tools restart, restart smolagents too if the
   chat UI's tools matter. `PYTHONUNBUFFERED=1` is set in compose so the

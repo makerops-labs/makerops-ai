@@ -8,6 +8,7 @@ Endpoints:
                     the same tree backs the tools_help() MCP tool present on
                     every domain endpoint
   /approvals      — human review UI for gated write actions (+ audit history)
+  /pause          — graceful pause/resume of the agent worker (frees the GPU)
   /healthz        — liveness + mounted-domain report
   /               — redirects to /approvals
 """
@@ -176,7 +177,8 @@ ul.dlv a{color:#5ba8d4}
 """
 
 _NAV = ('<nav><a href="/approvals">Approvals</a>'
-        '<a href="/inbox">Task inbox</a></nav>')
+        '<a href="/inbox">Task inbox</a>'
+        '<a href="/pause">Pause</a></nav>')
 
 
 def _token_matches(supplied: str | None) -> bool:
@@ -396,6 +398,76 @@ async def inbox_page(request: Request):
     return resp
 
 
+# ── Graceful pause (smolagents agents/pause.py) ────────────────────────────────
+# The flag file in the shared jobs dir is the whole interface: present =
+# pause requested. The worker stops at the next step boundary, unloads the
+# models and reports in pause_state.json; removing the flag resumes it.
+
+def _pause_flag():
+    return jobs_store.JOBS_DIR / "PAUSED"
+
+
+def _pause_view() -> tuple[str, str, str]:
+    """(state, headline, detail) for the Pause page."""
+    try:
+        worker = json.loads((jobs_store.JOBS_DIR / "pause_state.json").read_text())
+    except (OSError, ValueError):
+        worker = {}
+    if not _pause_flag().exists():
+        return "running", "Running", "Agents work normally. Pause lets the current step finish, then frees the GPU."
+    if worker.get("state") == "paused":
+        unloaded = ", ".join(worker.get("unloaded") or []) or "nothing was loaded"
+        where = worker.get("at", "?")
+        job = f" (job {worker['job_id']})" if worker.get("job_id") else ""
+        return ("paused", "Paused — GPU free",
+                f"Stopped at {html.escape(where)}{html.escape(job)} since "
+                f"{html.escape(worker.get('since', '?'))}. Unloaded: {html.escape(unloaded)}. "
+                "Resume continues exactly where it stopped.")
+    return ("pausing", "Pausing…",
+            "Waiting for the current step to finish (one model reply or tool call), "
+            "then the models are unloaded. If the agent worker is stopped, the pause "
+            "takes effect when it starts.")
+
+
+async def pause_page(request: Request):
+    if (refusal := _auth_failure(request)) is not None:
+        return refusal
+    state, headline, detail = _pause_view()
+    counts = jobs_store.counts() if jobs_store.available() else {}
+    button = ("<form method='post' action='/pause/resume'><button class='approve'>Resume</button></form>"
+              if state != "running" else
+              "<form method='post' action='/pause/pause'><button class='reject'>Pause</button></form>")
+    refresh = "<meta http-equiv='refresh' content='5'>" if state == "pausing" else ""
+    body = f"""<!DOCTYPE html><html><head><meta charset="utf-8">{refresh}
+    <title>MCP Tools — Pause</title><style>{_PAGE_CSS}</style></head><body>
+    <header><h1><span>MCP Tools</span> — Agent pause</h1>
+    <div class="meta">{counts.get('queued', 0)} queued · {counts.get('running', 0)} running</div>
+    {_NAV}</header><main><div class="card">
+    <h3>{headline}</h3><p class="meta">{detail}</p>{button}
+    <p class="meta">Jobs dispatched while paused wait in the queue. Open WebUI chats
+    still load models on demand.</p></div></main></body></html>"""
+    resp = HTMLResponse(body)
+    token = request.query_params.get("token")
+    if _token_matches(token):
+        resp.set_cookie("approvals_token", token, httponly=True, max_age=86400 * 30)
+    return resp
+
+
+async def pause_action(request: Request):
+    if (refusal := _auth_failure(request)) is not None:
+        return refusal
+    verb = request.path_params["verb"]
+    if verb == "pause":
+        jobs_store.JOBS_DIR.mkdir(parents=True, exist_ok=True)
+        _pause_flag().touch()
+    elif verb == "resume":
+        _pause_flag().unlink(missing_ok=True)
+    else:
+        return HTMLResponse("unknown action", status_code=400)
+    policy._audit(f"agents.{verb}", summary=f"agent worker {verb} requested from /pause")
+    return RedirectResponse("/pause", status_code=303)
+
+
 async def context_node(request: Request):
     """Markdown node of the documentation tree; helpful 404 for unknown paths."""
     path = "/".join(p for p in (request.path_params.get("domain"),
@@ -441,6 +513,8 @@ routes = [
     Route("/approvals", approvals_page),
     Route("/approvals/{action_id}/{verb:str}", resolve_action, methods=["POST"]),
     Route("/inbox", inbox_page),
+    Route("/pause", pause_page),
+    Route("/pause/{verb:str}", pause_action, methods=["POST"]),
     # Generated media (speech audio, ...) written by tools under data/generated.
     Mount("/files", app=StaticFiles(directory=str(_GENERATED_DIR))),
     Route("/", root),

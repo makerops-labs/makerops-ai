@@ -26,7 +26,7 @@ import httpx
 from smolagents.memory import ActionStep, PlanningStep
 from smolagents.utils import AgentMaxStepsError
 
-from . import config, guard, health
+from . import config, guard, health, pause
 from .telemetry import annotate_current_span, job_trace
 from .thoughts import strip_thoughts
 from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
@@ -2135,6 +2135,9 @@ def _run_job(agents: dict, job: dict) -> None:
         # Health checks see every step of this agent and its sub-agents.
         health.register(agent)
         health.set_top(agent)
+        # Graceful pause: blocks at a step boundary while the pause flag is
+        # set (agents/pause.py). Before the guard, which raises.
+        pause.install(agent)
         # Loop / budget stops. Installed after the heartbeat and health
         # callbacks because a stop raises out of the callback chain.
         guard.install(agent)
@@ -2167,13 +2170,6 @@ def _run_job(agents: dict, job: dict) -> None:
     _run_report_segments(agent, job, workspace, _format_task)
 
 
-def _pause_marker() -> Path:
-    """Written by scripts/gpu.sh pause (inside the container) just before it
-    stops the worker: the next start treats a cut-off job as paused, which
-    does not count against RESTART_RESUMES."""
-    return _jobs_dir / "PAUSE_REQUESTED"
-
-
 def _recover_stale() -> None:
     """A record stuck in 'running' means the container died mid-job. It is
     re-queued up to config.RESTART_RESUMES times; the next run is told the
@@ -2182,7 +2178,9 @@ def _recover_stale() -> None:
     hardware phase, this also halts auto-advancement (session status ->
     stuck) rather than leaving the session silently waiting on a run that
     will never finish."""
-    paused = _pause_marker().exists()
+    # The worker was stopped while a graceful pause was requested (e.g. the
+    # machine rebooted): a cut-off job counts as paused, not restarted.
+    paused = pause.requested()
     for path in _jobs_dir.glob("job-*.json"):
         job = _load(path)
         if job and job.get("status") == "running":
@@ -2214,7 +2212,6 @@ def _recover_stale() -> None:
                 _mark_devteam_stuck(job, {"status": "failed"})
             if job.get("hardware"):
                 _mark_hardware_stuck(job, {"status": "failed"})
-    _pause_marker().unlink(missing_ok=True)
 
 
 def _persona_model_id(name: str) -> str:
@@ -2327,9 +2324,13 @@ def _worker_loop() -> None:
     _recover_stale()
     agents = _build_agents()
     print(f"[jobs] worker ready — polling {_jobs_dir} every {_POLL_S}s")
+    pause.write_state("running")
     while True:
         try:
+            pause.wait_if_paused("between jobs")
             for job in _queued_jobs():
+                if pause.wait_if_paused("between jobs"):
+                    break  # re-scan: the queue may have changed while paused
                 # Re-read in case mcp-tools cancelled it meanwhile.
                 current = _load(_job_path(job["id"]))
                 if not (current and current.get("status") == "queued"):
@@ -2383,8 +2384,12 @@ def _stall_watchdog_loop() -> None:
                 if job.get("status") != "running":
                     notified.discard(job["id"])
                     continue
-                silent_s = time.time() - (job.get("heartbeat_ts") or 0)
-                if silent_s < config.JOB_STALL_NOTIFY_S or job["id"] in notified:
+                # A pause is not a stall: count silence from the later of
+                # the last heartbeat and the last resume.
+                silent_s = time.time() - max(job.get("heartbeat_ts") or 0,
+                                             pause.last_resumed())
+                if (silent_s < config.JOB_STALL_NOTIFY_S or job["id"] in notified
+                        or pause.requested()):
                     continue
                 notified.add(job["id"])
                 # Local mutation for the webhook payload only — not saved.
