@@ -114,6 +114,79 @@ def _write_roster(manager) -> None:
     os.replace(tmp, _jobs_dir / "roster.json")
 
 
+# ── Step journal + restart resume ────────────────────────────────────────────
+# The worker appends one short line per top-level agent step to
+# steps-<job id>.jsonl beside the job's workspace (not in it: the workspace
+# listing is shown to the model). After a worker restart the interrupted job
+# is re-queued (_recover_stale) and its next run is told the last steps it
+# took. Repeated writes are safe: mcp-tools deduplicates a job's identical
+# create/effect calls (policy.py idempotency, keyed on the taint key).
+
+_JOURNAL_RESUME_STEPS = 6
+
+
+def _clip(text: str, limit: int) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def _journal_path(job: dict, workspace: Path) -> Path:
+    return workspace.parent / f"steps-{job['id']}.jsonl"
+
+
+def _journal_entry(step, segment: int) -> dict | None:
+    if not isinstance(step, ActionStep):
+        return None
+    calls = []
+    for call in step.tool_calls or []:
+        args = call.arguments
+        if not isinstance(args, str):
+            args = json.dumps(args, default=str, sort_keys=True)
+        calls.append(f"{call.name}({_clip(args, 200)})")
+    return {"ts": _now(), "segment": segment, "step": step.step_number,
+            "calls": calls, "observation": _clip(step.observations or "", 400),
+            "error": _clip(step.error, 200) if step.error else ""}
+
+
+def _append_journal(path: Path, entry: dict) -> None:
+    with path.open("a") as fh:
+        fh.write(json.dumps(entry, default=str) + "\n")
+
+
+def _resume_lines(job: dict, workspace: Path) -> list[str]:
+    """What a job re-queued after a worker restart is told about the run that
+    was cut off. Empty for every other run."""
+    if not job.get("restarts"):
+        return []
+    try:
+        rows = _journal_path(job, workspace).read_text().splitlines()
+    except OSError:
+        rows = []
+    entries = []
+    for row in rows[-_JOURNAL_RESUME_STEPS:]:
+        try:
+            entries.append(json.loads(row))
+        except ValueError:
+            continue
+    lines = ["--- RESUMED AFTER A WORKER RESTART — the previous run of this "
+             "job was cut off mid-way. Do not start over: check what already "
+             "exists (workspace, project, documents) and continue from there. "
+             "Repeating a write you already made is safe — the tool returns "
+             "the earlier result instead of writing twice — but verify first."]
+    if entries:
+        last = entries[-1]
+        lines.append(f"It stopped after step {last.get('step')} of segment "
+                     f"{last.get('segment')}. Its last steps were:")
+        for e in entries:
+            calls = "; ".join(e.get("calls") or []) or "(no tool call)"
+            outcome = (f"ERROR {e['error']}" if e.get("error")
+                       else e.get("observation") or "(no output)")
+            lines.append(f"- step {e.get('step')}: {calls} → {outcome}")
+    else:
+        lines.append("No steps were recorded before the restart.")
+    return lines
+
+
 def _format_task(job: dict, workspace: Path) -> str:
     brief = job.get("brief", {})
     lines = [
@@ -146,6 +219,7 @@ def _format_task(job: dict, workspace: Path) -> str:
             f"Write via project_write_file/project_edit_file, and update "
             f"PROJECT_CONTEXT.md and project_set_status as you progress.")
 
+    lines += _resume_lines(job, workspace)
     lines.append(
         f"Your working-memory workspace directory is {workspace} "
         "(create files with pathlib). Keep synopsis.md there current per "
@@ -1231,6 +1305,7 @@ def _format_devteam_task(job: dict, workspace: Path) -> str:
                      "in the project and in your workspace below — before "
                      "redoing any work.")
 
+    lines += _resume_lines(job, workspace)
     lines.append(
         f"Your working-memory workspace directory is {workspace} (create "
         "files with pathlib). Keep synopsis.md there current per your "
@@ -1698,6 +1773,7 @@ def _format_hardware_task(job: dict, workspace: Path) -> str:
                      "in the project and in your workspace below — before "
                      "redoing any work.")
 
+    lines += _resume_lines(job, workspace)
     lines.append(
         f"Your working-memory workspace directory is {workspace} (create "
         "files with pathlib). Keep synopsis.md there current per your "
@@ -2031,7 +2107,8 @@ def _run_job(agents: dict, job: dict) -> None:
     # specs with no step machinery — a single completion needs no
     # heartbeat beyond the running-state save above.
     if not isinstance(agent, dict):
-        agent._jobs_current = {"job": job, "tail": ""}
+        agent._jobs_current = {"job": job, "tail": "",
+                               "journal": _journal_path(job, workspace)}
 
         def _heartbeat(step, agent=agent):
             cur = getattr(agent, "_jobs_current", None)
@@ -2044,6 +2121,12 @@ def _run_job(agents: dict, job: dict) -> None:
                 pass
             cur["job"]["log_tail"] = cur["tail"]
             _save(cur["job"])
+            try:
+                entry = _journal_entry(step, cur["job"].get("segments", 1))
+                if entry:
+                    _append_journal(cur["journal"], entry)
+            except Exception:  # noqa: BLE001 — the journal must never kill a job
+                pass
 
         if not getattr(agent, "_jobs_heartbeat", False):
             agent.step_callbacks.register(ActionStep, _heartbeat)
@@ -2085,15 +2168,26 @@ def _run_job(agents: dict, job: dict) -> None:
 
 
 def _recover_stale() -> None:
-    """A record stuck in 'running' means the container died mid-job. For a
-    debate turn, a devteam phase, or a hardware phase, this also halts
-    auto-advancement (session status -> stuck) rather than leaving the
-    session silently waiting on a run that will never finish — the ordinary
-    job queue has no such follow-on step to get stuck, so this only
-    matters for the session-backed queues."""
+    """A record stuck in 'running' means the container died mid-job. It is
+    re-queued up to config.RESTART_RESUMES times; the next run is told the
+    steps it already took (_resume_lines). Liaison turns are never resumed.
+    Past that, it fails — and for a debate turn, a devteam phase, or a
+    hardware phase, this also halts auto-advancement (session status ->
+    stuck) rather than leaving the session silently waiting on a run that
+    will never finish."""
     for path in _jobs_dir.glob("job-*.json"):
         job = _load(path)
         if job and job.get("status") == "running":
+            restarts = int(job.get("restarts", 0))
+            if not job.get("liaison") and restarts < config.RESTART_RESUMES:
+                job.update(status="queued", restarts=restarts + 1,
+                           resumed_at=_now())
+                _save(job)
+                _notify("job.resumed", job)
+                print(f"[jobs] {job['id']} was running when the worker "
+                      f"restarted; re-queued to resume (restart "
+                      f"{restarts + 1}/{config.RESTART_RESUMES})", flush=True)
+                continue
             job.update(status="failed", finished_at=_now(),
                        error="worker restarted mid-job")
             _save(job)

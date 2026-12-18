@@ -106,6 +106,11 @@ MANAGER_MAX_STEPS = int(os.environ.get("SMOLAGENTS_MANAGER_MAX_STEPS", "32"))
 MAINTAINER_MAX_STEPS = int(os.environ.get("SMOLAGENTS_MAINTAINER_MAX_STEPS", "30"))
 PLANNING_INTERVAL = int(os.environ.get("SMOLAGENTS_PLANNING_INTERVAL", "5"))
 MAX_SEGMENTS = int(os.environ.get("SMOLAGENTS_MAX_SEGMENTS", "8"))
+# A job still "running" when the worker starts was interrupted by a restart.
+# It is re-queued this many times (resuming from its step journal and
+# synopsis) before being failed as before. 0 = always fail. Liaison turns are
+# never resumed: someone is waiting on them live.
+RESTART_RESUMES = max(0, int(os.environ.get("SMOLAGENTS_RESTART_RESUMES", "1")))
 
 # Background job queue shared with mcp-tools (agent_dispatch) via bind mount.
 JOBS_DIR = os.path.join(DATA_DIR, "jobs")
