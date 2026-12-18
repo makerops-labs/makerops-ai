@@ -13,12 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from smolagents.memory import ActionStep, PlanningStep, ToolCall  # noqa: E402
 from smolagents.monitoring import Timing  # noqa: E402
 
-from agents import config, jobs  # noqa: E402
+from agents import config, jobs, pause  # noqa: E402
 
 
 @pytest.fixture
 def queue(tmp_path, monkeypatch):
     monkeypatch.setattr(jobs, "_jobs_dir", tmp_path)
+    monkeypatch.setattr(config, "JOBS_DIR", str(tmp_path))
     monkeypatch.setattr(config, "RESTART_RESUMES", 1)
     events, stuck = [], []
     monkeypatch.setattr(jobs, "_notify", lambda event, job: events.append(event))
@@ -147,3 +148,29 @@ def test_worker_journals_each_step_of_a_real_run(tmp_path, monkeypatch):
     assert [r["step"] for r in rows] == [1, 2, 3]
     assert rows[0]["calls"] == ['lookup({"query": "same"})']
     assert "nothing found" in rows[0]["observation"]
+
+
+def test_job_cut_off_while_paused_resumes_without_using_up_restarts(queue):
+    """The worker stopped while a pause was requested (e.g. a reboot)."""
+    put, get, events, stuck = queue
+    put(restarts=1)                                # restart budget already spent
+    pause.flag_path().touch()
+    jobs._recover_stale()
+    job = get()
+    assert job["status"] == "queued" and job["pauses"] == 1 and job["restarts"] == 1
+    assert pause.flag_path().exists(), "the pause stays requested until a human clears it"
+
+
+def test_paused_liaison_turn_still_fails(queue):
+    put, get, events, stuck = queue
+    put(liaison={"session": "x"})
+    pause.flag_path().touch()
+    jobs._recover_stale()
+    assert get()["status"] == "failed"
+
+
+def test_paused_job_is_told_its_last_steps(tmp_path):
+    workspace = tmp_path / "w"
+    workspace.mkdir()
+    lines = jobs._resume_lines({"id": "j", "pauses": 1}, workspace)
+    assert "RESTART OR PAUSE" in lines[0]

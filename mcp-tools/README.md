@@ -21,6 +21,7 @@ Built with [FastMCP](https://gofastmcp.com) + httpx. No other framework.
   (both need `Authorization: Bearer <MCPTOOLS_TOKEN>` — see below)
 - Approvals UI: <http://mcp.localhost/approvals> (token printed by start.sh)
 - Task inbox (agent jobs): <http://mcp.localhost/inbox> (same token/cookie)
+- Agent pause (graceful, frees the GPU): <http://mcp.localhost/pause> (same token/cookie; see smolagents README "Pausing to free the GPU")
 - Generated media (speech audio, ...): `http://mcp.localhost/files/...`
 - Health: `http://localhost:8099/healthz`
 

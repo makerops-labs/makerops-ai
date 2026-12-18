@@ -26,7 +26,7 @@ import httpx
 from smolagents.memory import ActionStep, PlanningStep
 from smolagents.utils import AgentMaxStepsError
 
-from . import config, guard, health
+from . import config, guard, health, pause
 from .telemetry import annotate_current_span, job_trace
 from .thoughts import strip_thoughts
 from .tools import get_domain_tools, reset_tools, taint_scope, tools_session_alive
@@ -154,9 +154,9 @@ def _append_journal(path: Path, entry: dict) -> None:
 
 
 def _resume_lines(job: dict, workspace: Path) -> list[str]:
-    """What a job re-queued after a worker restart is told about the run that
-    was cut off. Empty for every other run."""
-    if not job.get("restarts"):
+    """What a job re-queued after a worker restart or a pause is told about
+    the run that was cut off. Empty for every other run."""
+    if not (job.get("restarts") or job.get("pauses")):
         return []
     try:
         rows = _journal_path(job, workspace).read_text().splitlines()
@@ -168,8 +168,8 @@ def _resume_lines(job: dict, workspace: Path) -> list[str]:
             entries.append(json.loads(row))
         except ValueError:
             continue
-    lines = ["--- RESUMED AFTER A WORKER RESTART — the previous run of this "
-             "job was cut off mid-way. Do not start over: check what already "
+    lines = ["--- RESUMED AFTER A WORKER RESTART OR PAUSE — the previous run "
+             "of this job was cut off mid-way. Do not start over: check what already "
              "exists (workspace, project, documents) and continue from there. "
              "Repeating a write you already made is safe — the tool returns "
              "the earlier result instead of writing twice — but verify first."]
@@ -2135,6 +2135,9 @@ def _run_job(agents: dict, job: dict) -> None:
         # Health checks see every step of this agent and its sub-agents.
         health.register(agent)
         health.set_top(agent)
+        # Graceful pause: blocks at a step boundary while the pause flag is
+        # set (agents/pause.py). Before the guard, which raises.
+        pause.install(agent)
         # Loop / budget stops. Installed after the heartbeat and health
         # callbacks because a stop raises out of the callback chain.
         guard.install(agent)
@@ -2175,9 +2178,20 @@ def _recover_stale() -> None:
     hardware phase, this also halts auto-advancement (session status ->
     stuck) rather than leaving the session silently waiting on a run that
     will never finish."""
+    # The worker was stopped while a graceful pause was requested (e.g. the
+    # machine rebooted): a cut-off job counts as paused, not restarted.
+    paused = pause.requested()
     for path in _jobs_dir.glob("job-*.json"):
         job = _load(path)
         if job and job.get("status") == "running":
+            if paused and not job.get("liaison"):
+                job.update(status="queued", pauses=int(job.get("pauses", 0)) + 1,
+                           resumed_at=_now())
+                _save(job)
+                _notify("job.resumed", job)
+                print(f"[jobs] {job['id']} was paused mid-run; re-queued to "
+                      f"resume", flush=True)
+                continue
             restarts = int(job.get("restarts", 0))
             if not job.get("liaison") and restarts < config.RESTART_RESUMES:
                 job.update(status="queued", restarts=restarts + 1,
@@ -2310,9 +2324,13 @@ def _worker_loop() -> None:
     _recover_stale()
     agents = _build_agents()
     print(f"[jobs] worker ready — polling {_jobs_dir} every {_POLL_S}s")
+    pause.write_state("running")
     while True:
         try:
+            pause.wait_if_paused("between jobs")
             for job in _queued_jobs():
+                if pause.wait_if_paused("between jobs"):
+                    break  # re-scan: the queue may have changed while paused
                 # Re-read in case mcp-tools cancelled it meanwhile.
                 current = _load(_job_path(job["id"]))
                 if not (current and current.get("status") == "queued"):
@@ -2366,8 +2384,12 @@ def _stall_watchdog_loop() -> None:
                 if job.get("status") != "running":
                     notified.discard(job["id"])
                     continue
-                silent_s = time.time() - (job.get("heartbeat_ts") or 0)
-                if silent_s < config.JOB_STALL_NOTIFY_S or job["id"] in notified:
+                # A pause is not a stall: count silence from the later of
+                # the last heartbeat and the last resume.
+                silent_s = time.time() - max(job.get("heartbeat_ts") or 0,
+                                             pause.last_resumed())
+                if (silent_s < config.JOB_STALL_NOTIFY_S or job["id"] in notified
+                        or pause.requested()):
                     continue
                 notified.add(job["id"])
                 # Local mutation for the webhook payload only — not saved.

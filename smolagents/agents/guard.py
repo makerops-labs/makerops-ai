@@ -28,7 +28,7 @@ import time
 from smolagents.agents import AgentError
 from smolagents.memory import ActionStep, PlanningStep
 
-from . import config
+from . import config, pause
 
 REPEAT_NOTE = (
     "\n\n[run guard] You already made this exact call earlier in this run and "
@@ -82,6 +82,7 @@ class RunGuard:
 
     def reset(self) -> None:
         self.started = self.clock()
+        self.paused_at_start = pause.paused_total()
         self.tokens = 0
         self.calls: dict[str, int] = {}
         self.stopped: GuardStop | None = None
@@ -114,7 +115,9 @@ class RunGuard:
             self._stop("token_budget", f"{name} stopped by the run guard: it used "
                        f"{self.tokens:,} tokens, over the {config.RUN_TOKEN_BUDGET:,} "
                        "budget for one run.", logger)
-        elapsed = self.clock() - self.started
+        # Time spent in a graceful pause (agents/pause.py) is not run time.
+        elapsed = (self.clock() - self.started
+                   - (pause.paused_total() - self.paused_at_start))
         if config.RUN_WALL_CLOCK_S and elapsed > config.RUN_WALL_CLOCK_S:
             self._stop("wall_clock", f"{name} stopped by the run guard: it ran "
                        f"{elapsed / 60:.0f} minutes, over the "
