@@ -168,6 +168,15 @@ APPROVAL_TTL_HOURS = float(_env("APPROVAL_TTL_HOURS", "24"))
 # Comma lists of "domain" or "domain.tool_name" entries.
 APPROVAL_GATE_EXEMPT = {e.strip() for e in _env("APPROVAL_GATE_EXEMPT").split(",") if e.strip()}
 APPROVAL_FORCE_GATE = {e.strip() for e in _env("APPROVAL_FORCE_GATE").split(",") if e.strip()}
+# Idempotent writes (policy.py "Idempotency"): inside one worker job, a
+# repeated create/effect call with identical arguments returns the first
+# result instead of running again, and a repeated held action points at the
+# existing approval. Remembered this long (hours). Exempt ("domain" or
+# "domain.tool"): calls a job may legitimately repeat — re-running a test
+# command after editing files, liaison conversation turns.
+IDEMPOTENCY_TTL_HOURS = float(_env("IDEMPOTENCY_TTL_HOURS", "72"))
+IDEMPOTENCY_EXEMPT = {e.strip() for e in _env(
+    "IDEMPOTENCY_EXEMPT", "project.project_run_command,liaison").split(",") if e.strip()}
 # Prompt-injection defense (tools/taint.py): once a worker job has read
 # untrusted content, its notify-tier writes are gated — except these, the
 # job's own scratch space ("domain" or "domain.tool"). Deliberately absent:
