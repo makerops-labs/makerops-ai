@@ -40,7 +40,7 @@ engineer phases, hardware/KiCad specialist and n8n_builder — it beats
 `qwen3.8:27b-64k` on DeepSWE 61.8 vs 42.2, Terminal Bench 4.1 21.2 vs 5.6 and
 decodes ~50 vs ~7.8 tok/s (one resident model; the trellis stop-first RAM
 gotcha now applies to agent jobs too; qwen3.6:35b retired 2026-12-15),
-`qwen3.8:27b-64k` coding reviewer + general reviewer + vision lead (old lead; natively multimodal, Studio preset; ~7.8 tok/s;
+`qwen3.8:27b-64k` coding reviewer + general reviewer + vision lead (old lead; natively multimodal, plain chat — Studio runs on qwen4; ~7.8 tok/s;
 for qwen3.8:27b the `-64k` derivative is required, not
 the bare tag — its reasoning exhausts Ollama's 4k default context before
 producing output, observed 2026-08-28), light presets run on `qwen4:35b-64k`

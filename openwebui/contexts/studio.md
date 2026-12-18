@@ -3,9 +3,10 @@
 Visual output: diagrams via draw.io and image-to-3D models via TRELLIS.
 Image generation (text-to-image) is not available.
 
-- **Base model:** `qwen3.8:27b-64k` (natively multimodal — attach an image to
-  the chat and it can critique it; ~7.8 tok/s, so image chats are slower than
-  they were on the retired qwen3.5:9b)
+- **Base model:** `qwen4-35b-64k` (llama.cpp router id; text-only — Studio's
+  vision capability is off, its work is tool-driven. To critique an image,
+  attach it to a plain `qwen3.8:27b-64k` chat, the vision model. Stop
+  `trellis` before chatting here: its ~5.4 GB host RAM OOM-kills the 35b load)
 - **Tool connections:** `http://host.docker.internal:8099/mcp/drawio/`,
   `.../mcp/trellis/`
 
