@@ -13,7 +13,7 @@ makerops-core**, and keep any core-side reference local-only (core's
 | Service | Port | Notes |
 | --- | --- | --- |
 | openwebui | 8080 | Chat UI. Workspace-model presets live in `openwebui/contexts/*.md` (git source of truth; recreate in UI by hand). All presets start with `contexts/_baseline.md`. Runs the upstream image + in-place source patches in `openwebui/patches/` (re-applied by `start.sh`; lost on image recreate). |
-| smolagents | 8090 | Agent workspace (Gradio). Agents in `smolagents/agents/`; code is bind-mounted — `docker restart smolagents` reloads it, rebuild only on lockfile change. **Check the job queue is idle first** (`GET :8099/healthz` → `jobs`): a restart kills any running job mid-step (`failed: worker restarted mid-job`). |
+| smolagents | 8090 | Agent workspace (Gradio). Agents in `smolagents/agents/`; code is bind-mounted — `docker restart smolagents` reloads it, rebuild only on lockfile change. **Check the job queue is idle first** (`GET :8099/healthz` → `jobs`): a restart cuts off any running job mid-step; it is re-queued once and resumes from its step journal + synopsis (`SMOLAGENTS_RESTART_RESUMES`), then fails as `worker restarted mid-job`. |
 | searxng | 8098 | Private metasearch; JSON API backs web tools. |
 | phoenix | 6006 | Arize Phoenix trace viewer + OTLP HTTP collector (`/v1/traces`); auth on, traces hold full prompts (private). smolagents sends with `PHOENIX_INGEST_KEY` minted by `phoenix/start.sh`. |
 | mcp-tools | 8099 | FastMCP tool server; per-domain endpoints `/mcp/<domain>/` (require `Authorization: Bearer <MCPTOOLS_TOKEN>` since 2026-12-15; `fetch_url` reaches public addresses only); human write-approvals at `/approvals`; doc tree at `/context` (see below). `propose_code_change` can never touch paths in root `PROTECTED_PATHS` (evals, policy, gates, CI). Prompt-injection defense: a worker job that read untrusted content gets its non-scratch writes held for approval (`tools/taint.py`, README "tainted jobs"). A job repeating a create/effect write with identical arguments gets the first result back instead of a second write, and a repeated held write reuses its pending approval (`policy.py` idempotency, keyed on the job's taint key). |
@@ -164,7 +164,12 @@ docs/model-stack.md.
   past a per-run token/wall-clock budget, and every model call carries
   `max_tokens` (`SMOLAGENTS_MAX_OUTPUT_TOKENS`) — a stopped job lands as
   `needs_attention` with `guard_stop` on the record; in a sub-agent the
-  caller sees a failed team-member call. Caveat: the Gradio chat
+  caller sees a failed team-member call; (7) restart resume — a step
+  journal (`steps-<job id>.jsonl` beside the workspace) lets `_recover_stale`
+  re-queue an interrupted job (not liaison) up to
+  `SMOLAGENTS_RESTART_RESUMES` (1) times with its last steps in the task,
+  relying on mcp-tools' per-job write idempotency so repeated writes don't
+  duplicate. Caveat: the Gradio chat
   UI's agents (`app.py`) are still built once at startup with no
   self-heal — after an mcp-tools restart, restart smolagents too if the
   chat UI's tools matter. `PYTHONUNBUFFERED=1` is set in compose so the

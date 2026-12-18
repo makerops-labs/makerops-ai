@@ -266,8 +266,18 @@ at a phase boundary it answers `status: "continuation"` and the worker
 starts a fresh run from the brief + synopsis. `SMOLAGENTS_MAX_SEGMENTS`
 (default 8) caps the loop — exceeding it finishes the job as
 `needs_attention` with the synopsis as the report. The worker also writes
-`jobs/roster.json` at startup (live roster consumed by `agent_list`) and
-flips any job stuck in `running` to `failed` after a crash/restart.
+`jobs/roster.json` at startup (live roster consumed by `agent_list`).
+
+**Restart resume:** the worker appends one short line per agent step (tool
+calls, a clipped observation, any error) to `steps-<job id>.jsonl` beside
+the job's workspace. A job still `running` when the worker starts was cut
+off by a restart. It is re-queued (`SMOLAGENTS_RESTART_RESUMES`, default
+once; liaison turns never) and its next run gets the brief, the synopsis
+and its last six journal steps, with an instruction to continue rather than
+start over. Writes it repeats are safe: mcp-tools returns the earlier result
+for a job's identical create/effect calls (mcp-tools README, "Idempotent
+writes"). Past the limit the job fails as `worker restarted mid-job`, and a
+debate, devteam or hardware session is parked `stuck` as before.
 
 ### Project workspaces
 
