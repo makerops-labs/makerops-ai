@@ -154,9 +154,9 @@ def _append_journal(path: Path, entry: dict) -> None:
 
 
 def _resume_lines(job: dict, workspace: Path) -> list[str]:
-    """What a job re-queued after a worker restart is told about the run that
-    was cut off. Empty for every other run."""
-    if not job.get("restarts"):
+    """What a job re-queued after a worker restart or a pause is told about
+    the run that was cut off. Empty for every other run."""
+    if not (job.get("restarts") or job.get("pauses")):
         return []
     try:
         rows = _journal_path(job, workspace).read_text().splitlines()
@@ -168,8 +168,8 @@ def _resume_lines(job: dict, workspace: Path) -> list[str]:
             entries.append(json.loads(row))
         except ValueError:
             continue
-    lines = ["--- RESUMED AFTER A WORKER RESTART — the previous run of this "
-             "job was cut off mid-way. Do not start over: check what already "
+    lines = ["--- RESUMED AFTER A WORKER RESTART OR PAUSE — the previous run "
+             "of this job was cut off mid-way. Do not start over: check what already "
              "exists (workspace, project, documents) and continue from there. "
              "Repeating a write you already made is safe — the tool returns "
              "the earlier result instead of writing twice — but verify first."]
@@ -2167,6 +2167,13 @@ def _run_job(agents: dict, job: dict) -> None:
     _run_report_segments(agent, job, workspace, _format_task)
 
 
+def _pause_marker() -> Path:
+    """Written by scripts/gpu.sh pause (inside the container) just before it
+    stops the worker: the next start treats a cut-off job as paused, which
+    does not count against RESTART_RESUMES."""
+    return _jobs_dir / "PAUSE_REQUESTED"
+
+
 def _recover_stale() -> None:
     """A record stuck in 'running' means the container died mid-job. It is
     re-queued up to config.RESTART_RESUMES times; the next run is told the
@@ -2175,9 +2182,18 @@ def _recover_stale() -> None:
     hardware phase, this also halts auto-advancement (session status ->
     stuck) rather than leaving the session silently waiting on a run that
     will never finish."""
+    paused = _pause_marker().exists()
     for path in _jobs_dir.glob("job-*.json"):
         job = _load(path)
         if job and job.get("status") == "running":
+            if paused and not job.get("liaison"):
+                job.update(status="queued", pauses=int(job.get("pauses", 0)) + 1,
+                           resumed_at=_now())
+                _save(job)
+                _notify("job.resumed", job)
+                print(f"[jobs] {job['id']} was paused mid-run; re-queued to "
+                      f"resume", flush=True)
+                continue
             restarts = int(job.get("restarts", 0))
             if not job.get("liaison") and restarts < config.RESTART_RESUMES:
                 job.update(status="queued", restarts=restarts + 1,
@@ -2198,6 +2214,7 @@ def _recover_stale() -> None:
                 _mark_devteam_stuck(job, {"status": "failed"})
             if job.get("hardware"):
                 _mark_hardware_stuck(job, {"status": "failed"})
+    _pause_marker().unlink(missing_ok=True)
 
 
 def _persona_model_id(name: str) -> str:

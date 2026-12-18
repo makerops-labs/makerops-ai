@@ -279,6 +279,18 @@ for a job's identical create/effect calls (mcp-tools README, "Idempotent
 writes"). Past the limit the job fails as `worker restarted mid-job`, and a
 debate, devteam or hardware session is parked `stuck` as before.
 
+**Pausing to free the GPU** (games, other GPU work): `scripts/gpu.sh pause`
+stops the worker at once — even mid model call — and unloads every model
+(llama.cpp router + Ollama) and stops trellis (start-on-demand, so resume
+leaves it stopped); `scripts/gpu.sh resume`
+starts it again and the cut-off job resumes from its journal like a restart
+resume, without using up `SMOLAGENTS_RESTART_RESUMES` (pause drops a
+`PAUSE_REQUESTED` marker in the jobs dir that the next start consumes).
+`scripts/gpu.sh status` shows the worker, queue, loaded models and GPU
+memory. Jobs dispatched while paused wait in the queue; Open WebUI chats
+still load models on demand. From Windows:
+`wsl.exe -e bash -lc "~/workspace/makerops/makerops-ai/scripts/gpu.sh pause"`.
+
 ### Project workspaces
 
 Distinct from the per-job `jobs/<id>/workspace/` scratch dir above: a

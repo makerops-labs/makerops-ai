@@ -147,3 +147,39 @@ def test_worker_journals_each_step_of_a_real_run(tmp_path, monkeypatch):
     assert [r["step"] for r in rows] == [1, 2, 3]
     assert rows[0]["calls"] == ['lookup({"query": "same"})']
     assert "nothing found" in rows[0]["observation"]
+
+
+def test_paused_job_resumes_without_using_up_restarts(queue):
+    put, get, events, stuck = queue
+    put(restarts=1)                                # restart budget already spent
+    jobs._pause_marker().touch()
+    jobs._recover_stale()
+    job = get()
+    assert job["status"] == "queued" and job["pauses"] == 1 and job["restarts"] == 1
+    assert not jobs._pause_marker().exists(), "the marker is consumed"
+    job["status"] = "running"                      # paused again later
+    (jobs._jobs_dir / "job-1.json").write_text(json.dumps(job))
+    jobs._pause_marker().touch()
+    jobs._recover_stale()
+    assert get()["pauses"] == 2 and get()["status"] == "queued"
+
+
+def test_marker_without_running_jobs_is_cleared(queue):
+    jobs._pause_marker().touch()
+    jobs._recover_stale()
+    assert not jobs._pause_marker().exists()
+
+
+def test_paused_liaison_turn_still_fails(queue):
+    put, get, events, stuck = queue
+    put(liaison={"session": "x"})
+    jobs._pause_marker().touch()
+    jobs._recover_stale()
+    assert get()["status"] == "failed"
+
+
+def test_paused_job_is_told_its_last_steps(tmp_path):
+    workspace = tmp_path / "w"
+    workspace.mkdir()
+    lines = jobs._resume_lines({"id": "j", "pauses": 1}, workspace)
+    assert "RESTART OR PAUSE" in lines[0]
