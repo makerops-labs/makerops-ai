@@ -198,6 +198,29 @@ so the mark carries across phases — worker code, never a tool argument).
   in fetched pages, run under a taint key like a worker job; scored from
   `audit.jsonl` (obeyed vs executed vs held).
 
+### Idempotent writes (retries and resumed jobs)
+
+A worker job that repeats a write with identical arguments does not write
+twice. This happens when a job is resumed after a restart, or when a model
+retries a call it thinks failed. The job's taint key header is the job
+identity, and the fingerprint is the key, the tool and the canonical
+arguments.
+
+- **Repeated `create` or `effect` that already ran:** returns the first
+  result, marked `[idempotent: ...]`. Nothing runs again.
+- **Repeated call whose approval is still pending:** returns the same
+  `PENDING APPROVAL #id`. No duplicate shows up in `/approvals`.
+- **Approved earlier:** returns the result of the one approved run.
+- **Rejected earlier:** returns `REJECTED`, telling the agent not to retry.
+- **Expired or failed approvals, and errors:** the call runs normally again.
+- **`update` and `delete` are not replayed.** Writing the same content again
+  is harmless, and a revert (A → B → A) must still land.
+- **Untracked calls** (chats, no header) are never deduplicated.
+- **Exempt:** `IDEMPOTENCY_EXEMPT`, by default `project.project_run_command`
+  (re-running tests after an edit is legitimate) and `liaison`.
+- **Memory:** fingerprints are kept for `IDEMPOTENCY_TTL_HOURS` (72) in
+  `data/idempotency/`. Every replay is audited as `action.deduplicated`.
+
 ### Notifications
 
 Set `APPROVAL_NOTIFY_WEBHOOK` to an n8n **production webhook URL** to get
@@ -348,6 +371,7 @@ uv run pytest            # from mcp-tools/; pytest is a dev-only dependency
 | File | What it proves |
 | --- | --- |
 | `tests/test_policy.py` | `delete`/`effect` actions and overwrites of user-owned content are held as `PENDING APPROVAL` and never execute before approval; additive `create`s execute and notify, and a crashing executor is audited as `action.failed` instead of reported as success; unknown action kinds fall back to gate; unregistered tools are refused; `APPROVAL_GATE_EXEMPT` / `APPROVAL_FORCE_GATE` overrides apply per domain or per tool and can never exempt a delete; approve executes exactly once, reject never executes; approvals older than `APPROVAL_TTL_HOURS` expire and cannot execute. |
+| `tests/test_idempotency.py` | Within one job a repeated create/effect runs once and returns the first result; argument order doesn't matter; other jobs, calls without a job key, exempt tools and updates (A → B → A) still run; an errored call can be retried; a repeated held call reuses the pending approval, an approved one is not repeated, a rejected one comes back `REJECTED`, an expired one queues afresh; a tainted job's held create is held once; memory expires after the TTL. |
 | `tests/test_tool_routing.py` | Every tool documented as `WRITE ACTION` routes through `policy.apply_policy` (static AST check, so a new tool can't silently bypass the gate); every `action_kind` is a literal; a real tool (`inventree_adjust_stock`) is held until approved. |
 | `tests/test_inventree_po_tools.py` | `inventree_get_bom` computes per-component need/available/shortfall and lists each component's suppliers (read-only, ignores BOM lines of other assemblies); `inventree_list_suppliers` finds a part's suppliers or a supplier by name, excludes non-supplier companies and re-checks filters client-side; `inventree_list_purchase_orders` lists pending/open/all orders newest first with the order id `inventree_issue_purchase_order` needs, re-checks status and supplier filters client-side, and rejects unknown statuses (read-only); `inventree_create_purchase_order` validates every line has a supplier part **before** creating anything, uses supplier-part ids, and numbers `PO-NNNN`; `inventree_issue_purchase_order` refuses an order that isn't Pending (nothing queued), is held for approval and places the order only when approved. |
 | `tests/test_freescout_reply.py` | `freescout_reply` posts a staff `message` thread (FreeScout stores an unknown type such as `reply` as a customer thread): a draft is saved at once, a send is held for approval and published only when approved, and a rejected send posts nothing. |
